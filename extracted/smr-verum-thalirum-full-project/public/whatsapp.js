@@ -5,7 +5,7 @@
   const GROUP_URL = 'https://chat.whatsapp.com/H9huYxIQfIPLOqNKfNzcga?s=sh&p=a&iam=2';
   const isAdmin = () => window.FT_ROLE === 'admin';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const eventsNow = () => { const src = window.__bdEvents || {}; return [].concat(src.t || [], src.s || []); };
+  const eventsNow = () => { const src = window.__bdEvents || {}; const listed = [].concat(src.t || [], src.s || []); if (listed.length) return listed; if (Array.isArray(window.__ftRenderedUpcomingEvents)) return window.__ftRenderedUpcomingEvents; if (typeof window.allUpcomingEvents === 'function') { try { return window.allUpcomingEvents().filter(e => e.days >= 0 && e.days <= 30); } catch (_) {} } return []; };
   const eventName = e => e.kind === 'celebration' ? (e.name || 'Family Celebration') : (e.member || e.name || 'Family Member');
   const kindOf = e => e.kind || (e.name === 'Birthday' ? 'birthday' : e.name === 'Wedding Anniversary' ? 'wedding' : e.name === 'Death Anniversary' ? 'death' : 'custom');
   const wishFor = e => {
