@@ -38,9 +38,17 @@
       '<div class="vt-actions"><button type="button" class="vt-primary" data-group>Open Group Invite</button><button type="button" class="vt-secondary" data-copy>Copy Invite Link</button></div></section>';
     document.body.appendChild(overlay);
     const select = overlay.querySelector('#vtWaEvent'), message = overlay.querySelector('#vtWaMessage');
+    // Remember the last generated template so Prepare Wish never destroys an admin's manual edits.
+    let lastPreparedMessage = message.value;
     overlay.addEventListener('click', e => {
       if (e.target === overlay || e.target.closest('[data-close]')) overlay.remove();
-      if (e.target.closest('[data-refresh]')) { const ev = events[Number(select.value)]; if (ev) message.value = wishFor(ev); }
+      if (e.target.closest('[data-refresh]')) {
+        const ev = events[Number(select.value)];
+        if (ev && message.value === lastPreparedMessage) {
+          lastPreparedMessage = wishFor(ev);
+          message.value = lastPreparedMessage;
+        }
+      }
       if (e.target.closest('[data-share]')) waShare(message.value.trim());
       if (e.target.closest('[data-group]')) window.open(GROUP_URL, '_blank', 'noopener,noreferrer');
       if (e.target.closest('[data-copy]')) {
@@ -48,7 +56,10 @@
         else prompt('Copy this group invite link:', GROUP_URL);
       }
     });
-    select.addEventListener('change', () => { const ev = events[Number(select.value)]; if (ev) message.value = wishFor(ev); });
+    select.addEventListener('change', () => {
+      const ev = events[Number(select.value)];
+      if (ev) { lastPreparedMessage = wishFor(ev); message.value = lastPreparedMessage; }
+    });
   }
 
   function addMemberInviteButton() {
