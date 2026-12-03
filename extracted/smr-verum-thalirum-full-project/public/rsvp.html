@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Family Invitation</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#f4efe6;color:#2b2118;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+.c{background:#fff;border-radius:18px;padding:24px;max-width:420px;width:100%;box-shadow:0 8px 30px #0002}h1{margin:0 0 6px;font-size:22px}p{margin:6px 0;line-height:1.4}
+.b{display:flex;gap:10px;margin-top:18px}button{flex:1;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}
+.y{background:#2f7d4f;color:#fff}.n{background:#b3403a;color:#fff}.s{margin-top:14px;font-weight:600}</style></head>
+<body><div class="c"><h1 id="t">Loading...</h1><p id="d"></p><p id="w"></p><div class="b" id="b" hidden><button class="y" id="y">Accept</button><button class="n" id="n">Decline</button></div><p class="s" id="s"></p></div>
+<script>
+const tok=new URLSearchParams(location.search).get('t')||'';
+const $=id=>document.getElementById(id);
+async function load(){const r=await fetch('/api/public/rsvp/'+encodeURIComponent(tok));
+ if(!r.ok){$('t').textContent='Invitation not found';$('d').textContent='This link is invalid or has expired.';return}
+ const j=await r.json();$('t').textContent=j.title;
+ $('d').textContent=[j.date,j.time,j.venue].filter(Boolean).join(' | ');
+ $('w').textContent=(j.name?'Invited: '+j.name:'')+(j.status&&j.status!=='pending'?'. Your reply: '+j.status:'');
+ $('b').hidden=false}
+async function send(s){const r=await fetch('/api/public/rsvp/'+encodeURIComponent(tok),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({status:s})});
+ $('s').textContent=r.ok?'Thank you. Your reply: '+s:'Could not save. Try again.'}
+$('y').onclick=()=>send('accepted');$('n').onclick=()=>send('declined');load();
+</script></body></html>

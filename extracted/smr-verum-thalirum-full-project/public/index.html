@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌳%3C/text%3E%3C/svg%3E">
+<style>#lvSplash{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 50% 40%,#1c5a42,#0b2a1f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f3dfa2;font:700 22px Georgia,serif;letter-spacing:3px;transition:opacity .6s,visibility .6s}#lvSplash.out{opacity:0;visibility:hidden}#lvSplash .t{font-size:64px;animation:lvSplashT 1.6s ease-in-out infinite}#lvSplash .bar{width:140px;height:3px;background:#ffffff22;border-radius:3px;overflow:hidden}#lvSplash .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,#e4c46a,transparent);animation:lvSplashB 1.2s linear infinite}@keyframes lvSplashT{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.08)}}@keyframes lvSplashB{from{transform:translateX(-120%)}to{transform:translateX(320%)}}@media(prefers-reduced-motion:reduce){#lvSplash *{animation:none!important}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174d27">
+<title>വേരും തളിരും — Family Tree</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="features-addon.css?v=1">
+<script src="features-addon.js?v=1" defer></script>
+<script src="extras.js?v=22" defer></script>
+
+</head>
+<body>
+<div id="lvSplash" aria-label="Loading"><div class="t">🌳</div><div class="ml-t">വേരും തളിരും</div><div class="bar"><i></i></div></div>
+<script>setTimeout(function(){var s=document.getElementById("lvSplash");if(s)s.classList.add("out")},9000)</script>
+<header>
+ 
+ <div class="brand"><div><h1 class="ml-t">വേരും തളിരും</h1><small class="ml-t sub">ഒരു വേരിൽ നിന്ന് പടർന്ന സ്നേഹത്തിന്റെ അനേകം ശാഖകൾ…</small></div></div>
+ <div class="owner-mark smr-emblem"><img src="assets/smr-emblem.jpg" alt="SMR"><b>SMR</b></div>
+ <div class="head-title" aria-hidden="true">🌳 Family Tree</div><div class="tagline">ഒരു കുടുംബം, ഒരു പാരമ്പര്യം</div>
+ <div class="glance-panel" id="familyGlance">
+  <h3>Family at a Glance</h3>
+  <div class="glance-stats">
+   <div class="stat"><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6"/><circle cx="17" cy="9" r="2.400"/><path d="M16.500 14c2.800 0 4.500 2 4.500 5"/></svg></span><div><strong id="total">0</strong><small>Members</small></div></div>
+   <div class="stat"><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.200"/><circle cx="6" cy="19" r="2.200"/><circle cx="18" cy="19" r="2.200"/><path d="M12 7.200V12M12 12H6v4.800M12 12h6v4.800"/></svg></span><div><strong id="gens">0</strong><small>Generations</small></div></div>
+   <div class="stat"><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.500"/><circle cx="12" cy="13" r="3.500"/><path d="M8 6l1.500-2.500h5L16 6"/></svg></span><div><strong id="photoTotal">0</strong><small>Photos</small></div></div>
+  </div>
+ </div>
+</header>
+<div class="app">
+<nav aria-label="Main navigation">
+ <button class="navbtn back-nav" type="button" id="backNavBtn" title="Back" aria-label="Back"><b>←</b></button>
+ <button class="navbtn active" data-page="tree" title="Family Tree"><b>🌳</b><span>Family Tree</span></button>
+ <button class="navbtn" data-page="members" title="Members"><b>👨‍👩‍👧‍👦</b><span>Members</span></button>
+ <button class="navbtn" data-page="album" title="Album"><b>🖼️</b><span>Album</span></button>
+ <button class="navbtn" data-page="stories" title="Stories"><b>📖</b><span>Stories</span></button>
+ <button class="navbtn" data-page="timeline" title="Timeline"><b>🕒</b><span>Timeline</span></button>
+ <button class="navbtn" data-page="events" title="Events"><b>🎉</b><span>Events</span></button>
+ <button class="navbtn" data-page="settings" title="Settings"><b>⚙️</b><span>Settings</span></button>
+</nav>
+<main>
+ <section id="treeView" class="treeView">
+  <div class="toolbar"><h2 class="ml-t">കുടുംബവൃക്ഷം</h2><div class="actions"><span id="status">● Shared with family</span><button id="fitIcon" class="secondary" type="button" title="Fit whole tree" aria-label="Fit whole tree">⌖ Fit</button><button id="treeFullscreen" class="secondary" type="button">⛶ Full Screen</button><button id="addBtn">＋ Add Member</button></div></div>
+  <div id="branchTools" class="toolbar" style="display:flex;margin-top:8px;justify-content:flex-start;align-items:center;background:#f5f8ed;border:1px solid #dce8d2;border-radius:12px;padding:10px">
+   <strong style="color:#285b31"><i class="lf"></i>Family Branches</strong><select id="branchMemberSelect" aria-label="Select a family member" style="min-width:190px;max-width:100%;padding:9px;border:1px solid #c6d7bc;border-radius:9px;background:white"><option value="">Search / Select a family member</option></select><button class="gold" id="showBranchBtn" type="button">Show Branch</button><button class="secondary" id="fullFamilyBtn" type="button">Full Family Tree</button>
+  </div>
+  <div class="toolbar" style="display:none" id="oldZoomRow">
+   <span style="font-size:12px;color:#687568;margin-right:auto">View controls · Fit shows the whole tree in one frame</span>
+   <button class="secondary" id="zoomOut" title="Zoom out">−</button><span id="zoomLabel" style="min-width:48px;text-align:center;font-size:13px;font-weight:700">100%</span><button class="secondary" id="zoomIn" title="Zoom in">＋</button><button class="gold" id="fitTree">Fit</button><button class="secondary" id="resetTree">Reset</button>
+  </div>
+  <div class="tree-wrap" id="treeViewport"><button id="treeFsExit" class="tree-fs-exit secondary" type="button" aria-label="Exit full screen">✕</button><div class="tree-stage" id="treeStage"><div id="tree" class="tree"></div></div></div>
+  <div id="tomorrowEventNotice" class="tomorrow-event-notice" style="display:none" aria-live="polite"></div>
+  <footer>തലമുറകളിലൂടെ തുടരുന്ന കുടുംബപൈതൃകം ❤️<br><span class="owner-line">SMR</span></footer>
+ </section>
+ <section id="membersView">
+  <div class="toolbar"><h2>Family Members</h2><button id="addBtn2">＋ Add Member</button></div>
+  <small id="memberDirCount" class="mdir-count"></small>
+  <input id="memberDirSearch" class="mdir-search" type="search" placeholder="Search by name, nickname, relation..." autocomplete="off">
+  <div class="mdir-chips" data-mdir="gender"><button type="button" class="secondary on" data-v="all">All</button><button type="button" class="secondary" data-v="Male">Male</button><button type="button" class="secondary" data-v="Female">Female</button></div>
+  <div class="mdir-chips" data-mdir="status"><button type="button" class="secondary on" data-v="all">All Status</button><button type="button" class="secondary" data-v="Living">Living</button><button type="button" class="secondary" data-v="Deceased">Deceased</button></div>
+  <div id="memberList" class="member-list"></div>
+ </section>
+ <section id="albumView" style="display:none">
+  <div class="toolbar"><h2>🖼️ Family Album</h2><div class="actions"><span id="albumCount" class="hint" style="margin:0">0 Photos</span><button id="addAlbumBtn">＋ Add Photo</button></div></div>
+  <div id="albumForm" class="panel" style="display:none;margin-bottom:14px"><h3>കുടുംബ ആൽബത്തിലേക്ക് ഫോട്ടോ ചേർക്കുക</h3><div class="formgrid">
+   <div class="field"><label>Album Category *</label><select id="albumCategory"><option>Family Events</option><option>Wedding</option><option>Reunion</option><option>Childhood</option><option>Travel</option><option>Birthday</option><option>Others</option></select><input id="albumCustomCategory" maxlength="50" placeholder="പുതിയ category പേര് എഴുതുക" style="display:none;margin-top:8px"></div>
+   <div class="field"><label>Photo Name / Title *</label><input id="albumTitle" maxlength="140" placeholder="ഉദാ: കുടുംബ സംഗമം 2024"></div>
+   <div class="field"><label>Family Branch (choose branch head)</label><select id="albumBranch"><option value="">Select family branch</option></select><small class="hint">ഈ ഫോട്ടോ ഏത് കുടുംബശാഖയുമായി ബന്ധപ്പെട്ടതാണ് എന്ന് തിരഞ്ഞെടുക്കുക.</small></div>
+   <div class="field full"><label>Family Members *</label><div style="display:flex;gap:8px;align-items:center"><select id="albumMember" style="flex:1;min-width:0"><option value="">Select a member</option></select><button type="button" class="secondary" id="addAlbumMember">Add</button></div><div id="albumMemberChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div><small class="hint">ഒന്നിലധികം അംഗങ്ങളെ തിരഞ്ഞെടുക്കാൻ ഓരോ പേരും Select ചെയ്ത് Add അമർത്തുക.</small></div>
+   <div class="field"><label>Photos * (Multiple select)</label><input id="albumPhotoFile" type="file" accept="image/*" multiple required></div>
+   <div class="field"><label>Date</label><input id="albumDate" type="date"></div>
+   <div class="field"><label>Place / Location</label><input id="albumPlace" maxlength="140" placeholder="സ്ഥലം"></div>
+   <div class="field full"><label>Description / Memory</label><textarea id="albumCaption" maxlength="1000" placeholder="ഈ ഫോട്ടോയെക്കുറിച്ചുള്ള വിവരണം..."></textarea></div>
+   <div class="field full" id="albumPhotoPreviewWrap" style="display:none"><img id="albumPhotoPreview" alt="Photo preview" style="max-width:180px;max-height:160px;object-fit:cover;border-radius:10px"></div>
+  </div><div class="actions" style="margin-top:10px"><button id="saveAlbumPhotoBtn">Save Photo</button><button class="secondary" id="cancelAlbumPhotoBtn">Cancel</button></div></div>
+  <div class="formgrid" style="margin-bottom:12px"><div class="field"><label>Family Branch</label><select id="albumBranchFilter"><option value="">All Family Branches</option></select></div><div class="field"><label>Search Photos</label><input id="albumSearch" type="search" placeholder="പേര്, വിവരണം, സ്ഥലം, അംഗം എന്നിവ തിരയുക..."></div><div class="field"><label>Album Category</label><select id="albumCategoryFilter"><option value="">All Albums</option></select></div><div class="field"><label>Year</label><select id="albumYearFilter"><option value="">All Years</option></select></div><div class="field"><label>Family Member</label><select id="albumMemberFilter"><option value="">All Members</option></select></div><div class="field"><label>Place</label><input id="albumPlaceFilter" type="search" placeholder="സ്ഥലം തിരയുക"></div></div>
+  <div class="actions" style="margin:8px 0 14px;flex-wrap:wrap"><button type="button" class="secondary" id="albumFavoritesToggle">⭐ Favorites മാത്രം</button><button type="button" class="secondary" id="albumSlideshowBtn">▶ Slideshow</button><button type="button" class="secondary" id="albumTrashToggle">🗑 Recently Deleted</button><span id="albumTrashCount" class="hint" style="margin:0"></span></div>
+  <div id="albumTrashPanel" class="panel" style="display:none;margin-bottom:14px"><h3>🗑 Recently Deleted</h3><p class="hint">Delete ചെയ്ത ഫോട്ടോകൾ ഇവിടെ നിന്ന് Restore ചെയ്യാം. സ്ഥിരമായി നീക്കിയാൽ തിരികെ ലഭിക്കില്ല.</p><div id="albumTrashGrid" class="member-list"></div></div>
+  <p class="hint">പഴയതും പുതിയതുമായ കുടുംബ ഫോട്ടോകൾ ചേർക്കാം. ഓരോ ഫോട്ടോയും അംഗവുമായി ബന്ധിപ്പിക്കാം. ഫോട്ടോ തുറന്ന് വലുതായി കാണാനും അംഗത്തിന്റെ Profile തുറക്കാനും കഴിയും.</p>
+  <div class="actions" style="margin:10px 0;align-items:center;flex-wrap:wrap"><button type="button" class="secondary" id="downloadSelectedAlbumPhotos">Download Selected (ZIP)</button><button type="button" class="secondary" id="downloadAllAlbumPhotos">Download All (ZIP)</button><small class="hint" id="albumDownloadHint">തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ ഫോണിലേക്ക് സൂക്ഷിക്കാം.</small></div>
+  <div class="panel" id="albumStoragePanel" style="margin:12px 0">
+   <div class="toolbar" style="padding:0;margin:0 0 8px"><h3 style="margin:0">🗄️ Photo Storage Overview</h3><button type="button" class="secondary" id="refreshAlbumStorage">Refresh Usage</button></div>
+   <div class="formgrid"><div class="field"><strong id="albumPhotoStorageCount">0</strong><small class="hint">Album photos</small></div><div class="field"><strong id="albumOriginalCount">0</strong><small class="hint">Originals preserved</small></div><div class="field"><strong id="albumCompressedSize">0 KB</strong><small class="hint">Compressed photo data</small></div><div class="field"><strong id="albumDeviceUsage">Checking…</strong><small class="hint">This browser's total site storage</small></div></div>
+   <p class="hint" style="margin-bottom:0">Original photos are kept separately in this browser's IndexedDB; thumbnails are used in the album grid. Cloud storage usage will appear after Supabase Storage is connected.</p>
+  </div>
+  <div id="albumGrid" class="member-list"></div>
+ </section>
+ <section id="storiesView" style="display:none">
+  <div class="toolbar"><h2>📖 Family Stories</h2><button id="addStoryBtn">＋ Add Story</button></div>
+  <div id="storyForm" class="panel" style="display:none;margin-bottom:14px"><h3>പുതിയ കുടുംബ ഓർമ്മ</h3><div class="formgrid"><div class="field"><label>Title *</label><input id="storyTitle" maxlength="120" placeholder="Story title"></div><div class="field full"><label>Link to family members (optional)</label><div style="display:flex;gap:8px;align-items:center"><select id="storyMember" style="flex:1;min-width:0"><option value="">Select a member</option></select><button type="button" class="secondary" id="addStoryMember">Add</button></div><div id="storyMemberChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div></div><div class="field"><label>Story Category</label><select id="storyCategory"><option>Family Memory</option><option>Childhood</option><option>Wedding</option><option>Achievement</option><option>Tradition</option><option>Other</option></select></div><div class="field"><label>Date (optional)</label><input id="storyDate" type="date"></div><div class="field full"><label>Place (optional)</label><input id="storyPlace" maxlength="140" placeholder="സ്ഥലം"></div><div class="field full"><label>Story *</label><textarea id="storyText" rows="4" placeholder="Write your family memory..."></textarea></div></div><div class="actions" style="margin-top:10px"><button id="saveStoryBtn">Save Story</button><button class="secondary" id="cancelStoryBtn">Cancel</button></div></div>
+  <div class="field" style="margin-bottom:12px"><label>Search Stories</label><input id="storySearch" type="search" placeholder="Title, story, category, member, place..."></div><div id="storyList" class="member-list"></div>
+ </section>
+ <section id="timelineView" style="display:none">
+  <div class="toolbar"><h2>🕒 Family Timeline</h2><button id="addTimelineBtn">＋ Add Timeline Event</button></div><p class="hint">അംഗങ്ങളുടെ ജനനം, വിവാഹം, മറ്റ് പ്രധാന കുടുംബ സംഭവങ്ങൾ എന്നിവ തീയതി ക്രമത്തിൽ ഇവിടെ കാണാം.</p>
+  <div id="timelineForm" class="panel" style="display:none;margin-bottom:14px"><h3>പുതിയ Timeline ഓർമ്മ</h3><div class="formgrid"><div class="field"><label>Event / Title *</label><input id="timelineTitle" maxlength="120" placeholder="ഉദാ: Graduation, First Job"></div><div class="field full"><label>Link to Family Members *</label><div style="display:flex;gap:8px;align-items:center"><select id="timelineMember" style="flex:1;min-width:0"><option value="">Select a member</option></select><button type="button" class="secondary" id="addTimelineMember">Add</button></div><div id="timelineMemberChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div></div><div class="field"><label>Date *</label><input id="timelineDate" type="date" required></div><div class="field full"><label>Details</label><textarea id="timelineDetails" rows="3" placeholder="ഈ സംഭവത്തെക്കുറിച്ചുള്ള കുറിപ്പ്"></textarea></div></div><div class="actions" style="margin-top:10px"><button id="saveTimelineBtn">Save Timeline Event</button><button class="secondary" id="cancelTimelineBtn">Cancel</button></div></div>
+  <div class="field" style="margin-bottom:12px"><label>Search Timeline</label><input id="timelineSearch" type="search" placeholder="Event, member, details..."></div><div id="timelineList" class="member-list"></div>
+ </section>
+ <section id="searchView" style="display:none">
+  <div class="toolbar"><h2>🔎 Search Family</h2></div><input id="familySearchInput" type="search" placeholder="പേര് / nickname / ബന്ധം തിരയുക..." style="width:100%;padding:12px;border:1px solid #cbd5c3;border-radius:10px;font:inherit;margin-bottom:14px"><div id="familySearchResults" class="member-list"></div>
+ </section>
+ <section id="settingsView">
+  <div class="toolbar"><h2>Settings</h2></div>
+  <div class="hint ft-keep"><strong>Shared with the whole family.</strong> Everything added here is saved for everyone who has the family password. Photos are shared too; full-size originals stay on the phone that uploaded them.</div>
+  <div class="hint"><strong>Live Sync is not active yet.</strong> To share edits instantly across everyone's phones, connect this app to a Firebase project. The demo data below stays only in this browser until cloud setup is completed.</div>
+  <h3>Firebase connection</h3>
+  <p style="color:#667263">Paste your Firebase web app configuration here. The app uses Firebase Authentication (email/password) and Cloud Firestore real-time updates.</p>
+  <div class="formgrid">
+   <div class="field"><label>API Key</label><input id="apiKey" placeholder="AIza..."></div>
+   <div class="field"><label>Auth Domain</label><input id="authDomain" placeholder="your-project.firebaseapp.com"></div>
+   <div class="field"><label>Project ID</label><input id="projectId" placeholder="your-project-id"></div>
+   <div class="field"><label>App ID</label><input id="appId" placeholder="1:...:web:..."></div>
+   <div class="field"><label>Storage Bucket (optional)</label><input id="storageBucket" placeholder="your-project.appspot.com"></div>
+   <div class="field"><label>Messaging Sender ID (optional)</label><input id="messagingSenderId" placeholder="..."></div>
+  </div>
+  <div class="actions" style="margin-top:12px"><button id="connectBtn">Connect Cloud</button><button class="secondary" id="disconnectBtn">Use this device only</button></div>
+  <div class="hint"><strong>Important setup:</strong> Create a Firebase project, enable Email/Password sign-in and Firestore Database, then paste the web app config. Each family member signs in with their own account. All signed-in family members can view and edit shared family records; no edit approval step is built in. Firestore security rules must restrict access to authenticated family members.</div>
+  <h3>Account</h3>
+  <div class="formgrid">
+   <div class="field"><label>Email</label><input id="email" type="email" placeholder="family@example.com"></div>
+   <div class="field"><label>Password</label><input id="password" type="password" placeholder="Password"></div>
+  </div>
+  <div class="actions" style="margin-top:12px"><button id="signInBtn">Sign in</button><button class="secondary" id="signUpBtn">Create account</button><button class="secondary" id="signOutBtn">Sign out</button></div>
+  <p id="cloudMessage" style="font-size:13px;color:#52614f"></p>
+  <p class="owner-line" style="margin:0 0 10px">SMR</p>
+  <div class="panel" id="ftMapsSettingsPanel" style="margin:14px 0">
+   <h3>🗺️ Family Map (Google Maps Key)</h3>
+   <p style="color:#667263;margin:6px 0 10px">Free OpenStreetMap mode works automatically without an API key. Optional: enter a Google Maps JavaScript API key for Google satellite tiles and Google road routing (Admin can also set <code>GOOGLE_MAPS_API_KEY</code> on the server).</p>
+   <div class="formgrid">
+    <div class="field full"><label for="ftMapsKeyInput">Google Maps API Key (optional)</label><input id="ftMapsKeyInput" type="password" placeholder="AIza..." autocomplete="off"></div>
+   </div>
+   <div class="actions" style="margin-top:10px"><button type="button" id="ftSaveMapsKeyBtn">Save Map Key</button><button type="button" class="secondary" id="ftClearMapsKeyBtn" data-ft-read="1">Clear Key</button></div>
+   <p id="ftMapsKeyStatus" style="font-size:13px;color:#52614f;margin:8px 0 0"></p>
+  </div>
+  <div id="backupToolbar" class="toolbar"><h2>☁️ Backup & Restore</h2></div>
+  <div class="hint"><strong>Keep your family memories safe.</strong> Create a backup file and store it on your phone or another safe location. Photos saved in member profiles are included.</div>
+  <div class="panel" style="margin:14px 0">
+   <h3>📥 Create Backup</h3>
+   <p>Download all current family member details and profile photos as one JSON backup file.</p>
+   <button id="createBackupBtn">⬇️ Download Backup</button>
+  </div>
+  <div class="panel" style="margin:14px 0">
+   <h3>📤 Restore Backup</h3>
+   <p>Select a previously downloaded വേരും തളിരും backup file. Restoring replaces the family member data currently in this app.</p>
+   <input id="restoreBackupFile" type="file" accept=".json,application/json" style="display:block;margin:12px 0">
+   <button id="restoreBackupBtn" class="secondary">Restore Selected Backup</button>
+  </div>
+  <div class="hint">If Cloud Sync is connected, backup uses the latest family data loaded in this app. Restore updates the shared family records. If using this device only, restore updates this browser's saved family data. Keep backup files private because they may contain personal details and photos.</div>
+  <p id="backupMessage" role="status" style="font-weight:700;color:#315b35"></p>
+ </section>
+ <section id="helpView" style="display:none"><div class="toolbar"><h2 id="otherTitle">Family Space</h2></div><div class="hint">Choose a section from the left menu.</div></section>
+ <section id="eventsView" style="display:none">
+  <div class="toolbar"><h2>🎉 Events</h2><div class="actions"><button id="addEventBtn">＋ Add Event</button></div></div>
+  <div class="hint">Birthday, Wedding Anniversary, Death Anniversary എന്നിവയും ഓണം, ക്രിസ്മസ്, പെരുന്നാൾ (Islamic Calendar &amp; Moon-sighting date adjustments) പോലുള്ള ആഘോഷങ്ങളും ഇവിടെ കാണാം.</div>
+  <div class="field" style="margin:12px 0"><label>Search Events</label><input id="eventSearch" type="search" placeholder="Event name or family member..."></div><div class="actions" style="margin:12px 0;align-items:center"><label for="eventRange" style="font-weight:700">Show:</label><select id="eventRange" style="padding:9px;border:1px solid #cbd5c3;border-radius:9px"><option value="30">Next 30 days</option><option value="7">Next 7 days</option><option value="365">Next 1 year</option><option value="all">All upcoming</option></select></div>
+  <div id="upcomingEventList" class="member-list"></div>
+  <div id="eventFormPanel" class="panel" style="display:none;margin-top:16px">
+   <h3>Add a Custom Event</h3>
+   <div class="formgrid">
+    <div class="field"><label>Event name *</label><input id="customEventName" maxlength="90" placeholder="Example: Family Get-together"></div>
+    <div class="field"><label>Category *</label><select id="customEventCategory"><option value="Birthday">Birthday</option><option value="Wedding Anniversary">Wedding Anniversary</option><option value="Death Anniversary">Death Anniversary</option><option value="Festival / Celebration">Festival / Celebration</option><option value="Family Function">Family Function</option><option value="Family Gathering">Family Gathering</option><option value="Travel">Travel</option><option value="Others">Others</option></select><input id="customEventOtherCategory" maxlength="50" placeholder="Enter category name" style="display:none;margin-top:8px"></div>
+    <div class="field"><label>Place</label><input id="customEventPlace" maxlength="120" placeholder="Event location"></div>
+    <div class="field full"><label>Description</label><textarea id="customEventDescription" rows="3" maxlength="1000" placeholder="Add event details..."></textarea></div>
+    <div class="field full"><label>Link to Family Members *</label><div style="display:flex;gap:8px;align-items:center"><select id="customEventMember" style="flex:1;min-width:0"><option value="">Select a member</option></select><button type="button" class="secondary" id="addEventMember">Add</button></div><div id="eventMemberChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div></div>
+    <div class="field"><label>Date *</label><input id="customEventDate" type="date"></div>
+    <div class="field"><label>Repeat every year?</label><select id="customEventRepeat"><option value="no">No – One time</option><option value="yes">Yes – Every year</option></select></div>
+   </div>
+   <div class="actions" style="margin-top:12px"><button id="saveCustomEvent">Save Event</button><button class="secondary" id="cancelCustomEvent">Cancel</button></div>
+  </div>
+ </section>
+<div class="page-wave" aria-hidden="true"></div>
+</main>
+</div>
+<div class="modal" id="memberModal"><div class="dialog">
+ <h2 id="modalTitle">Add Family Member</h2>
+ <form id="memberForm"><input type="hidden" id="memberId">
+ <div class="formgrid">
+  <div class="field"><label>Name *</label><input id="name" required maxlength="90"></div>
+  <div class="field"><label>Nickname</label><input id="nickname" maxlength="60" placeholder="Short / pet name"></div>
+  <div class="field"><label>Gender</label><select id="gender"><option value="">Not specified</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+  <div class="field"><label>Father</label><select id="father"><option value="">Not linked</option></select></div>
+  <div class="field"><label>Mother</label><select id="mother"><option value="">Not linked</option></select></div>
+  <div class="field"><label>Spouse</label><select id="spouse"><option value="">Not linked</option></select></div>
+  <div class="field full"><label>Sibling (Brother / Sister)</label><div style="display:flex;gap:8px;align-items:center"><select id="siblingPicker" style="flex:1;min-width:0"><option value="">Select sibling</option></select><button type="button" class="secondary" id="addSibling">Add</button></div><div id="siblingChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div><small style="color:#687568">Father / Mother പോലെ dropdown-ൽ നിന്ന് ഒരു പേര് select ചെയ്ത് Add അമർത്തുക. ഓരോ സഹോദരനെയും ഇതേ രീതിയിൽ ചേർക്കാം.</small></div>
+  <div class="field"><label>Wedding date</label><input id="weddingDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY"></div>
+  <div class="field"><label>Date of birth</label><input id="birth" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY"></div>
+  <div class="field"><label>Date of death</label><input id="death" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY"></div>
+  <div class="field"><label>Living status</label><select id="livingStatus"><option value="Living">Living</option><option value="Deceased">Deceased</option></select><small style="color:#687568">Date of Death നൽകിയാൽ Deceased ആയി മാറും. Date ഇല്ലാത്തപ്പോഴും Living Status ഇവിടെ നിന്ന് നേരിട്ട് മാറ്റാം. എല്ലാ തീയതികളും കൈകൊണ്ട് നൽകുക.</small></div>
+  <div class="field"><label>Relationship (Automatic)</label><input id="autoRelation" readonly value="Family member" style="background:#f1f4ee"></div>
+  <div class="field full"><label>Photo – select directly from phone Gallery</label><input id="photoFile" type="file" accept="image/*"><small style="color:#687568">Choose a photo from Gallery / Photos. The image is resized before saving.</small><div id="photoPreview" style="display:none;align-items:center;gap:10px;margin-top:6px"><img id="photoPreviewImg" alt="Selected photo preview" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #cbd5c3"><button type="button" class="secondary" id="removePhoto">Remove photo</button></div></div>
+  <div class="field full"><label>Notes</label><textarea id="notes" placeholder="Place, memories, occupation..."></textarea></div>
+ </div>
+ <div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button type="submit">Save Member</button></div>
+ </form>
+ </div></div>
+
+<div class="modal" id="profileModal"><div class="dialog">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+  <h2 style="margin:0">Member Profile</h2>
+  <button type="button" class="secondary" id="closeProfile">✕</button>
+ </div>
+ <div id="profileContent" style="margin-top:16px"></div>
+ <div class="modal-actions"><button type="button" class="secondary" id="profileCloseBottom">Close</button><button type="button" id="profileEdit">Edit Profile</button></div>
+</div></div>
+<div class="modal" id="albumPhotoModal" role="dialog" aria-modal="true" aria-label="Family photo"><div class="dialog" style="width:min(900px,100%);text-align:center"><button type="button" class="secondary" id="closeAlbumPhoto" style="float:right">✕ Close</button><img id="albumLargePhoto" alt="Family album photo" style="display:block;max-width:100%;max-height:68vh;object-fit:contain;margin:28px auto 12px;border-radius:12px"><h2 id="albumLargeTitle" style="margin:8px 0"></h2><p id="albumLargeInfo" style="color:#586653;white-space:pre-wrap"></p><div class="actions" style="justify-content:center"><button type="button" id="downloadAlbumLargePhoto">⬇ Download Photo</button><button type="button" id="albumLargeMember" class="secondary">Open Family Member</button></div></div></div>
+<script src="boot.js"></script>
+</body></html>

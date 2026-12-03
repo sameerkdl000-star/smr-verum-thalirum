@@ -1,0 +1,62 @@
+/* All animations live here */
+.tomorrow-event-notice{position:relative;overflow:hidden;margin:18px 0 4px;padding:17px 18px;border:2px solid #e4bd43;border-radius:18px;background:linear-gradient(110deg,#fff3bd,#fffaf0 48%,#f8e6a0);box-shadow:0 8px 24px #c18a1c35;animation:tomorrowGlow 2.8s ease-in-out infinite}
+.tomorrow-event-notice:before{content:"";position:absolute;top:-60%;left:-35%;width:28%;height:220%;background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transform:rotate(22deg);animation:tomorrowShine 4s linear infinite;pointer-events:none}
+.tomorrow-event-title .tomorrow-spark{font-size:24px;animation:tomorrowBounce 1.5s ease-in-out infinite}
+@keyframes tomorrowGlow{0%,100%{box-shadow:0 6px 18px #c18a1c26}50%{box-shadow:0 9px 30px #d39c1d70}}
+@keyframes tomorrowShine{0%{left:-40%}100%{left:130%}}
+@keyframes tomorrowBounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-4px) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.tomorrow-event-notice,.tomorrow-event-notice:before,.tomorrow-spark{animation:none!important}}
+.event-feature-card:after{content:"";position:absolute;inset:-50%;z-index:-1;background:linear-gradient(105deg,transparent 42%,#ffffffa8 50%,transparent 58%);transform:translateX(-100%);animation:eventShimmer 5s ease-in-out infinite}
+.event-feature-card.birthday .event-emoji{animation:cakeBounce 1.9s ease-in-out infinite}
+.event-feature-card.wedding .event-emoji{animation:ringFloat 2.3s ease-in-out infinite}
+.event-feature-card.death .event-emoji{animation:candleGlow 2.4s ease-in-out infinite}
+.event-feature-card.custom .event-emoji{animation:calendarTilt 2.8s ease-in-out infinite}
+@keyframes eventShimmer{0%,65%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes cakeBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes ringFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.12)}}
+@keyframes candleGlow{0%,100%{filter:drop-shadow(0 0 1px #d6b76a);transform:scale(1)}50%{filter:drop-shadow(0 0 9px #e2c77d);transform:scale(1.06)}}
+@keyframes calendarTilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.event-feature-card:after,.event-feature-card .event-emoji{animation:none!important}}
+
+/* ===== More animation (added Nov 25) ===== */
+/* page and panels fade in */
+@keyframes ftFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ftPop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ftPulseRing{0%{box-shadow:0 0 0 0 #2f7d4a66}70%{box-shadow:0 0 0 10px #2f7d4a00}100%{box-shadow:0 0 0 0 #2f7d4a00}}
+@keyframes ftSweep{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes ftBreathe{0%,100%{filter:drop-shadow(0 0 0 #c8a24a00)}50%{filter:drop-shadow(0 0 6px #c8a24a88)}}
+@keyframes ftRise{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+header .logo{animation:ftFloat 3.6s ease-in-out infinite}
+header .head-title,header .tagline{animation:ftFadeUp .7s ease both}
+header .tagline{animation-delay:.12s}
+.glance-panel{animation:ftFadeUp .7s .15s ease both}
+.glance-panel .stat{animation:ftRise .6s ease both}
+.glance-panel .stat:nth-child(2){animation-delay:.12s}
+.glance-panel .stat:nth-child(3){animation-delay:.24s}
+.panel{animation:ftFadeUp .55s ease both}
+.panel:nth-of-type(2){animation-delay:.08s}
+.panel:nth-of-type(3){animation-delay:.16s}
+.modal.show .dialog{animation:ftPop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.navbtn{transition:transform .18s ease,background-color .2s ease,box-shadow .2s ease}
+.navbtn:active{transform:scale(.92)}
+.navbtn.active{animation:ftPulseRing 2.4s ease-out infinite}
+.navbtn.active .ico,.navbtn.active b{display:inline-block;animation:ftFloat 2.8s ease-in-out infinite}
+button{transition:transform .15s ease,box-shadow .2s ease,filter .2s ease}
+button:not(:disabled):hover{filter:brightness(1.06)}
+button:not(:disabled):active{transform:scale(.96)}
+.member-row{animation:ftRise .45s ease both;transition:transform .18s ease,box-shadow .2s ease}
+.member-row:nth-child(2){animation-delay:.04s}.member-row:nth-child(3){animation-delay:.08s}.member-row:nth-child(4){animation-delay:.12s}.member-row:nth-child(5){animation-delay:.16s}.member-row:nth-child(n+6){animation-delay:.2s}
+.member-row:hover{transform:translateY(-2px);box-shadow:0 6px 16px #174d2722}
+.person{animation:ftPop .5s ease both;transition:transform .2s ease,box-shadow .2s ease}
+.person:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 8px 20px #174d2733;position:relative;z-index:2}
+.person .avatar{transition:transform .25s ease}
+.person:hover .avatar{transform:scale(1.1) rotate(-3deg)}
+.tree-level{animation:ftFadeUp .6s ease both}
+.tree-level:nth-child(2){animation-delay:.1s}.tree-level:nth-child(3){animation-delay:.2s}.tree-level:nth-child(4){animation-delay:.3s}.tree-level:nth-child(n+5){animation-delay:.4s}
+.memorial-mark{animation:ftBreathe 3s ease-in-out infinite}
+.empty{animation:ftFadeUp .5s ease both}
+#albumGrid img,.album-grid img,[id^="album"] img{transition:transform .3s ease,box-shadow .3s ease}
+#albumGrid img:hover,.album-grid img:hover{transform:scale(1.04);box-shadow:0 8px 22px #0003}
+.event-countdown{background-image:linear-gradient(100deg,transparent 30%,#ffffff88 50%,transparent 70%);background-size:200% 100%;animation:ftSweep 4.5s linear infinite}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

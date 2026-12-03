@@ -1,0 +1,249 @@
+/* Extras (tree tools, modals, view-only). Additive. */
+html body #treeView>#xtraBar{order:0!important;display:block;margin:0 0 12px;background:#fffdf2;border:1.5px solid #e2bd5a;border-radius:16px;padding:10px}
+#xtraBar .xb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#xtraBar .xb-row+.xb-row{margin-top:8px}
+#xtraBar button{font-size:13px;padding:8px 11px;white-space:nowrap}
+#xtraBar select{min-width:170px;max-width:100%;padding:9px;border:1px solid #c6d7bc;border-radius:9px;background:#fff;color:#22302a;flex:1 1 170px}
+#xgChips{display:inline-flex;border:1px solid #c6d7bc;border-radius:999px;overflow:hidden;background:#fff}
+html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g]{border:0!important;background:transparent!important;border-radius:0!important;color:#285b31!important;padding:7px 12px!important;font-weight:600;cursor:pointer;box-shadow:none!important}
+html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].m{color:#1d4ed8!important}html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].f{color:#be185d!important}
+html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].on{background:#174d27!important;color:#fff!important}html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].on.m{background:#1d4ed8!important}html body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].on.f{background:#be185d!important}
+.xb-zoom{display:inline-flex;align-items:center;gap:4px}.xb-zoom #xbZoom{min-width:44px;text-align:center;font-size:13px;font-weight:700}
+.person.x-dim{opacity:.2!important;filter:grayscale(.7)!important;transition:opacity .25s}
+.person.x-pulse{animation:xpulse .7s ease-in-out 3;box-shadow:0 0 0 3px #c9a24b}
+@keyframes xpulse{50%{transform:scale(1.06)}}
+.xm-ov{position:fixed;inset:0;z-index:100001;background:rgba(10,25,18,.55);display:flex;align-items:center;justify-content:center;padding:14px;font:14px system-ui,sans-serif}
+.xm-box{background:#fffdf5;color:#22302a;border:1px solid #c9a24b;border-radius:16px;width:min(94vw,560px);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.xm-box.wide{width:min(96vw,760px)}
+.xm-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e3d9b5}
+.xm-h h3{margin:0;font-size:18px;color:#0f4a37}
+html body .xm-ov .xm-x{background:transparent!important;border:0!important;font-size:18px;cursor:pointer;color:#555!important;box-shadow:none!important;padding:4px 8px!important}
+.xm-b{padding:16px 18px;overflow:auto}
+.xm-p{margin:0 0 12px;color:#4b5548}.xm-sub{color:#6b7468;font-size:13px;margin-top:4px}
+.xm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.xm-grid{grid-template-columns:1fr}}
+.xm-grid label,.xm-l{display:grid;gap:5px;font-size:12px;font-weight:700;color:#4b5548}
+.xm-grid select,.xm-l input,.xm-q{padding:10px;border:1px solid #c6d7bc;border-radius:9px;background:#fff;color:#22302a;font-size:14px;width:100%;box-sizing:border-box}
+.xm-res{margin-top:16px}.xm-big{font-size:18px;font-weight:700;color:#0f4a37}
+.xm-act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.xm-err{color:#b42318;font-size:12px;min-height:16px;margin-top:6px}
+.xm-list{max-height:46vh;overflow:auto;border:1px solid #e3d9b5;border-radius:9px;margin-top:8px}.xm-list label{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #f0e9cf}
+.xs-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xs-cards div{background:#f5f8ed;border:1px solid #dce8d2;border-radius:10px;padding:10px;text-align:center}
+.xs-cards b{display:block;font-size:22px;color:#0f4a37}.xs-cards span{font-size:11px;color:#6b7468}
+.xs-row{display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.xs-bar{height:8px;background:#f4c6dc;border-radius:99px;overflow:hidden}.xs-bar i{display:block;height:100%;background:#3b82f6}
+.xm-b h4{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#8a6d1f}.xm-b p{margin:2px 0}
+.xs-gen{display:flex;align-items:center;gap:8px;margin:4px 0}.xs-gen span{width:54px;font-size:12px}.xs-gen i{height:8px;background:#1b6b4f;border-radius:99px}.xs-gen b{font-size:12px}
+.xs-cel{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0e9cf}
+.xb-title{text-align:center;font-size:20px;font-weight:700;color:#0f4a37}.xb-orn{text-align:center;color:#c9a24b;letter-spacing:6px;margin:6px 0 12px}
+.xb-m{border-bottom:1px solid #e3d9b5;padding:10px 2px}.xb-m b{font-size:16px;color:#0f4a37}.xb-m i{display:block;font-style:normal;color:#8a6d1f}.xb-m p{margin:2px 0;font-size:13px}
+.xt-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#174d27;color:#fff;padding:9px 16px;border-radius:99px;font:13px system-ui,sans-serif;z-index:100002;transition:opacity .5s}
+#xlBanner{position:fixed;left:8px;top:8px;z-index:99998;background:#174d27;color:#fff;border-radius:99px;padding:5px 6px 5px 12px;font:12px system-ui,sans-serif}
+#xlBanner button{margin-left:8px;border:0;border-radius:99px;padding:4px 10px;background:#c9a24b;color:#222;font-size:12px;cursor:pointer}
+.x-viewonly #addBtn,.x-viewonly .pactions,.x-viewonly [data-edit],.x-viewonly [data-del],.x-viewonly #addAlbumBtn{display:none!important}
+html[data-theme=dark] body #treeView>#xtraBar{background:#10261b;border-color:#8a6d2a}
+[data-theme=dark] #xtraBar select,[data-theme=dark] #xgChips{background:#17301f;color:#e8efe6;border-color:#2e4a39}
+html[data-theme=dark] body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g]{color:#cfe3d2!important}html[data-theme=dark] body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].m{color:#93c5fd!important}html[data-theme=dark] body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].f{color:#f9a8d4!important}html[data-theme=dark] body #xtraBar#xtraBar#xtraBar #xgChips button[data-g][data-g][data-g].on{color:#fff!important}
+[data-theme=dark] .xm-box{background:#12261c;color:#e8efe6;border-color:#8a6d1f}[data-theme=dark] .xm-h{border-color:#2e4a39}[data-theme=dark] .xm-h h3,[data-theme=dark] .xm-big,[data-theme=dark] .xs-cards b,[data-theme=dark] .xb-m b,[data-theme=dark] .xb-title{color:#e9dfb8}
+[data-theme=dark] .xm-p,[data-theme=dark] .xm-sub,[data-theme=dark] .xm-grid label,[data-theme=dark] .xm-l{color:#b9cebc}
+[data-theme=dark] .xm-grid select,[data-theme=dark] .xm-l input,[data-theme=dark] .xm-q{background:#17301f;color:#e8efe6;border-color:#2e4a39}
+[data-theme=dark] .xs-cards div{background:#17301f;border-color:#2e4a39}[data-theme=dark] .xm-list{border-color:#2e4a39}[data-theme=dark] .xm-list label,[data-theme=dark] .xs-cel,[data-theme=dark] .xb-m{border-color:#2e4a39}
+
+.x-ph-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px!important;height:40px;border-radius:50%!important;padding:0!important;display:none;align-items:center;justify-content:center;font-size:26px;line-height:1;background:rgba(255,255,255,.92)!important;color:#174d27!important;border:1px solid #c9a23f!important;box-shadow:0 2px 8px #0003;cursor:pointer}
+.x-ev-hide{display:none!important}
+.x-evnav{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:4px 0 6px}
+.x-evc{min-width:38px;text-align:center;font-size:12px;font-weight:700;color:#57534e}
+html body .x-evnav .x-evb{padding:3px 10px!important;min-height:0!important;border-radius:8px!important;background:#fff!important;color:#174d27!important;border:1px solid #c9a23f!important;font-weight:700;font-size:14px;box-shadow:none!important;cursor:pointer}
+html body .x-evnav .x-eva{font-size:11px}
+[data-theme=dark] .x-evc{color:#c3d5c4}[data-theme=dark] html body .x-evnav .x-evb,html[data-theme=dark] body .x-evnav .x-evb{background:#17301f!important;color:#e8d9a0!important}
+
+.xr-steps{margin-top:12px;text-align:left;font-size:14px}.xr-steps ol{margin:6px 0 0 20px;padding:0}.xr-steps li{margin:3px 0}.xr-steps span{font-weight:700}
+
+.xr-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.xr-chip{border:1px solid #c9a23f;border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px;background:rgba(201,162,63,.12)}.xr-arr{font-size:12px;font-weight:700;color:#b48a32}
+.person.x-dim{opacity:.18!important}
+
+#xBackBar{position:sticky;top:0;z-index:40;padding:6px 0 4px}
+html body #xBackBar #xBackBtn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px!important;border-radius:999px!important;font-weight:700;font-size:14px;background:#fff!important;color:#174d27!important;border:1px solid #c9a23f!important;box-shadow:0 2px 8px #0002!important;cursor:pointer;min-height:0!important}
+html[data-theme=dark] body #xBackBar #xBackBtn{background:#17301f!important;color:#f0dfa0!important}
+
+#bdayPage.out{display:none!important;transition:none!important;animation:none!important}
+html body button,html body a,html body .navbtn,html body [role=button]{touch-action:manipulation}
+
+/* male blue / female pink cards */
+html body #treeView .person.x-gm{border-color:#3b82f6!important;box-shadow:0 5px 15px #3b82f62e!important}
+html body #treeView .person.x-gf{border-color:#ec4899!important;box-shadow:0 5px 15px #ec489930!important}
+html body #treeView .person.x-gm .avatar{background:linear-gradient(135deg,#dbeafe,#eff6ff)!important}
+html body #treeView .person.x-gf .avatar{background:linear-gradient(135deg,#fce7f3,#fff1f7)!important}
+html body #treeView .person.x-gm .role{color:#1d4ed8!important}
+html body #treeView .person.x-gf .role{color:#be185d!important}
+html body #treeView .person.x-gm.deceased{border-color:#7ba4e8!important}
+html body #treeView .person.x-gf.deceased{border-color:#e98bb9!important}
+
+/* chart look (html.x-chart): dark chart panel, gender cards, coloured links, legend */
+html.x-chart body #treeViewport{background:radial-gradient(120% 90% at 50% 0,#10301f 0,#0a1c13 70%)!important;border:1px solid #214632!important;border-radius:18px!important}
+html.x-chart body #treeViewport .tree-level,html.x-chart body #treeViewport .generation-label,html.x-chart body #treeViewport .gen-label{background:#0f2a1c!important;color:#8fb59c!important;border:1px solid #214632!important;font-size:10px!important;letter-spacing:.08em;text-transform:uppercase}
+html.x-chart body #treeViewport .global-generation{border-top:1px dashed #ffffff14}
+html.x-chart body #treeView .person{background:linear-gradient(180deg,#14301f,#0d2418)!important;box-shadow:0 6px 16px #0007!important}
+html.x-chart body #treeView .person .pname{color:#eef3ea!important}
+html.x-chart body #treeView .person .role{color:#b6cdbc!important}
+html.x-chart body #treeView .person .status{color:#7f9d89!important}
+html.x-chart body #treeView .person.x-gm .role{color:#7fb0ff!important}
+html.x-chart body #treeView .person.x-gf .role{color:#ff8fc2!important}
+html.x-chart body #treeView .person .avatar{background:#0b1d14!important;color:#cfe3d4!important}
+html.x-chart body #treeView .person.x-gm .avatar{background:linear-gradient(135deg,#102a52,#0b1d14)!important}
+html.x-chart body #treeView .person.x-gf .avatar{background:linear-gradient(135deg,#4a1535,#0b1d14)!important}
+html.x-chart body #treeView .person.x-gm{border-color:#3b82f6!important}
+html.x-chart body #treeView .person.x-gf{border-color:#ec4899!important}
+html.x-chart body #treeView .person.x-gm.deceased{border-color:#4b78c4!important}
+html.x-chart body #treeView .person.x-gf.deceased{border-color:#b9467f!important}
+html.x-chart .tree-links path.x-lk-l{stroke:#4aa56d!important;stroke-width:2.2!important;stroke-opacity:.9!important}
+html.x-chart .tree-links path.x-lk-s{stroke:#e0b04a!important;stroke-width:2.4!important}
+html.x-chart .tree-links path.x-lk-c{stroke:#f08a3c!important;stroke-width:2.4!important;stroke-dasharray:7 5!important;stroke-dashoffset:0!important;animation:none!important}
+html.x-chart .tree-links text{paint-order:stroke;stroke:#0a1c13!important}
+#xLegend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 4px 0;font-size:12px;color:#49694a}
+#xLegend em{margin-left:auto;font-style:normal;opacity:.8}
+#xLegend .xl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#xLegend .xl-m{background:#3b82f6}#xLegend .xl-f{background:#ec4899}
+#xLegend .xl-ln{display:inline-block;width:22px;height:0;border-top:2px solid;margin-right:6px;vertical-align:3px}
+#xLegend .xl-l{border-color:#4aa56d}#xLegend .xl-s{border-color:#e0b04a}#xLegend .xl-c{border-top-style:dashed;border-color:#f08a3c}
+
+/* wish as WhatsApp message */
+#xWaBtns{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+html body #bdayPage #xWaBtns .x-wa{background:linear-gradient(180deg,#25d366,#128c4a)!important;color:#fff!important;border:0!important;opacity:1!important;width:100%}
+
+/* Celebrate banner readable in dark theme */
+html[data-theme=dark] body .sm-todaybanner{background:linear-gradient(90deg,#3d2f0a,#43162f)!important;color:#ffe9a8!important;border:1px solid #8a6d2a}
+html[data-theme=dark] body .sm-todaybanner span{color:#ffe9a8!important;opacity:1!important}
+html body .sm-todaybanner span{opacity:1}
+
+/* admin-only log delete buttons */
+html body .sm-del{padding:0 7px!important;margin-left:8px;font-size:12px!important;min-height:0!important;line-height:22px;border-radius:8px!important}
+html body .sm-delall{font-size:13px!important}
+
+/* birthday/celebration popup: close button must sit above the animated emoji, popup above floating buttons, lighter animation */
+html body .sm-cel{z-index:100003!important}
+html body .sm-cel .sm-celbox .sm-x{z-index:20!important;position:absolute!important;top:10px!important;right:10px!important;min-width:44px;min-height:44px;padding:8px 12px!important;touch-action:manipulation}
+html body .sm-cel .sm-celitem .big{pointer-events:none}
+.sm-conf i{will-change:transform}
+@media(max-width:700px){.sm-conf i:nth-child(n+17){display:none}}
+body:has(#smCelebrate) #lvLeaves,body:has(#smCelebrate) .tree-links path,body:has(#bdayPage) #lvLeaves,body:has(#bdayPage) .tree-links path{animation-play-state:paused!important}
+
+/* requested Nov 29: home screen bottom wave visual removed */
+html body .page-wave{display:none!important}
+/* requested Nov 29: one branch search is enough - the middle "Family Branches" row stays hidden */
+html body #treeView>#branchTools{display:none!important}
+/* requested Nov 29: dashboard members/branches/generations stat strip removed, content moves up */
+html body #sm_home .sm-stats{display:none!important}
+/* requested Nov 29: the flipping leaves animation stays at the top of the screen only */
+html body #lvLeaves{inset:0 0 auto 0!important;height:150px!important}
+/* members page: counts + search bar (xMemBar) */
+html body #xMemBar{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+html body #xMemBar .xm-stats{display:flex;gap:8px;flex-wrap:wrap}
+html body #xMemBar .xm-stats span{flex:1 1 0;min-width:86px;background:#f5f8ed;border:1px solid #dce8d2;border-radius:12px;padding:8px 10px;text-align:center}
+html body #xMemBar .xm-stats b{display:block;font-size:20px;color:#174d27}
+html body #xMemBar .xm-stats i{font-style:normal;font-size:11px;color:#6b7468}
+html body #xMemBar #xmQ{width:100%;box-sizing:border-box;padding:11px;border:1px solid #c6d7bc;border-radius:10px;background:#fff;color:#22302a;font-size:15px}
+html[data-theme=dark] body #xMemBar .xm-stats span{background:#17301f;border-color:#2e4a39}
+html[data-theme=dark] body #xMemBar .xm-stats b{color:#e9dfb8}
+html[data-theme=dark] body #xMemBar #xmQ{background:#17301f;color:#e8efe6;border-color:#2e4a39}
+
+/* requested Nov 29: Full Screen fills the screen with the tree only, not the whole home page */
+html body #treeViewport:fullscreen{height:100%!important;max-height:none!important;border-radius:0!important}
+html body .tree-fs-exit{display:none;position:fixed;top:12px;right:12px;z-index:60;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;font-size:17px;padding:0}
+html body #treeViewport:fullscreen .tree-fs-exit,html body #treeViewport.tree-fullscreen-fallback .tree-fs-exit{display:inline-flex}
+html body #treeViewport.tree-fullscreen-fallback{position:fixed!important;inset:0!important;z-index:9999!important;height:auto!important;max-height:none!important;border-radius:0!important}
+
+/* requested Nov 30: dashboard birthday banner flows one card at a time (auto-slide + swipe) */
+html body .sm-todaybanner.xbd{display:block;overflow:hidden}
+html body .xbd-track{display:flex;transition:transform .65s cubic-bezier(.22,.9,.3,1);will-change:transform}
+html body .xbd-card{flex:0 0 100%;min-width:0;display:flex;align-items:center;gap:10px}
+html body .xbd-emoji{font-size:26px;flex-shrink:0}
+html body .xbd-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .xbd-cel{flex-shrink:0}
+html body .xbd-dots{display:flex;gap:6px;justify-content:center;margin-top:9px}
+html body .xbd-dots i{width:7px;height:7px;border-radius:50%;background:#4a2b0033;transition:width .3s,background .3s}
+html body .xbd-dots i.on{width:18px;border-radius:4px;background:#4a2b00cc}
+
+/* requested Dec 1: members directory - photos + gender/status filter chips */
+html body #membersView .member-list{grid-template-columns:1fr}
+html body .mdir-search{width:100%;margin:2px 0 8px;padding:11px 14px;border-radius:12px;border:1.5px solid #cfdcba;background:#fff;font-size:14px;box-sizing:border-box}
+html body .mdir-chips{display:flex;gap:8px;margin:0 0 8px}
+html body #membersView .mdir-chips button{flex:1;padding:8px 10px;border-radius:999px;border:1.5px solid #cfdcba!important;background:#fff!important;font-size:13px;font-weight:650;color:#3c5231!important;cursor:pointer;box-shadow:none!important}
+html body #membersView .mdir-chips button.on{background:#14552b!important;border-color:#14552b!important;color:#fbefc4!important}
+html body .mdir-count{display:block;margin:0 0 8px;color:#69766a;font-size:12px}
+html body .mdir-top{display:flex;align-items:center;gap:12px}
+html body .mdir-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid #dce6d1;background:#eef3e4}
+html body .mdir-ph{display:inline-grid;place-items:center;font-size:24px}
+html body .mdir-info{flex:1;min-width:0}
+html body .mdir-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* requested Dec 1 batch: profile readable in dark theme */
+html[data-theme=dark] body .dialog,html[data-theme=dark] body .dialog div,html[data-theme=dark] body .dialog span,html[data-theme=dark] body .dialog strong,html[data-theme=dark] body .dialog p,html[data-theme=dark] body .sm-dlg,html[data-theme=dark] body .sm-dlg div,html[data-theme=dark] body .sm-dlg span,html[data-theme=dark] body .sm-dlg strong{color:#e8efe6!important}
+html[data-theme=dark] body .dialog h2,html[data-theme=dark] body .dialog h3,html[data-theme=dark] body .sm-dlg h2,html[data-theme=dark] body .sm-dlg h3{color:#f3e9c8!important}
+html[data-theme=dark] body .dialog small,html[data-theme=dark] body .dialog .muted{color:#b9c7b0!important}
+
+/* requested Dec 1 batch: SMR golden emblem, left side, gentle glow */
+html body header .owner-mark.smr-emblem{left:12px;right:auto;padding:0;border:0;background:none;top:8px}
+html body .owner-mark.smr-emblem img{width:52px;height:52px;border-radius:50%;border:2px solid #ecd187;box-shadow:0 0 10px rgba(236,209,135,.45);animation:smrGlow 3.4s ease-in-out infinite;display:block}
+@keyframes smrGlow{0%,100%{box-shadow:0 0 8px rgba(236,209,135,.35);transform:scale(1)}50%{box-shadow:0 0 20px rgba(236,209,135,.85);transform:scale(1.06)}}
+
+/* requested Dec 1 batch: today banner card extras (countdown + wish + tap to open) */
+html body .xbd-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;cursor:pointer}
+html body .xbd-cd{font-size:11.5px;font-weight:700;color:#7a5200;letter-spacing:.2px}
+html[data-theme=dark] body .xbd-cd{color:#f0d68a}
+html body .xbd-emoji{cursor:pointer}
+html body .xbd-wish,.xbd-cel{flex-shrink:0;padding:7px 10px!important;font-size:12.5px!important}
+html body .mdir-top{cursor:pointer}
+html body .xbd-btns{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+html body .xbd-btns button{padding:6px 9px!important;font-size:12px!important;line-height:1.1}
+
+/* requested Dec 1 batch: tree find/jump as a compact right-side members column */
+html body #treeView{position:relative}
+html body #smTreeBar.sm-treebar{position:absolute;top:8px;right:8px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:0;max-width:min(250px,74vw)}
+html body #smTtgl{width:44px;height:44px;border-radius:50%;font-size:20px;padding:0!important;display:grid;place-items:center;box-shadow:0 4px 12px #173d2433}
+html body #smTpanel{display:flex;flex-direction:column;gap:6px;background:#fffdf6f2;border:1px solid #e6d9a8;border-radius:14px;padding:8px;box-shadow:0 8px 24px #173d2428;max-height:62vh;overflow-y:auto;width:100%}
+html body #smTpanel[hidden]{display:none}
+html[data-theme=dark] body #smTpanel{background:#12261cf5;border-color:#2e4a39}
+html body #smTreeBar .sm-res{max-height:36vh;overflow-y:auto;flex-direction:column;flex-wrap:nowrap;display:flex}
+
+/* requested Dec 1 batch: tree find/jump now lives in the floating members panel; old toolbar row controls hidden (picker preserved via panel button) */
+html body #xtraBar .member-search-wrap, html body #xtraBar #xbFind, html body #xtraBar #xbPick{display:none!important}
+
+/* requested Dec 1: SMR caption under the emblem logo */
+html body header .owner-mark.smr-emblem{display:flex;flex-direction:column;align-items:center;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;left:12px;right:auto;top:8px;z-index:6}
+html body header .owner-mark.smr-emblem b{font-family:var(--lx-serif),Georgia,serif;font-size:11px!important;letter-spacing:3px;color:#f6dc8a!important;margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.5);background:rgba(10,58,34,.55);border-radius:8px;padding:2px 5px 2px 8px!important}
+
+/* requested Dec 1: classic "Today's Family Events" card design */
+html body .sm-todaybanner.xbd{animation:xbdIn .7s ease both}
+@keyframes xbdIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html body .xbd-head{font-weight:800;font-size:15px;margin:0 2px 10px;color:#4a2b00}
+html[data-theme=dark] body .xbd-head{color:#ffe9a8}
+html body .xbd-head span{font-weight:600}
+html body .xbd-card{flex-direction:column;align-items:stretch;gap:12px}
+html body .xbd-top{display:flex;align-items:center;gap:14px}
+html body .xbd-avatar{flex-shrink:0;width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(#e9c46a,#b8860b,#e9c46a);display:grid;place-items:center;cursor:pointer}
+html body .xbd-avatar .sm-av{width:100%;height:100%;border-radius:50%;object-fit:cover;font-size:20px}
+html body .xbd-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .xbd-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html body .xbd-today{background:#e9b949;color:#3a2a00;font-size:10.5px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:7px}
+html body .xbd-kind{font-size:12.5px;font-weight:600;color:#6b4a12}
+html[data-theme=dark] body .xbd-kind{color:#f0d68a}
+html body .xbd-name{font-size:19px;font-weight:800;white-space:normal;cursor:pointer}
+html body .xbd-sub{font-size:13.5px;font-weight:600;color:#7a5200}
+html[data-theme=dark] body .xbd-sub{color:#ffe9a8}
+html body .xbd-count{display:flex;align-items:center;gap:8px}
+html body .xbd-today2{background:#e9b949;color:#3a2a00;font-size:11px;font-weight:800;letter-spacing:.5px;padding:9px 10px;border-radius:10px}
+html body .xbd-box{flex:1;max-width:74px;background:#123b26;color:#ffe9a8;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;gap:1px}
+html body .xbd-box b{font-size:17px;line-height:1}
+html body .xbd-box small{font-size:8.5px;letter-spacing:1.5px;opacity:.85}
+html body .xbd-actions{display:flex;gap:10px}
+html body .xbd-actions button{flex:1;padding:10px 12px!important;font-size:13.5px!important;font-weight:700!important;border-radius:12px!important}
+
+/* requested Dec 1 (2): sound chips + play button on the Today card */
+html body .xbd-chips{display:flex;gap:8px;margin:-4px 2px 10px}
+html body .xbd-chip{font-size:12px!important;font-weight:700!important;padding:6px 12px!important;border-radius:9px!important}
+html body .xbd-cake{position:absolute;right:-2px;bottom:-2px;font-style:normal;font-size:15px;background:#fff6df;border:1.5px solid #e9c46a;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;line-height:1}
+html body .xbd-avatar{position:relative}
+html body .xbd-play{margin-left:auto;padding:7px 14px!important;font-size:13px!important;font-weight:700!important;border-radius:10px!important;align-self:center;white-space:nowrap}
+html body .xbd-play.on{background:#123b26!important;color:#ffe9a8!important;border-color:#123b26!important}
+html body .xbd-mute.on{opacity:.75}
+
+/* requested Dec 1 (3): on the Tree tab the classic Today card replaces the old compact notice; notice returns when no event today */
+html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!important}
