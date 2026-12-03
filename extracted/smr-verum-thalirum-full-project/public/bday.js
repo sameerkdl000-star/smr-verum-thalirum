@@ -81,7 +81,7 @@
     const b = root && root.querySelector('.bd-music');
     if (!b) return;
     const st = window.FTMusic ? window.FTMusic.getState() : { playing: musicOn };
-    const on = !!(window.FTMusic ? st.playing : musicOn);
+    const on = !!(window.FTMusic ? (st.playing === true || st.playingId != null) : musicOn);
     musicOn = on;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');

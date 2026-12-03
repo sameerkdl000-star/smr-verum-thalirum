@@ -1000,7 +1000,7 @@
     resolveCelebrationTuneFromTheme: resolveCelebrationTuneFromTheme,
     play: playMusic,
     stop: stopMusic,
-    getState: function () { return Object.assign({}, musicState); },
+    getState: function () { return Object.assign({}, musicState, { playing: musicState.playingId !== null }); },
     setEnabled: function (en) {
       musicState.enabled = !!en;
       try {

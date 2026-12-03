@@ -98,3 +98,27 @@ main{min-width:0}
 @media(max-width:650px){.app{display:block!important;padding:7px 7px 86px!important;min-height:calc(100vh - 70px)}.app>nav{gap:1px!important;padding-top:4px!important}.app>nav .navbtn{height:52px;min-height:52px!important;border-radius:8px!important}.app>nav .navbtn b{font-size:18px!important}.app>nav .navbtn span{font-size:8px!important}.app>nav .navbtn.back-nav{flex-basis:28px}}
 
 #settingsView>*:not(.toolbar):not(.ft-keep){display:none!important}
+
+/* Readable sibling names and picker options */
+#siblingChips > span {
+  color: #243126 !important;
+  background: #edf3e9;
+}
+#siblingChips > span button {
+  color: #7b4038 !important;
+}
+#siblingPicker,
+.member-search-wrap .member-search-trigger,
+.member-search-menu,
+.member-search,
+.member-search-option {
+  color: #243126 !important;
+}
+.member-search-option {
+  background: #ffffff;
+}
+.member-search-option:hover,
+.member-search-option:focus {
+  color: #173d22 !important;
+  background: #e6f1df !important;
+}

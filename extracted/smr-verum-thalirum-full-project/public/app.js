@@ -110,7 +110,7 @@ function autoRelation(p){
 }
 function refreshAutoFields(){const p={gender:$("gender").value,father:$("father").value,mother:$("mother").value,spouse:$("spouse").value,siblings:siblingSelection};$("autoRelation").value=autoRelation(p)}
 function syncLivingStatusFromDeathDate(){if($("death").value.trim())$("livingStatus").value="Deceased"}
-function renderSiblingChips(){const host=$("siblingChips");if(!host)return;host.innerHTML=siblingSelection.map(id=>{const person=getById(id);return person?`<span style="display:inline-flex;align-items:center;gap:6px;background:#edf3e9;border:1px solid #d5e2cf;border-radius:18px;padding:5px 9px;font-size:13px">${esc(person.name)} <button type="button" data-remove-sibling="${esc(id)}" aria-label="Remove ${esc(person.name)}" style="border:0;background:transparent;color:#7b4038;padding:0 2px;font-size:17px;line-height:1">×</button></span>`:""}).join("")}
+function renderSiblingChips(){const host=$("siblingChips");if(!host)return;host.innerHTML=siblingSelection.map(id=>{const person=getById(id);return person?`<span style="display:inline-flex;align-items:center;gap:6px;background:#edf3e9;border:1px solid #d5e2cf;border-radius:18px;padding:5px 9px;font-size:13px;color:#243126;font-weight:600">${esc(person.name)} <button type="button" data-remove-sibling="${esc(id)}" aria-label="Remove ${esc(person.name)}" style="border:0;background:transparent;color:#7b4038;padding:0 2px;font-size:17px;line-height:1">×</button></span>`:""}).join("")}
 function partnerIds(p){
  const ids=new Set();
  if(p?.spouse)ids.add(p.spouse);
@@ -885,7 +885,7 @@ function fillMemberSelect(id,placeholder="Select a member"){
  select.innerHTML=`<option value="">${esc(placeholder)}</option>`+peopleByName().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.nickname?` (${esc(p.nickname)})`:""}</option>`).join("");
  if(people.some(p=>p.id===current))select.value=current;
 }
-function renderMemberChips(hostId,ids,kind){const host=$(hostId);if(!host)return;host.innerHTML=ids.map(id=>{const person=getById(id);return person?`<span style="display:inline-flex;align-items:center;gap:6px;background:#edf3e9;border:1px solid #d5e2cf;border-radius:18px;padding:5px 9px;font-size:13px">${esc(person.name)} <button type="button" data-remove-linked-member="${esc(id)}" data-kind="${kind}" aria-label="Remove ${esc(person.name)}" style="border:0;background:transparent;color:#7b4038;padding:0 2px;font-size:17px;line-height:1">×</button></span>`:""}).join("")}
+function renderMemberChips(hostId,ids,kind){const host=$(hostId);if(!host)return;host.innerHTML=ids.map(id=>{const person=getById(id);return person?`<span style="display:inline-flex;align-items:center;gap:6px;background:#edf3e9;border:1px solid #d5e2cf;border-radius:18px;padding:5px 9px;font-size:13px;color:#243126;font-weight:600">${esc(person.name)} <button type="button" data-remove-linked-member="${esc(id)}" data-kind="${kind}" aria-label="Remove ${esc(person.name)}" style="border:0;background:transparent;color:#7b4038;padding:0 2px;font-size:17px;line-height:1">×</button></span>`:""}).join("")}
 function addSelectedMember(selectId,hostId,ids){const id=String($(selectId).value||"");if(id&&!ids.includes(id))ids.push(id);$(selectId).value="";resetMemberSearch(selectId);renderMemberChips(hostId,ids,selectId)}
 function removeSelectedMember(e,hostId,ids){const b=e.target.closest("[data-remove-linked-member]");if(!b)return;const i=ids.indexOf(b.dataset.removeLinkedMember);if(i>=0)ids.splice(i,1);renderMemberChips(hostId,ids,b.dataset.kind)}
 function extraRecordActions(type,item){
