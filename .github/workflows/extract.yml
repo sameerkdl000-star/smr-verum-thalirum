@@ -1,11 +1,11 @@
 
-name: Extract ZIP
+name: Extract SMR Verum Thalirum Project
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'smr-verum-thaliru m-full-project.zip'
+      - 'smr-verum-thalirum-full-project.zip'
 
 permissions:
   contents: write
@@ -13,18 +13,24 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP
+      - name: Extract Project ZIP
         run: |
-          unzip -o smr-verum-thaliru m-full-project.zip -d extracted
+          mkdir -p extracted
+          unzip -o smr-verum-thalirum-full-project.zip -d extracted
 
-      - name: Commit extracted files
+      - name: Show Extracted Files
+        run: |
+          find extracted -name index.html
+
+      - name: Save Extracted Files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add extracted
-          git commit -m "Extract ZIP files" || echo "No changes"
+          git commit -m "Extract SMR Verum Thalirum project" || echo "No changes"
           git push
