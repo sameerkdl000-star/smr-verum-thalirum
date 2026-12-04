@@ -538,11 +538,7 @@
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     var searchHub = $('smFrontSearchHub');
     function openFrontSearch(kind) {
-      if (!searchHub) return;
-      searchHub.hidden = false;
-      searchHub.classList.add('sm-search-popover');
-      var target = $(kind === 'member' ? 'smFrontMemberQ' : 'smFrontBranchQ');
-      if (target) { target.focus(); target.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+      if (typeof window.openSmFamilyPicker === 'function') window.openSmFamilyPicker(kind);
     }
     var memberSearchBtn = $('smMemberSearchIcon'), branchSearchBtn = $('smBranchSearchIcon');
     if (memberSearchBtn) memberSearchBtn.onclick = function () { openFrontSearch('member'); };
