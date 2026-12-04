@@ -41,6 +41,30 @@
     <div class="sm-chk" data-name="${name}">${items.map((it) => `<label class="sm-chkl"><input type="checkbox" value="${esc(it.v)}" ${checked && checked.includes(it.v) ? 'checked' : ''}><span>${esc(it.t)}</span></label>`).join('') || '<small class="muted">Nothing to choose yet</small>'}</div></div>`;
   const chipVals = (root, name) => [...root.querySelectorAll(`.sm-chk[data-name="${name}"] input:checked`)].map((i) => i.value);
   const dstr = (d) => { const [y, m, dd] = String(d).split('-'); return dd + ' ' + (MONTHS[+m - 1] || '').slice(0, 3) + ' ' + y; };
+  function wireFrontSearch() {
+    const wire = (kind) => {
+      const input = $(kind === 'member' ? 'smFrontMemberQ' : 'smFrontBranchQ');
+      const out = $(kind === 'member' ? 'smFrontMemberResults' : 'smFrontBranchResults');
+      if (!input || !out || input.dataset.wired) return;
+      input.dataset.wired = '1';
+      let timer;
+      const paint = () => {
+        const q = input.value.trim().toLocaleLowerCase();
+        if (!q) { out.innerHTML = ''; return; }
+        const list = Array.isArray(people) ? people : [];
+        const hits = list.filter(p => [p.name, p.nickname].some(v => String(v || '').toLocaleLowerCase().includes(q))).slice(0, 8);
+        out.innerHTML = hits.length ? hits.map(p => '<button type="button" data-person-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>' + esc(p.nickname || '') + (p.branchLabel || p.branch_label ? ' · ' + esc(p.branchLabel || p.branch_label) : '') + '</small></button>').join('') : '<span class="muted">പേര് കണ്ടെത്താനായില്ല</span>';
+      };
+      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(paint, 120); });
+      out.addEventListener('click', e => {
+        const b = e.target.closest('[data-person-id]'); if (!b) return;
+        const id = b.dataset.personId;
+        if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id);
+        out.innerHTML = ''; input.value = '';
+      });
+    };
+    wire('member'); wire('branch');
+  }
   function installHomeSearchCss() {
     if (document.getElementById('sm-home-search-css')) return;
     const s = document.createElement('style'); s.id = 'sm-home-search-css';
@@ -1043,6 +1067,7 @@
   function init() {
     if (typeof people === 'undefined' || !$('memberForm') || !nav) return setTimeout(init, 200);
     installHomeSearchCss();
+    wireFrontSearch();
     addView('alerts', '🔔', 'Alerts', renderAlerts);
     addView('functions', '🏛️', 'Functions', renderFunctions);
     addView('reminders', '⏰', 'Reminders', renderReminders);
