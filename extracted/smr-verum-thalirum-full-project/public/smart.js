@@ -327,7 +327,7 @@
       <div class="sm-stat"><strong>${d.unreadNotifications}</strong><small>Unread alerts</small></div>
     </div>
     <div class="sm-quick">
-      <button data-go="map">🗺️ Family Map</button><button data-go="functions">＋ Function</button><button data-go="reminders">⏰ Reminders</button><button data-go="alerts">🔔 Alerts</button>
+<button data-go="functions">＋ Function</button><button data-go="reminders">⏰ Reminders</button><button data-go="alerts">🔔 Alerts</button>
       <button data-page-go="events">🎉 Events</button><button data-page-go="album">🖼️ Album</button><button data-page-go="stories">📖 Stories</button><button data-page-go="members">👥 Members</button>
     </div>
     <div class="sm-grid">
@@ -585,18 +585,8 @@
       <div class="field"><label>Facebook (username or profile link)</label><input id="smFb" maxlength="200" placeholder="username or https://www.facebook.com/..."></div>
       <div class="field"><label>Instagram (username or profile link)</label><input id="smIg" maxlength="200" placeholder="username or https://www.instagram.com/..."></div>
       <div class="ft-addr-box">
-        <div class="ft-addr-head">
-          <h4>🏠 Address &amp; Map Pin · വിലാസം</h4>
-          <div class="ft-addr-actions">
-            <button type="button" class="secondary" id="smLocateBtn">🔍 Locate</button>
-            <button type="button" class="secondary" id="ftPickPinBtn">🗺️ Pick on Map</button>
-            <button type="button" class="secondary" id="ftGpsPinBtn">📍 GPS</button>
-          </div>
-        </div>
-        <div class="ft-ac-wrap">
-          <input id="smAddrSearch" class="ft-ac-input" type="search" autocomplete="off" placeholder="🔍 Type house area, street, town or pincode to auto-fill address &amp; pin...">
-        </div>
-        <div class="ft-addr-grid">
+        <div class="ft-addr-head"><h4>🏠 Address · വിലാസം</h4></div>
+       <div class="ft-addr-grid">
           <div class="field"><label>House / Flat Name</label><input id="smHouseName" maxlength="120" placeholder="House or Flat Name"></div>
           <div class="field"><label>Street / Road / Locality</label><input id="smStreet" maxlength="140" placeholder="Street, Ward or Locality"></div>
           <div class="field"><label>Landmark</label><input id="smLandmark" maxlength="120" placeholder="Near Temple / Mosque / Junction"></div>
@@ -632,76 +622,8 @@
       });
     });
 
-    $('smClearPinBtn').onclick = () => {
-      if ($('smPlaceId')) $('smPlaceId').value = '';
-      updateCoordUi(null, null);
-    };
+    // Map picker, GPS pinning and map-based address lookup have been removed.
 
-    if (window.FTMap && window.FTMap.attachAddressAutocomplete && $('smAddrSearch')) {
-      window.FTMap.attachAddressAutocomplete($('smAddrSearch'), {
-        onSelect: (res) => {
-          if (!res) return;
-          applyStructuredToForm(res, true);
-          if (res.lat != null && res.lng != null) updateCoordUi(res.lat, res.lng);
-          toast('Address auto-filled from map search!');
-        }
-      });
-    }
-
-    $('smLocateBtn').onclick = async () => {
-      const q = (window.FTAddresses ? window.FTAddresses.composeFullAddress(readFormAddressParts()) : '') || $('smAddr').value.trim();
-      if (!q) { toast('Enter House, City or Address first.', true); return; }
-      if (!window.FTMap) { toast('Map helper not loaded yet.', true); return; }
-      const b = $('smLocateBtn'); b.disabled = true; b.textContent = 'Locating…';
-      try {
-        const res = await window.FTMap.geocodeSingleAddress(q);
-        if (!res) { toast('Location not found. Try Map Pin Picker.', true); return; }
-        applyStructuredToForm(res, false);
-        updateCoordUi(res.lat, res.lng);
-        toast('Location found and pinned!');
-      } catch (e) { toast('Could not locate address.', true); }
-      finally { b.disabled = false; b.textContent = '🔍 Locate'; }
-    };
-
-    $('ftPickPinBtn').onclick = () => {
-      if (!window.FTMap) { toast('Map helper not loaded yet.', true); return; }
-      const lat = $('smLat').value ? Number($('smLat').value) : null;
-      const lng = $('smLng').value ? Number($('smLng').value) : null;
-      const initAddr = $('smAddr').value.trim() || (window.FTAddresses ? window.FTAddresses.composeFullAddress(readFormAddressParts()) : '');
-      window.FTMap.openPinPickerModal({
-        lat,
-        lng,
-        initialAddress: initAddr,
-        onConfirm: (res) => {
-          if (!res) return;
-          applyStructuredToForm(res, false);
-          updateCoordUi(res.lat, res.lng);
-          toast('Map pin updated!');
-        }
-      });
-    };
-
-    $('ftGpsPinBtn').onclick = () => {
-      if (!navigator.geolocation) { toast('GPS is not supported by this browser.', true); return; }
-      const b = $('ftGpsPinBtn'); b.disabled = true; b.textContent = '📍 Getting…';
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude, lng = pos.coords.longitude;
-          updateCoordUi(lat, lng);
-          try {
-            const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`);
-            const j = await r.json();
-            if (j && window.FTAddresses) {
-              applyStructuredToForm(Object.assign(window.FTAddresses.extractStructuredFromNominatim(j), { lat, lng }), false);
-            }
-          } catch (e) { }
-          toast('GPS coordinates pinned!');
-          b.disabled = false; b.textContent = '📍 GPS';
-        },
-        () => { toast('Could not read current GPS location.', true); b.disabled = false; b.textContent = '📍 GPS'; },
-        { enableHighAccuracy: true, timeout: 9000 }
-      );
-    };
   }
 
   async function fillFormExtras(p) {
@@ -803,8 +725,6 @@
           const lat = typeof src.lat === 'number' ? src.lat : (p && typeof p.lat === 'number' ? p.lat : null);
           const lng = typeof src.lng === 'number' ? src.lng : (p && typeof p.lng === 'number' ? p.lng : null);
           const igSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>';
-          const mapSearchUrl = (addrText || (lat != null && lng != null)) && window.FTAddresses ? window.FTAddresses.buildGoogleMapsSearchUrl(addrText, lat, lng) : '';
-          const mapDirUrl = (addrText || (lat != null && lng != null)) && window.FTAddresses ? window.FTAddresses.buildGoogleMapsDirectionsUrl(addrText, lat, lng) : '';
           const btns = [
             c && c.telLink ? `<a class="sm-btn call" href="${esc(c.telLink)}">📞 Call</a>` : '',
             c && c.telLink2 ? `<a class="sm-btn call" href="${esc(c.telLink2)}">📞 Call 2</a>` : '',
@@ -812,9 +732,6 @@
             c && c.instagram ? `<a class="sm-btn ig" href="${esc(c.instagram)}" target="_blank" rel="noopener">${igSvg} Instagram</a>` : '',
             c && c.facebook ? `<a class="sm-btn fb" href="${esc(c.facebook)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg> Facebook</a>` : '',
             c && c.email ? `<a class="sm-btn" href="mailto:${esc(c.email)}">✉️ Email</a>` : '',
-            mapSearchUrl ? `<a class="sm-btn" href="${esc(mapSearchUrl)}" target="_blank" rel="noopener">🗺️ Google Maps</a>` : '',
-            mapDirUrl ? `<a class="sm-btn" href="${esc(mapDirUrl)}" target="_blank" rel="noopener">🧭 Directions</a>` : '',
-            (addrText || (lat != null && lng != null)) ? `<button type="button" class="sm-btn" data-prof-map="${esc(id)}">📍 Family Map</button>` : ''
           ].join('');
           if (btns.trim()) h += `<div class="sm-btns">${btns}</div>`;
           if (c && c.mobile) h += `<p>📱 ${esc(c.mobile)}</p>`;
@@ -826,13 +743,6 @@
           if (lat != null && lng != null) h += `<p><span class="ft-coord-pill">📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}</span></p>`;
         }
         box.innerHTML = h;
-        const mapBtn = box.querySelector('[data-prof-map]');
-        if (mapBtn) {
-          mapBtn.onclick = () => {
-            const x = $('closeProfile'); if (x) x.click();
-            if (window.FTMap) window.FTMap.focusMemberOnMap(id);
-          };
-        }
         if (h) host.appendChild(box);
       }).catch((e) => console.warn('Profile contact block not loaded:', e.message));
       return r;
@@ -936,44 +846,6 @@
       const key = 'ftCel_' + d.today + '_' + (window.FT_ROLE || '');
       if (d.todayCelebrations.length && sessionStorage.getItem(key) !== '1') { sessionStorage.setItem(key, '1'); celebrate(d.todayCelebrations); }
     } catch (e) { }
-  }
-
-  // ---------- maps settings panel ----------
-  async function wireMapsSettings() {
-    const inp = $('ftMapsKeyInput'), saveBtn = $('ftSaveMapsKeyBtn'), clrBtn = $('ftClearMapsKeyBtn'), stEl = $('ftMapsKeyStatus');
-    if (!inp || !saveBtn || !stEl) return;
-    const refreshStatus = async () => {
-      const localKey = (localStorage.getItem('ourFamilyGoogleMapsKey') || '').trim();
-      let srv = { hasKey: false, source: 'none', apiKey: '' };
-      try { srv = await api('GET', '/maps-config'); } catch (e) { }
-      if (localKey && !inp.value) inp.value = localKey;
-      else if (srv.apiKey && !inp.value) inp.value = srv.apiKey;
-      if (srv.hasKey && srv.source === 'env') stEl.textContent = 'Google Maps active via server environment variable (OpenStreetMap available as fallback).';
-      else if (srv.hasKey) stEl.textContent = 'Google Maps key saved on server & active.';
-      else if (localKey) stEl.textContent = 'Google Maps key saved in this browser.';
-      else stEl.textContent = 'No Google Maps key set — Family Map uses free OpenStreetMap + Leaflet automatically.';
-    };
-    saveBtn.onclick = async () => {
-      const val = inp.value.trim();
-      try { localStorage.setItem('ourFamilyGoogleMapsKey', val); } catch (e) { }
-      if (isAdmin()) {
-        try { await api('PUT', '/maps-config', { apiKey: val }); } catch (e) { fail(e); return; }
-      }
-      toast(val ? 'Google Maps API key saved.' : 'Google Maps API key cleared.');
-      refreshStatus();
-    };
-    if (clrBtn) {
-      clrBtn.onclick = async () => {
-        inp.value = '';
-        try { localStorage.removeItem('ourFamilyGoogleMapsKey'); } catch (e) { }
-        if (isAdmin()) {
-          try { await api('PUT', '/maps-config', { apiKey: '' }); } catch (e) { fail(e); return; }
-        }
-        toast('Google Maps key cleared (OpenStreetMap fallback active).');
-        refreshStatus();
-      };
-    }
-    refreshStatus();
   }
 
   // family role: no delete buttons (the server enforces this too)
@@ -1095,9 +967,8 @@
     addView('alerts', '🔔', 'Alerts', renderAlerts);
     addView('functions', '🏛️', 'Functions', renderFunctions);
     addView('reminders', '⏰', 'Reminders', renderReminders);
-    addView('map', '🗺️', 'Map', (sec) => (window.FTMap ? window.FTMap.renderMap(sec) : Promise.resolve()));
     addView('home', '🏠', 'Home', renderHome);
-    motion(); tidyFloaters(); extras(); hideDeletes(); injectFormFields(); hookMemberForm(); hookProfile(); treeSearch(); wireMapsSettings();
+    motion(); tidyFloaters(); extras(); hideDeletes(); injectFormFields(); hookMemberForm(); hookProfile(); treeSearch(); 
     ['storiesView', 'eventsView', 'timelineView'].forEach((id) => { const sel = id === 'storiesView' ? '#storyList' : id === 'timelineView' ? '#timelineList' : '#upcomingEventList'; if (document.querySelector(sel)) listFilter(id, sel); });
     pollBadge(); setInterval(() => { if (!document.hidden) pollBadge(); }, 60000);
     const tb = document.querySelector('.navbtn[data-page="tree"]'); if (tb) { tb.click(); tb.addEventListener('click', () => setTimeout(renderTreeBanner, 400)); }
