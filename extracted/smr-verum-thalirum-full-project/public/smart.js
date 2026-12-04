@@ -1234,6 +1234,8 @@
     });
     cal.addEventListener('change', () => { desc.set.call(el, cal.value); el.setCustomValidity(''); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   }
+  // Restore the two front-page family search tools; Home dashboard remains untouched.
+  try { installHomeSearchCss(); var frontSearchHub = $('smFrontSearchHub'); if (frontSearchHub) frontSearchHub.hidden = true; wireFrontSearch(); } catch (e) { console.warn('Front family search setup:', e); }
   const scan = (r) => (r || document).querySelectorAll('input[type=time]').forEach(convert);
   scan();
   new MutationObserver((muts) => { for (const m of muts) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (n.matches && n.matches('input[type=time]')) convert(n); else if (n.querySelectorAll) scan(n); } }).observe(document.body, { childList: true, subtree: true });
