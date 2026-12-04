@@ -1654,6 +1654,7 @@
     ov.innerHTML = '<div class="ft-pin-box">' +
       '<div class="ft-pin-h"><h3>📍 Pick Home Location Pin</h3><button type="button" class="secondary ft-pin-close">✕</button></div>' +
       '<div class="ft-pin-search"><input type="search" id="ftPinSearchIn" placeholder="Search place, town, or address..." value="' + esc(options.initialAddress || '') + '"><button type="button" class="secondary" id="ftPinFindBtn">🔍 Find</button><button type="button" class="secondary" id="ftPinGpsBtn">📍 GPS</button></div>' +
+      '<div class="ft-pin-search" style="margin-top:8px"><input type="text" id="ftPinPincodeIn" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit Indian PIN code"><button type="button" class="secondary" id="ftPinPincodeBtn">📮 Find by PIN</button></div>' +
       '<div class="ft-pin-map" id="ftPinMapCanvas"></div>' +
       '<div class="ft-pin-foot"><span id="ftPinCoordText">' + curLat.toFixed(6) + ', ' + curLng.toFixed(6) + ' · Click map or drag pin</span><div><button type="button" class="secondary ft-pin-close">Cancel</button> <button type="button" id="ftPinConfirmBtn">✓ Confirm Location</button></div></div>' +
       '</div>';
@@ -1718,6 +1719,55 @@
       var hit = await geocodeSingleAddress(q);
       if (hit) updatePos(hit.lat, hit.lng, true);
       else coordEl.textContent = 'Place not found — try a nearby town name.';
+    };
+
+    ov.querySelector('#ftPinPincodeBtn').onclick = async function () {
+      var pin = String(ov.querySelector('#ftPinPincodeIn').value || '').replace(/\\s+/g, '');
+      if (!/^[0-9]{6}$/.test(pin)) {
+        coordEl.textContent = 'Please enter a valid 6-digit Indian PIN code.';
+        return;
+      }
+      coordEl.textContent = 'Finding approximate area for PIN ' + pin + '…';
+      var hit = null;
+      try {
+        var pinUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&country=India&postalcode=' + encodeURIComponent(pin);
+        var pinResp = await fetch(pinUrl, { headers: { 'Accept': 'application/json' } });
+        if (pinResp.ok) {
+          var pinRows = await pinResp.json();
+          if (Array.isArray(pinRows) && pinRows.length) {
+            var row = pinRows[0];
+            var lat = Number(row.lat), lng = Number(row.lon);
+            if (Number.isFinite(lat) && Number.isFinite(lng)) {
+              hit = { lat: lat, lng: lng, structured: extractStructuredFromNominatim(row) };
+            }
+          }
+        }
+      } catch (e) { }
+      if (!hit) {
+        try {
+          var phResp = await fetch('https://photon.komoot.io/api/?limit=3&q=' + encodeURIComponent(pin + ', India'));
+          if (phResp.ok) {
+            var phData = await phResp.json();
+            var feats = phData && Array.isArray(phData.features) ? phData.features : [];
+            var match = feats.find(function (f) {
+              var props = f.properties || {};
+              return String(props.postcode || '').replace(/\\s+/g, '') === pin &&
+                String(props.country || '').toLowerCase() === 'india';
+            }) || feats[0];
+            if (match && match.geometry && Array.isArray(match.geometry.coordinates)) {
+              var lng2 = Number(match.geometry.coordinates[0]), lat2 = Number(match.geometry.coordinates[1]);
+              if (Number.isFinite(lat2) && Number.isFinite(lng2)) hit = { lat: lat2, lng: lng2, structured: extractStructuredFromPhoton(match) };
+            }
+          }
+        } catch (e) { }
+      }
+      if (hit) {
+        updatePos(hit.lat, hit.lng, true);
+        if (hit.structured) curStructured = hit.structured;
+        coordEl.textContent = 'Approximate area for PIN ' + pin + ' — adjust the pin to the correct place, then Confirm Location.';
+      } else {
+        coordEl.textContent = 'PIN code not found. Check the 6 digits or search by town/address.';
+      }
     };
 
     ov.querySelector('#ftPinGpsBtn').onclick = function () {
