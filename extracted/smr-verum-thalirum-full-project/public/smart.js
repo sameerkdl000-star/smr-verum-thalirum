@@ -326,6 +326,10 @@
       <div class="sm-stat"><strong>${d.pendingInvitations}</strong><small>Pending invitations</small></div>
       <div class="sm-stat"><strong>${d.unreadNotifications}</strong><small>Unread alerts</small></div>
     </div>
+    <div class="sm-search-hub">
+      <div class="sm-search-card"><h3>👤 Family Member Search</h3><p>പേര് ടൈപ്പ് ചെയ്ത് ഒരാളെ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeMemberQ" type="search" placeholder="അംഗത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക..." autocomplete="off"><div id="smHomeMemberResults" class="sm-home-results"></div></div>
+      <div class="sm-search-card"><h3>🌿 Family Branch Search</h3><p>ഒരു വ്യക്തിയുടെ കുടുംബശാഖ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeBranchQ" type="search" placeholder="കുടുംബശാഖയിലെ വ്യക്തിയുടെ പേര്..." autocomplete="off"><div id="smHomeBranchResults" class="sm-home-results"></div></div>
+    </div>
     <div class="sm-quick">
 <button data-go="functions">＋ Function</button><button data-go="reminders">⏰ Reminders</button><button data-go="alerts">🔔 Alerts</button>
       <button data-page-go="events">🎉 Events</button><button data-page-go="album">🖼️ Album</button><button data-page-go="stories">📖 Stories</button><button data-page-go="members">👥 Members</button>
@@ -342,6 +346,25 @@
     </div>
     <div class="sm-card sm-logs"><h3>🕘 Recent Logs</h3><ul>${logHtml}</ul></div>`;
     sec.querySelector('#smTheme').onclick = () => { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); renderHome(sec); };
+    const wireHomeSearch = (kind) => {
+      const input = sec.querySelector(kind === 'member' ? '#smHomeMemberQ' : '#smHomeBranchQ');
+      const out = sec.querySelector(kind === 'member' ? '#smHomeMemberResults' : '#smHomeBranchResults');
+      let timer;
+      const paint = () => {
+        const q = input.value.trim().toLocaleLowerCase();
+        if (!q) { out.innerHTML = ''; return; }
+        const hits = ppl.filter(p => [p.name, p.nickname].some(v => String(v || '').toLocaleLowerCase().includes(q))).slice(0, 8);
+        out.innerHTML = hits.length ? hits.map(p => '<button type="button" data-person-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>' + esc(p.nickname || '') + (p.branchLabel || p.branch_label ? ' · ' + esc(p.branchLabel || p.branch_label) : '') + '</small></button>').join('') : '<span class="muted">പേര് കണ്ടെത്താനായില്ല</span>';
+      };
+      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(paint, 120); });
+      out.addEventListener('click', e => {
+        const b = e.target.closest('[data-person-id]'); if (!b) return;
+        const id = b.dataset.personId;
+        if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id);
+        out.innerHTML = ''; input.value = '';
+      });
+    };
+    wireHomeSearch('member'); wireHomeSearch('branch');
     sec.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => views[b.dataset.go] && views[b.dataset.go].b.click()));
     sec.querySelectorAll('[data-page-go]').forEach((b) => (b.onclick = () => document.querySelector(`.navbtn[data-page="${b.dataset.pageGo}"]`).click()));
     refreshBadge(d.unreadNotifications);
@@ -890,6 +913,55 @@
     return set;
   }
   function clearLine() { document.querySelectorAll('.person.sm-line,.person.sm-dim').forEach((e) => e.classList.remove('sm-line', 'sm-dim')); const c = $('smLineClr'); if (c) c.hidden = true; }
+  function clearTreeFocus() {
+    const tree = $('tree'); if (!tree) return;
+    tree.classList.remove('sm-single-focus');
+    tree.querySelectorAll('.person.sm-focus-person,.person.sm-branch-dim').forEach(e => e.classList.remove('sm-focus-person','sm-branch-dim'));
+    tree.querySelectorAll('svg.tree-links').forEach(e => e.classList.remove('sm-links-hidden'));
+    const b = $('smFocusClr'); if (b) b.hidden = true;
+    clearLine();
+  }
+  function prepareTreeFocus() {
+    const tb = document.querySelector('.navbtn[data-page="tree"]'); if (tb) tb.click();
+    let actions = document.querySelector('#treeView .toolbar:first-child .actions');
+    if (actions && !$('smFocusClr')) {
+      const b = document.createElement('button'); b.id = 'smFocusClr'; b.type = 'button'; b.className = 'secondary'; b.textContent = 'Show Full Tree'; b.hidden = true;
+      b.onclick = () => { clearTreeFocus(); const f = $('fullFamilyBtn'); if (f) f.click(); };
+      actions.insertBefore(b, actions.firstChild);
+    }
+  }
+  function showOnlyPerson(id) {
+    prepareTreeFocus();
+    setTimeout(() => {
+      clearTreeFocus();
+      const tree = $('tree'); if (!tree) return;
+      const target = tree.querySelector('.person[data-person="' + CSS.escape(id) + '"]');
+      if (!target) { toast('ഈ അംഗത്തെ Family Tree-യിൽ കണ്ടെത്താനായില്ല', true); return; }
+      tree.classList.add('sm-single-focus'); target.classList.add('sm-focus-person');
+      tree.querySelectorAll('svg.tree-links').forEach(e => e.classList.add('sm-links-hidden'));
+      target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
+      const b = $('smFocusClr'); if (b) b.hidden = false;
+      toast('തിരഞ്ഞെടുത്ത അംഗത്തിന്റെ profile മാത്രം കാണിക്കുന്നു');
+    }, 400);
+  }
+  function showBranchOnly(id) {
+    prepareTreeFocus();
+    setTimeout(() => {
+      clearTreeFocus();
+      const tree = $('tree'); if (!tree) return;
+      const set = familyLine(id);
+      const by = new Map(people.map(p => [p.id, p]));
+      const person = by.get(id);
+      if (person && (person.father || person.mother)) {
+        people.forEach(p => { if ((person.father && p.father === person.father) || (person.mother && p.mother === person.mother)) set.add(p.id); });
+      }
+      tree.querySelectorAll('.person[data-person]').forEach(e => { if (!set.has(e.dataset.person)) e.classList.add('sm-branch-dim'); });
+      const target = tree.querySelector('.person[data-person="' + CSS.escape(id) + '"]');
+      if (target) target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
+      const b = $('smFocusClr'); if (b) b.hidden = false;
+      toast('തിരഞ്ഞെടുത്ത കുടുംബശാഖ മാത്രം കാണിക്കുന്നു');
+    }, 400);
+  }
   function showLine(id) {
     const tb = document.querySelector('.navbtn[data-page="tree"]'); if (tb) tb.click();
     setTimeout(() => {
