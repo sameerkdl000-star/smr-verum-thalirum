@@ -285,3 +285,5 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
  #membersView .mdir-card-actions{gap:4px}
  #membersView .mdir-card-actions button{padding:6px 7px;font-size:11px}
 }
+
+#treeView #smFrontSearchHub.sm-search-popover[hidden],#smFrontSearchHub .sm-search-card[hidden]{display:none!important}
