@@ -468,8 +468,11 @@ function renderMembers(){
  });
  const cnt=$("memberDirCount");if(cnt)cnt.textContent=`${list.length} of ${people.length} members`;
  $("memberList").innerHTML=list.map(p=>{
+  const status=livingStatus(p),birth=displayDate(p.birth);
   const avatar=p.photo?`<img class="mdir-av" src="${esc(p.photo)}" alt="">`:`<span class="mdir-av mdir-ph">${p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤"}</span>`;
-  return `<div class="member-row mdir-row"><div class="mdir-top" data-prof="${p.id}" role="button" tabindex="0">${avatar}<div class="mdir-info"><strong>${esc(p.name)}</strong><small>${esc(autoRelation(p))} · ${esc(livingStatus(p))}</small></div></div><div class="actions" style="margin-top:8px"><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-del="${p.id}">Delete</button></div></div>`;
+  const genderMark=p.gender==="Male"?`<span class="mdir-gender male" title="Male">♂</span>`:p.gender==="Female"?`<span class="mdir-gender female" title="Female">♀</span>`:"";
+  const lifeMark=status==="Deceased"?`<span class="mdir-life deceased" title="Deceased">🕊️</span>`:`<span class="mdir-life living" title="Living">●</span>`;
+  return `<div class="member-row mdir-row"><div class="mdir-top" data-prof="${esc(p.id)}" role="button" tabindex="0">${avatar}<div class="mdir-info"><strong>${genderMark}${esc(p.name)} ${lifeMark}</strong><small>${birth?`🎂 ${esc(birth)} · `:""}${esc(autoRelation(p))}</small></div></div><div class="mdir-card-actions"><button class="secondary" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div></div>`;
  }).join("")||(people.length?"<p>No members match this search or filter.</p>":"<p>No members yet.</p>");
  const sec=$("membersView");
  if(sec&&!sec._mdirWired){sec._mdirWired=true;
