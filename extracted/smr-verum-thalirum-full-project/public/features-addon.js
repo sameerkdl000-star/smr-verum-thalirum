@@ -1694,7 +1694,7 @@
       gMap.addListener('click', function (ev) { updatePos(ev.latLng.lat(), ev.latLng.lng(), false); });
       gMarker.addListener('dragend', function (ev) { updatePos(ev.latLng.lat(), ev.latLng.lng(), false); });
     } else if (engine === 'leaflet' && window.L) {
-      lMap = window.L.map(canvas).setView([curLat, curLng], options.lat ? 15 : 8);
+      lMap = window.L.map(canvas).setView([curLat, curLng], options.lat ? 17 : 16);
       // Voyager basemap includes clearly visible road, locality and place-name labels.
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
