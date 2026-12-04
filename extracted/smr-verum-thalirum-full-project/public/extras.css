@@ -333,3 +333,9 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
  #xtraBar .xb-tile span{font-size:25px!important;}
  #xtraBar .xb-tile small{font-size:10.5px!important;}
 }
+
+/* Dec 4: clearly distinguish the selected Living / Deceased filter */
+#xLifeChips button[data-life="Living"].on{background:#16834a!important;color:#fff!important;box-shadow:inset 0 0 0 1px #0d6537!important;}
+#xLifeChips button[data-life="Deceased"].on{background:#7f1d35!important;color:#fff!important;box-shadow:inset 0 0 0 1px #5b1025!important;}
+#xLifeChips button[data-life="Living"].on::after{content:" ✓";font-weight:900;}
+#xLifeChips button[data-life="Deceased"].on::after{content:" ✓";font-weight:900;}
