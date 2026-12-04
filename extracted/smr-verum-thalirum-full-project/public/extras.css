@@ -518,3 +518,17 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 @media(max-width:520px){
  #xtraBar .xb-tools-row #xbRel{flex-basis:126px!important;width:126px!important;min-width:126px!important;height:44px!important;font-size:26px!important}
 }
+
+
+/* Relationship Finder labelled wide control + fixed visible member results */
+#xtraBar .xb-tools-row #xbRel{order:3!important;flex:0 0 190px!important;width:190px!important;min-width:190px!important;height:48px!important;padding:0 12px!important;font-size:14px!important;white-space:nowrap!important;letter-spacing:.1px!important}
+.xm-ov .xr-search-results{display:block!important;box-sizing:border-box!important;overflow-y:auto!important;background:#092217!important;border:1.5px solid #d0b76a!important;border-radius:12px!important;padding:5px!important;box-shadow:0 12px 28px #000b!important}
+.xm-ov .xr-search-results[hidden]{display:none!important}
+.xm-ov .xr-search-count{padding:6px 10px;color:#e9d99e!important;font-size:12px!important;font-weight:700!important}
+.xm-ov .xr-search-item{display:flex!important;width:100%!important;min-height:46px!important;box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;padding:10px 12px!important;color:#fff!important;background:#123525!important;border:0!important;border-bottom:1px solid #365d46!important;text-align:left!important;white-space:normal!important}
+.xm-ov .xr-search-item strong{display:block!important;color:#fff!important;font-size:15px!important}
+.xm-ov .xr-search-item small{display:block!important;color:#e0e9df!important;font-size:12px!important;line-height:1.4!important;white-space:normal!important}
+.xm-ov .xr-search-empty{display:block!important;padding:13px!important;color:#f3e3ae!important;text-align:center!important}
+@media(max-width:520px){
+ #xtraBar .xb-tools-row #xbRel{flex-basis:180px!important;width:180px!important;min-width:180px!important;height:46px!important;font-size:13px!important}
+}
