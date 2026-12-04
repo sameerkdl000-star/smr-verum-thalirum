@@ -549,15 +549,16 @@
           var fields = [p.name,p.nickname,rel,p.branchLabel,p.branch_label,spouse && spouse.name];
           return !q || fields.some(function(v){return String(v || '').toLocaleLowerCase().indexOf(q) >= 0;});
         }).slice(0, 30);
-        results.innerHTML = list.length ? list.map(function(p) {
+        results.innerHTML = '<div class="xb-search-results-head"><span>Search Results</span><button type="button" class="xb-search-close" aria-label="Close search results">×</button></div>' + (list.length ? list.map(function(p) {
           var meta = [p.nickname, relOf(p), p.branchLabel || p.branch_label].filter(Boolean).join(' · ');
           return '<button type="button" class="xb-search-result" role="option" data-person-id="' + esc(p.id) + '"><strong>' + esc(nameOf(p)) + '</strong>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button>';
-        }).join('') : '<div class="xb-search-empty">പേര് കണ്ടെത്താനായില്ല</div>';
+        }).join('') : '<div class="xb-search-empty">പേര് കണ്ടെത്താനായില്ല</div>');
         results.hidden = false;
       }
       input.addEventListener('focus', draw);
       input.addEventListener('input', draw);
       results.addEventListener('click', function(e) {
+        if (e.target.closest('.xb-search-close')) { results.hidden = true; input.value = ''; input.blur(); return; }
         var item = e.target.closest('[data-person-id]'); if (!item) return;
         var id = item.getAttribute('data-person-id');
         results.hidden = true; input.value = '';
