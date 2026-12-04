@@ -7,7 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function P() { try { return Array.isArray(people) ? people : []; } catch (e) { return []; } }
-  function byId(id) { return P().find(function (p) { return p.id === id; }); }
+  function byId(id) { return P().find(function (p) { return String(p.id) === String(id); }); }
   function living(p) { return (p && p.livingStatus) || (p && p.death ? 'Deceased' : 'Living'); }
   function toast(msg) {
     var t = document.createElement('div'); t.className = 'xt-toast'; t.textContent = msg; document.body.appendChild(t);
@@ -156,7 +156,7 @@
           return !q || fields.some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
         }).slice(0,30);
         results.innerHTML=list.length?list.map(function(p){
-          var meta=[p.nickname,relOf(p)].filter(Boolean).join(' · ');
+          var meta=[p.nickname,relOf(p),p.gender,living(p),p.father&&byId(p.father)?'Father: '+nameOf(byId(p.father)):'',p.mother&&byId(p.mother)?'Mother: '+nameOf(byId(p.mother)):''].filter(Boolean).join(' · ');
           return '<button type="button" class="xr-search-item" data-id="'+esc(p.id)+'"><strong>'+esc(nameOf(p))+'</strong>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</button>';
         }).join(''):'<div class="xr-search-empty">No matching member</div>';
         results.hidden=false;
