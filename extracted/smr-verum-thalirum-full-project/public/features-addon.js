@@ -1339,11 +1339,8 @@
   }
 
   async function ensureMapEngine() {
-    var apiKey = await getConfiguredGoogleKey();
-    if (apiKey && !mapsState.googleFailed) {
-      var okG = await loadGoogleMapsSdk(apiKey);
-      if (okG && window.google && window.google.maps && !mapsState.googleFailed) return 'google';
-    }
+    // Use the zero-key Leaflet/OpenStreetMap engine for the Family Map.
+    // This avoids Google Maps API-key errors and billing/key restrictions.
     var okL = await loadLeafletSdk();
     return okL ? 'leaflet' : 'none';
   }
