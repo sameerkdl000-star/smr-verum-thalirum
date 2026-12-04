@@ -532,3 +532,12 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 @media(max-width:520px){
  #xtraBar .xb-tools-row #xbRel{flex-basis:180px!important;width:180px!important;min-width:180px!important;height:46px!important;font-size:13px!important}
 }
+
+
+/* Keep Relationship Finder live matches visible inside its modal */
+.xm-ov{isolation:isolate!important}
+.xm-ov .xm-box{overflow:visible!important}
+.xm-ov .xm-b{overflow:visible!important}
+.xm-ov .xr-search-box{position:relative!important;overflow:visible!important}
+.xm-ov .xr-search-results{position:relative!important;display:block!important;z-index:999999!important;width:100%!important;max-height:30vh!important;overflow-y:auto!important;box-sizing:border-box!important;background:#092217!important;border:1px solid #c5ad66!important;border-radius:12px!important;margin-top:6px!important}
+.xm-ov .xr-search-results[hidden]{display:none!important}
