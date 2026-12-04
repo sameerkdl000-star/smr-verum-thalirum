@@ -390,3 +390,22 @@ html body #xtraBar #xLifeChips button[data-life="Deceased"]{color:#fb7185!import
 html body #xtraBar #xLifeChips button[data-life="all"].on{background:#16803c!important;color:#fff!important}
 html body #xtraBar #xLifeChips button[data-life="Living"].on{background:#1d4ed8!important;color:#fff!important}
 html body #xtraBar #xLifeChips button[data-life="Deceased"].on{background:#be185d!important;color:#fff!important}
+
+
+/* Final specificity match: mirror the exact winning selector strength used by gender chips. */
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life][data-life][data-life]{
+  border:0!important;background:#123b26!important;color:#285b31!important;
+  padding:7px 12px!important;font-weight:600!important;cursor:pointer;
+  box-shadow:none!important;border-radius:0!important;
+}
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Living"][data-life][data-life]{color:#1d4ed8!important;}
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data-life][data-life]{color:#be185d!important;}
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life][data-life][data-life].on{
+  background:#16803c!important;color:#fff!important;
+}
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Living"][data-life][data-life].on{
+  background:#1d4ed8!important;color:#fff!important;
+}
+html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data-life][data-life].on{
+  background:#be185d!important;color:#fff!important;
+}
