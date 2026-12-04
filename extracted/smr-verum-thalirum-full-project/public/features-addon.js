@@ -1722,7 +1722,7 @@
     };
 
     ov.querySelector('#ftPinPincodeBtn').onclick = async function () {
-      var pin = String(ov.querySelector('#ftPinPincodeIn').value || '').replace(/\\s+/g, '');
+      var pin = String(ov.querySelector('#ftPinPincodeIn').value || '').replace(/\s+/g, '');
       if (!/^[0-9]{6}$/.test(pin)) {
         coordEl.textContent = 'Please enter a valid 6-digit Indian PIN code.';
         return;
@@ -1751,9 +1751,9 @@
             var feats = phData && Array.isArray(phData.features) ? phData.features : [];
             var match = feats.find(function (f) {
               var props = f.properties || {};
-              return String(props.postcode || '').replace(/\\s+/g, '') === pin &&
+              return String(props.postcode || '').replace(/\s+/g, '') === pin &&
                 String(props.country || '').toLowerCase() === 'india';
-            }) || feats[0];
+            });
             if (match && match.geometry && Array.isArray(match.geometry.coordinates)) {
               var lng2 = Number(match.geometry.coordinates[0]), lat2 = Number(match.geometry.coordinates[1]);
               if (Number.isFinite(lat2) && Number.isFinite(lng2)) hit = { lat: lat2, lng: lng2, structured: extractStructuredFromPhoton(match) };
