@@ -605,6 +605,7 @@
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
     $('xLifeChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lifeFilter = b.dataset.life; updateChips(); applyFilter(); };
     $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
+    $('xbSum').textContent = '📊'; $('xbBook').textContent = '📖'; $('xbSum').title = 'Summary'; $('xbBook').title = 'Book';
     $('xbLock').onclick = toggleLock;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
     $('xbZm').onclick = function () { hit('zoomOut'); }; $('xbZp').onclick = function () { hit('zoomIn'); }; $('xbZr').onclick = function () { hit('resetTree'); };
