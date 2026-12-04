@@ -312,3 +312,24 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
  #xtraBar .xb-tools-row{gap:5px}
 }
 #settingsView .settings-visual-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* Dec 4: compact all filters, keep Chart Look on its own line, enlarge the three main search actions */
+#xtraBar .xb-filter-row{overflow:visible!important;flex-wrap:nowrap!important;gap:4px!important;}
+#xgChips,#xLifeChips{min-width:0!important;flex:0 1 auto!important;}
+#xgChips button,#xLifeChips button{padding:5px 6px!important;font-size:10.5px!important;letter-spacing:-.15px;}
+#xgChips button{white-space:nowrap;padding-left:6px!important;padding-right:6px!important;}
+#xLifeChips button{white-space:nowrap;padding-left:5px!important;padding-right:5px!important;}
+#xtraBar .xb-search-row{gap:7px!important;}
+#xtraBar .xb-tile{min-width:0!important;flex:1 1 0!important;min-height:68px!important;padding:8px 5px!important;}
+#xtraBar .xb-tile span{font-size:24px!important;}
+#xtraBar .xb-tile small{font-size:11.5px!important;}
+#xtraBar .xb-chart-row{margin-top:7px!important;}
+#xtraBar #xbChart{font-size:12px!important;padding:7px 12px!important;}
+@media(max-width:520px){
+ #xtraBar .xb-filter-row{gap:3px!important;}
+ #xgChips button,#xLifeChips button{font-size:9.5px!important;padding:5px 4px!important;}
+ #xtraBar .xb-search-row{gap:5px!important;}
+ #xtraBar .xb-tile{min-height:66px!important;padding:7px 2px!important;}
+ #xtraBar .xb-tile span{font-size:25px!important;}
+ #xtraBar .xb-tile small{font-size:10.5px!important;}
+}
