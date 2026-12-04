@@ -6,7 +6,7 @@
   var started = false, tries = 0;
   var $ = function (id) { return document.getElementById(id); };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function P() { try { return Array.isArray(people) ? people : []; } catch (e) { return []; } }
+  function P() { try { if (typeof window.FT_getPeople === "function") { var live = window.FT_getPeople(); return Array.isArray(live) ? live : []; } return Array.isArray(people) ? people : []; } catch (e) { return []; } }
   function byId(id) { return P().find(function (p) { return String(p.id) === String(id); }); }
   function living(p) { return (p && p.livingStatus) || (p && p.death ? 'Deceased' : 'Living'); }
   function toast(msg) {
