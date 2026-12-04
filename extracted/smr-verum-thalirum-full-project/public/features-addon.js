@@ -1696,10 +1696,9 @@
     } else if (engine === 'leaflet' && window.L) {
       lMap = window.L.map(canvas).setView([curLat, curLng], options.lat ? 15 : 8);
       // Voyager basemap includes clearly visible road, locality and place-name labels.
-      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap contributors © CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
       }).addTo(lMap);
       lMarker = window.L.marker([curLat, curLng], { draggable: true }).addTo(lMap);
       lMap.on('click', function (ev) { updatePos(ev.latlng.lat, ev.latlng.lng, false); });
