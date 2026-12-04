@@ -72,6 +72,7 @@
       setTimeout(() => { input.focus(); place(); }, 30);
     }
     window.openSmFamilyPicker = openPicker;
+    window.showFamilySearchResult = function(kind, id) { if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id); };
     const memberBtn = $('smMemberSearchIcon'), branchBtn = $('smBranchSearchIcon');
     if (memberBtn) memberBtn.onclick = () => openPicker('member', memberBtn);
     if (branchBtn) branchBtn.onclick = () => openPicker('branch', branchBtn);
