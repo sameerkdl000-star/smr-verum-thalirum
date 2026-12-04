@@ -1695,10 +1695,11 @@
       gMarker.addListener('dragend', function (ev) { updatePos(ev.latLng.lat(), ev.latLng.lng(), false); });
     } else if (engine === 'leaflet' && window.L) {
       lMap = window.L.map(canvas).setView([curLat, curLng], options.lat ? 17 : 16);
-      // Voyager basemap includes clearly visible road, locality and place-name labels.
+      // Free, no-key OpenStreetMap street tiles; no paid map provider.
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap contributors',
-        maxZoom: 19
+        maxZoom: 19,
+        crossOrigin: true
       }).addTo(lMap);
       lMarker = window.L.marker([curLat, curLng], { draggable: true }).addTo(lMap);
       lMap.on('click', function (ev) { updatePos(ev.latlng.lat, ev.latlng.lng, false); });
@@ -1885,11 +1886,7 @@
       '   <option value="off"' + (mapsState.connectionMode === 'off' ? ' selected' : '') + '>Links Off</option>' +
       '  </select>' +
       '  <button type="button" class="secondary" id="ftMapFitAll">⌖ Fit All</button>' +
-      '  <select id="ftMapLayer" aria-label="Map layer">' +
-      '   <option value="roadmap"' + (mapsState.mapType === 'roadmap' ? ' selected' : '') + '>🗺️ Street</option>' +
-      '   <option value="hybrid"' + (mapsState.mapType === 'hybrid' ? ' selected' : '') + '>🛰️ Satellite</option>' +
-      '   <option value="terrain"' + (mapsState.mapType === 'terrain' ? ' selected' : '') + '>⛰️ Terrain</option>' +
-      '  </select>' +
+      '<span class="ft-map-free-label" title="Free OpenStreetMap tiles; no API key or paid map service">🗺️ Free Street Map</span>' +
       '  <select id="ftMapRegion"><option value="all">All Areas (' + regionList.length + ')</option>' + regionList.map(function (rg) { return '<option value="' + esc(rg) + '"' + (mapsState.regionFilter === rg ? ' selected' : '') + '>' + esc(rg) + ' (' + regions[rg] + ')</option>'; }).join('') + '</select>' +
       '  <select id="ftMapStatus"><option value="all">All Status</option><option value="Living"' + (mapsState.statusFilter === 'Living' ? ' selected' : '') + '>Living</option><option value="Deceased"' + (mapsState.statusFilter === 'Deceased' ? ' selected' : '') + '>Deceased</option></select>' +
       ' </div>' +
@@ -1927,12 +1924,12 @@
       });
     } else if (engine === 'leaflet' && window.L) {
       lMap = window.L.map(canvas).setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 7);
-      var tileUrl = mapsState.mapType === 'hybrid'
-        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : mapsState.mapType === 'terrain'
-          ? 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
-          : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-      lMap._ftTile = window.L.tileLayer(tileUrl, { attribution: '© OpenStreetMap' }).addTo(lMap);
+      // All in-app map views use free, no-key OpenStreetMap street tiles.
+      lMap._ftTile = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19,
+        crossOrigin: true
+      }).addTo(lMap);
       setTimeout(function () { if (lMap) lMap.invalidateSize(); }, 180);
     }
 
