@@ -342,3 +342,41 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
 /* Chart Look sits immediately to the right of Book in the tools row. */
 #xtraBar .xb-tools-row #xbChart{font-size:12px!important;padding:7px 12px!important;flex:0 0 auto;}
 @media(max-width:520px){#xtraBar .xb-tools-row #xbChart{font-size:10.5px!important;padding:6px 8px!important;}}
+
+
+/* Dec 4: Tree page Living/Deceased chips follow the same clear selected-state pattern.
+   The full group stays dark green; active All=green, Living=blue, Deceased=red/pink. */
+html body #treeView #xLifeChips{
+  background:#174d27!important;
+  border:1px solid #174d27!important;
+}
+html body #treeView #xLifeChips button[data-life]{
+  background:#174d27!important;
+  color:#dcebdc!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  font-weight:700!important;
+}
+html body #treeView #xLifeChips button[data-life="Living"]{color:#60a5fa!important;}
+html body #treeView #xLifeChips button[data-life="Deceased"]{color:#fb7185!important;}
+html body #treeView #xLifeChips button[data-life="all"].on{
+  background:#16803c!important;color:#fff!important;
+}
+html body #treeView #xLifeChips button[data-life="Living"].on{
+  background:#1d4ed8!important;color:#fff!important;
+}
+html body #treeView #xLifeChips button[data-life="Deceased"].on{
+  background:#be185d!important;color:#fff!important;
+}
+html[data-theme="dark"] body #treeView #xLifeChips{
+  background:#123c24!important;border-color:#123c24!important;
+}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life]{
+  background:#123c24!important;color:#e3f1e5!important;
+}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Living"]{color:#93c5fd!important;}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Deceased"]{color:#f9a8d4!important;}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life="all"].on{background:#16803c!important;color:#fff!important;}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Living"].on{background:#1d4ed8!important;color:#fff!important;}
+html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Deceased"].on{background:#be185d!important;color:#fff!important;}
