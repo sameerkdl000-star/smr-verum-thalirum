@@ -561,7 +561,7 @@
         var item = e.target.closest('[data-person-id]'); if (!item) return;
         var id = item.getAttribute('data-person-id');
         results.hidden = true; input.value = '';
-        if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id);
+        if (typeof window.showFamilySearchResult === 'function') window.showFamilySearchResult(kind, id);
       });
       document.addEventListener('pointerdown', function(e) {
         if (!input.contains(e.target) && !results.contains(e.target)) results.hidden = true;
