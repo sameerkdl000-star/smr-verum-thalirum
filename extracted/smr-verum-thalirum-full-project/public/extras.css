@@ -480,3 +480,6 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
  #xtraBar .xb-tools-row #xbRel{flex-basis:68px!important;width:68px!important;min-width:68px!important;height:40px!important}
  #xtraBar .xb-tools-row #xbSum,#xtraBar .xb-tools-row #xbBook{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:34px!important;font-size:17px!important}
 }
+
+#xtraBar .xb-tools-row #xbSum,#xtraBar .xb-tools-row #xbBook{margin:0 2px!important}
+#xtraBar .xb-tools-row #xbChart{margin-left:4px!important;white-space:nowrap!important}
