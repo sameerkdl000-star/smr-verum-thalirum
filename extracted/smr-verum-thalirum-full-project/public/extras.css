@@ -380,3 +380,13 @@ html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Deceased"]{
 html[data-theme="dark"] body #treeView #xLifeChips button[data-life="all"].on{background:#16803c!important;color:#fff!important;}
 html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Living"].on{background:#1d4ed8!important;color:#fff!important;}
 html[data-theme="dark"] body #treeView #xLifeChips button[data-life="Deceased"].on{background:#be185d!important;color:#fff!important;}
+
+
+/* Dec 4 correction: match Male/Female active chips regardless of view wrapper. */
+html body #xtraBar #xLifeChips{background:#123b26!important;border:1px solid #557b4d!important;border-radius:999px!important;overflow:hidden!important}
+html body #xtraBar #xLifeChips button[data-life]{background:#123b26!important;color:#e8f1e8!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:700!important}
+html body #xtraBar #xLifeChips button[data-life="Living"]{color:#60a5fa!important}
+html body #xtraBar #xLifeChips button[data-life="Deceased"]{color:#fb7185!important}
+html body #xtraBar #xLifeChips button[data-life="all"].on{background:#16803c!important;color:#fff!important}
+html body #xtraBar #xLifeChips button[data-life="Living"].on{background:#1d4ed8!important;color:#fff!important}
+html body #xtraBar #xLifeChips button[data-life="Deceased"].on{background:#be185d!important;color:#fff!important}
