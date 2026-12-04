@@ -532,7 +532,7 @@
     var anchor = $('branchTools'); if (!anchor || $('xtraBar')) return false;
     var bar = document.createElement('div'); bar.id = 'xtraBar';
     bar.innerHTML = '<div class="xb-row xb-filter-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">♂ Male</button><button type="button" data-g="Female" class="f">♀ Female</button></span><span id="xLifeChips"><button type="button" data-life="all" class="on">All</button><button type="button" data-life="Living">● Living</button><button type="button" data-life="Deceased">🕊 Deceased</button></span></div>' +
-      '<div class="xb-row xb-search-row xb-search-icons"><button type="button" class="secondary xb-search-icon" id="smMemberSearchIcon" aria-label="Family Member Search" title="Family Member Search">👤<span>⌕</span></button><button type="button" class="secondary xb-search-icon" id="smBranchSearchIcon" aria-label="Family Branch Search" title="Family Branch Search">🌿<span>⌕</span></button></div>' +
+      '<div class="xb-row xb-search-row xb-search-fields"><div class="xb-search-field"><label for="xbMemberQuery">Family Member Search</label><input id="xbMemberQuery" class="mdir-search" type="search" placeholder="Search by name, nickname, relation..." autocomplete="off"><div id="xbMemberResults" class="xb-search-results" role="listbox"></div></div><div class="xb-search-field"><label for="xbBranchQuery">Family Branch Search</label><input id="xbBranchQuery" class="mdir-search" type="search" placeholder="Search by name, nickname, relation..." autocomplete="off"><div id="xbBranchResults" class="xb-search-results" role="listbox"></div></div></div>' +
       '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary xb-rel-icon" id="xbRel" title="Relationship Search" aria-label="Relationship Search">🔗</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
       '<div class="xb-row xb-tools-row"><button type="button" class="secondary" id="xbLock">🔒 Lock</button><span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span><button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
@@ -540,9 +540,36 @@
     function openFrontSearch(kind, anchor) {
       if (typeof window.openSmFamilyPicker === 'function') window.openSmFamilyPicker(kind, anchor);
     }
-    var memberSearchBtn = $('smMemberSearchIcon'), branchSearchBtn = $('smBranchSearchIcon');
-    if (memberSearchBtn) memberSearchBtn.onclick = function () { openFrontSearch('member', memberSearchBtn); };
-    if (branchSearchBtn) branchSearchBtn.onclick = function () { openFrontSearch('branch', branchSearchBtn); };
+    function bindTreeSearch(inputId, resultsId, kind) {
+      var input = $(inputId), results = $(resultsId); if (!input || !results) return;
+      function draw() {
+        var q = input.value.trim().toLocaleLowerCase();
+        var list = sorted().filter(function(p) {
+          var rel = relOf(p), spouse = spouseOf(p);
+          var fields = [p.name,p.nickname,rel,p.branchLabel,p.branch_label,spouse && spouse.name];
+          return !q || fields.some(function(v){return String(v || '').toLocaleLowerCase().indexOf(q) >= 0;});
+        }).slice(0, 30);
+        results.innerHTML = list.length ? list.map(function(p) {
+          var meta = [p.nickname, relOf(p), p.branchLabel || p.branch_label].filter(Boolean).join(' · ');
+          return '<button type="button" class="xb-search-result" role="option" data-person-id="' + esc(p.id) + '"><strong>' + esc(nameOf(p)) + '</strong>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button>';
+        }).join('') : '<div class="xb-search-empty">പേര് കണ്ടെത്താനായില്ല</div>';
+        results.hidden = false;
+      }
+      input.addEventListener('focus', draw);
+      input.addEventListener('input', draw);
+      results.addEventListener('click', function(e) {
+        var item = e.target.closest('[data-person-id]'); if (!item) return;
+        var id = item.getAttribute('data-person-id');
+        results.hidden = true; input.value = '';
+        if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id);
+      });
+      document.addEventListener('pointerdown', function(e) {
+        if (!input.contains(e.target) && !results.contains(e.target)) results.hidden = true;
+      });
+      input.addEventListener('keydown', function(e) { if (e.key === 'Escape') { results.hidden = true; input.blur(); } });
+    }
+    bindTreeSearch('xbMemberQuery', 'xbMemberResults', 'member');
+    bindTreeSearch('xbBranchQuery', 'xbBranchResults', 'branch');
     if (searchHub) searchHub.classList.add('sm-search-popover');
     var find = $('xbFind'); find.innerHTML = selectOpts(sorted(), 'Find & jump to member');
     find.onchange = function () { hlId = find.value || ''; applyFilter(); syncClear(); if (hlId) jumpTo(hlId); };
