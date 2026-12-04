@@ -150,25 +150,29 @@
     function bindRelationSearch(prefix, setter) {
       var input=m.body.querySelector('#'+prefix+'Query'), results=m.body.querySelector('#'+prefix+'Results'), chosen=m.body.querySelector('#'+prefix+'Chosen');
       function draw() {
-        var q=input.value.trim().toLocaleLowerCase();
-        var list=sorted().filter(function(p){
-          var sp=spouseOf(p), fields=[p.name,p.nickname,relOf(p),p.branchLabel,p.branch_label,sp&&sp.name];
-          return !q || fields.some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
-        }).slice(0,30);
-        results.innerHTML=list.length?list.map(function(p){
-          var meta=[p.nickname,relOf(p),p.gender,living(p),p.father&&byId(p.father)?'Father: '+nameOf(byId(p.father)):'',p.mother&&byId(p.mother)?'Mother: '+nameOf(byId(p.mother)):''].filter(Boolean).join(' · ');
-          return '<button type="button" class="xr-search-item" data-id="'+esc(p.id)+'"><strong>'+esc(nameOf(p))+'</strong>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</button>';
-        }).join(''):'<div class="xr-search-empty">No matching member</div>';
-        results.hidden=false;
+        var q=String(input.value||'').trim().toLocaleLowerCase();
+        var all=P();
+        var list=all.filter(function(p){
+          return [p.name,p.nickname,p.branchLabel,p.branch_label].some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
+        }).sort(function(x,y){return nameOf(x).localeCompare(nameOf(y));}).slice(0,30);
+        if(!all.length) {
+          results.innerHTML='<div class="xr-search-empty">Family member data is not available. Please refresh the page.</div>';
+        } else {
+          results.innerHTML=list.length?list.map(function(p){
+            var father=byId(p.father), mother=byId(p.mother);
+            var meta=[p.nickname,p.gender,p.livingStatus||p.living_status|| (p.death?'Deceased':'Living'),father?'Father: '+nameOf(father):'',mother?'Mother: '+nameOf(mother):''].filter(Boolean).join(' · ');
+            return '<button type="button" class="xr-search-item" data-id="'+esc(p.id)+'"><strong>'+esc(nameOf(p))+'</strong>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</button>';
+          }).join(''):'<div class="xr-search-empty">No matching member</div>';
+        }
+        results.hidden=false; results.style.display='block';
       }
       input.addEventListener('focus',draw); input.addEventListener('input',draw);
       results.addEventListener('click',function(e){
         var item=e.target.closest('[data-id]'); if(!item)return;
         var p=byId(item.getAttribute('data-id')); if(!p)return;
-        setter(p.id); input.value=''; chosen.textContent=nameOf(p)+(p.nickname?' · '+p.nickname:''); results.hidden=true; upd();
+        setter(p.id); input.value=''; chosen.textContent=nameOf(p)+(p.nickname?' · '+p.nickname:''); results.hidden=true; results.style.display='none'; upd();
       });
-      document.addEventListener('pointerdown',function(e){if(!input.contains(e.target)&&!results.contains(e.target))results.hidden=true;});
-      input.addEventListener('keydown',function(e){if(e.key==='Escape'){results.hidden=true;input.blur();}});
+      input.addEventListener('keydown',function(e){if(e.key==='Escape'){results.hidden=true;results.style.display='none';input.blur();}});
     }
     bindRelationSearch('xrAQuery',function(id){selectedA=id;});
     bindRelationSearch('xrBQuery',function(id){selectedB=id;});
