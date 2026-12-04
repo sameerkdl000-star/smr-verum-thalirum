@@ -1653,12 +1653,22 @@
     var ov = document.createElement('div'); ov.className = 'ft-pin-ov';
     ov.innerHTML = '<div class="ft-pin-box">' +
       '<div class="ft-pin-h"><h3>📍 Pick Home Location Pin</h3><button type="button" class="secondary ft-pin-close">✕</button></div>' +
-      '<div class="ft-pin-search"><input type="search" id="ftPinSearchIn" placeholder="Search place, town, or address..." value="' + esc(options.initialAddress || '') + '"><button type="button" class="secondary" id="ftPinFindBtn">🔍 Find</button><button type="button" class="secondary" id="ftPinGpsBtn">📍 GPS</button></div>' +
-      '<div class="ft-pin-search" style="margin-top:8px"><input type="text" id="ftPinPincodeIn" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit Indian PIN code"><button type="button" class="secondary" id="ftPinPincodeBtn">📮 Find by PIN</button></div>' +
+      '<div class="ft-pin-search" style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="ftPinPincodeIn" inputmode="numeric" autocomplete="postal-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit Indian PIN code" style="flex:1;min-width:150px"><button type="button" class="secondary" id="ftPinPincodeBtn">📮 Find by PIN</button></div>' +
+      '<div class="ft-pin-search" style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="ftPinSearchIn" placeholder="Search place, town, or address..." value="' + esc(options.initialAddress || '') + '" style="flex:1;min-width:150px"><button type="button" class="secondary" id="ftPinFindBtn">🔍 Find</button><button type="button" class="secondary" id="ftPinGpsBtn">📍 GPS</button></div>' +
       '<div class="ft-pin-map" id="ftPinMapCanvas"></div>' +
       '<div class="ft-pin-foot"><span id="ftPinCoordText">' + curLat.toFixed(6) + ', ' + curLng.toFixed(6) + ' · Click map or drag pin</span><div><button type="button" class="secondary ft-pin-close">Cancel</button> <button type="button" id="ftPinConfirmBtn">✓ Confirm Location</button></div></div>' +
       '</div>';
     document.body.appendChild(ov);
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;background:rgba(8,18,12,.72);';
+    var pinBox = ov.querySelector('.ft-pin-box');
+    if (pinBox) pinBox.style.cssText = 'width:min(760px,100%);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:12px;border-radius:16px;background:#fff;';
+    var pinMap = ov.querySelector('#ftPinMapCanvas');
+    if (pinMap) pinMap.style.cssText = 'width:100%;height:clamp(180px,34dvh,340px);min-height:180px;flex:0 0 auto;border-radius:12px;overflow:hidden;';
+    var pinFoot = ov.querySelector('.ft-pin-foot');
+    if (pinFoot) pinFoot.style.cssText = 'position:sticky;bottom:-12px;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0 4px;background:#fff;border-top:1px solid #e2e8e0;';
+    ov.querySelectorAll('.ft-pin-search').forEach(function (row) { row.style.display = 'flex'; row.style.flexWrap = 'wrap'; row.style.gap = '8px'; });
+    ov.querySelectorAll('.ft-pin-search input').forEach(function (input) { input.style.flex = '1 1 170px'; input.style.minWidth = '0'; });
+    ov.querySelectorAll('.ft-pin-search button').forEach(function (button) { button.style.flex = '0 0 auto'; });
     ov.querySelectorAll('.ft-pin-close').forEach(function (b) { b.onclick = function () { ov.remove(); }; });
 
     var engine = await ensureMapEngine();
@@ -1712,21 +1722,15 @@
       }
     });
 
-    ov.querySelector('#ftPinFindBtn').onclick = async function () {
-      var q = pinSearchIn.value.trim();
-      if (!q) return;
-      coordEl.textContent = 'Searching "' + q + '"...';
-      var hit = await geocodeSingleAddress(q);
-      if (hit) updatePos(hit.lat, hit.lng, true);
-      else coordEl.textContent = 'Place not found — try a nearby town name.';
-    };
-
-    ov.querySelector('#ftPinPincodeBtn').onclick = async function () {
-      var pin = String(ov.querySelector('#ftPinPincodeIn').value || '').replace(/\s+/g, '');
+    async function findByPin(rawPin) {
+      var pin = String(rawPin || '').replace(/\s+/g, '');
       if (!/^[0-9]{6}$/.test(pin)) {
         coordEl.textContent = 'Please enter a valid 6-digit Indian PIN code.';
         return;
       }
+      var pinBtn = ov.querySelector('#ftPinPincodeBtn');
+      pinBtn.disabled = true;
+      pinBtn.textContent = 'Searching…';
       coordEl.textContent = 'Finding approximate area for PIN ' + pin + '…';
       var hit = null;
       try {
@@ -1735,17 +1739,12 @@
         if (pinResp.ok) {
           var pinRows = await pinResp.json();
           if (Array.isArray(pinRows) && pinRows.length) {
-            var row = pinRows[0];
-            var lat = Number(row.lat), lng = Number(row.lon);
-            if (Number.isFinite(lat) && Number.isFinite(lng)) {
-              hit = { lat: lat, lng: lng, structured: extractStructuredFromNominatim(row) };
-            }
+            var row = pinRows[0], lat = Number(row.lat), lng = Number(row.lon);
+            if (Number.isFinite(lat) && Number.isFinite(lng)) hit = { lat: lat, lng: lng, structured: extractStructuredFromNominatim(row) };
           }
         }
-      } catch (e) { }
-      if (!hit) {
-        try {
-          var phResp = await fetch('https://photon.komoot.io/api/?limit=3&q=' + encodeURIComponent(pin + ', India'));
+        if (!hit) {
+          var phResp = await fetch('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(pin + ', India'));
           if (phResp.ok) {
             var phData = await phResp.json();
             var feats = phData && Array.isArray(phData.features) ? phData.features : [];
@@ -1759,15 +1758,48 @@
               if (Number.isFinite(lat2) && Number.isFinite(lng2)) hit = { lat: lat2, lng: lng2, structured: extractStructuredFromPhoton(match) };
             }
           }
-        } catch (e) { }
+        }
+      } catch (e) {
+        coordEl.textContent = 'PIN search failed. Check your internet connection and try again.';
+      } finally {
+        pinBtn.disabled = false;
+        pinBtn.textContent = '📮 Find by PIN';
       }
       if (hit) {
         updatePos(hit.lat, hit.lng, true);
         if (hit.structured) curStructured = hit.structured;
-        coordEl.textContent = 'Approximate area for PIN ' + pin + ' — adjust the pin to the correct place, then Confirm Location.';
-      } else {
+        coordEl.textContent = 'Approximate area for PIN ' + pin + ' — adjust the pin, then Confirm Location.';
+      } else if (coordEl.textContent.indexOf('PIN search failed') !== 0) {
         coordEl.textContent = 'PIN code not found. Check the 6 digits or search by town/address.';
       }
+    }
+
+    ov.querySelector('#ftPinFindBtn').onclick = async function () {
+      var q = pinSearchIn.value.trim();
+      if (!q) { coordEl.textContent = 'Enter a place, address, or 6-digit PIN code first.'; return; }
+      if (/^[0-9]{6}$/.test(q)) {
+        ov.querySelector('#ftPinPincodeIn').value = q;
+        await findByPin(q);
+        return;
+      }
+      var findBtn = ov.querySelector('#ftPinFindBtn');
+      findBtn.disabled = true;
+      findBtn.textContent = 'Searching…';
+      coordEl.textContent = 'Searching "' + q + '"…';
+      try {
+        var hit = await geocodeSingleAddress(q);
+        if (hit) updatePos(hit.lat, hit.lng, true);
+        else coordEl.textContent = 'Place not found — try a nearby town name or PIN code.';
+      } catch (e) {
+        coordEl.textContent = 'Search failed. Check your internet connection and try again.';
+      } finally {
+        findBtn.disabled = false;
+        findBtn.textContent = '🔍 Find';
+      }
+    };
+
+    ov.querySelector('#ftPinPincodeBtn').onclick = function () {
+      findByPin(ov.querySelector('#ftPinPincodeIn').value);
     };
 
     ov.querySelector('#ftPinGpsBtn').onclick = function () {
