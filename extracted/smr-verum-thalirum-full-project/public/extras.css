@@ -334,14 +334,11 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
  #xtraBar .xb-tile small{font-size:10.5px!important;}
 }
 
-/* Dec 4: clearly distinguish the selected Living / Deceased filter */
-#xLifeChips button[data-life="Living"].on{background:#16834a!important;color:#fff!important;box-shadow:inset 0 0 0 1px #0d6537!important;}
-#xLifeChips button[data-life="Deceased"].on{background:#7f1d35!important;color:#fff!important;box-shadow:inset 0 0 0 1px #5b1025!important;}
-/* Living / Deceased use the same plain selected-chip treatment as Male / Female; no tick mark. */
-#xLifeChips button.on{background:#174d27!important;color:#fff!important;box-shadow:none!important;}
-#xLifeChips button[data-life="Living"].on,#xLifeChips button[data-life="Deceased"].on{background:#174d27!important;color:#fff!important;}
-
-/* Dec 4 correction: front-page family search buttons and popup */
-#xtraBar #smMemberSearchIcon,#xtraBar #smBranchSearchIcon{min-width:0!important;}
-#treeView #smFrontSearchHub.sm-search-popover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 12px;}
-@media(max-width:600px){#treeView #smFrontSearchHub.sm-search-popover{grid-template-columns:1fr;}}
+/* Living / Deceased filters use the exact same selected-state colours as Male / Female. */
+#xLifeChips button[data-life="Living"]{color:#1d4ed8!important;}
+#xLifeChips button[data-life="Deceased"]{color:#be185d!important;}
+#xLifeChips button[data-life="Living"].on{background:#1d4ed8!important;color:#fff!important;box-shadow:none!important;}
+#xLifeChips button[data-life="Deceased"].on{background:#be185d!important;color:#fff!important;box-shadow:none!important;}
+/* Chart Look sits immediately to the right of Book in the tools row. */
+#xtraBar .xb-tools-row #xbChart{font-size:12px!important;padding:7px 12px!important;flex:0 0 auto;}
+@media(max-width:520px){#xtraBar .xb-tools-row #xbChart{font-size:10.5px!important;padding:6px 8px!important;}}
