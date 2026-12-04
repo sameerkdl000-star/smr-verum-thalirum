@@ -529,11 +529,33 @@
     var bar = document.createElement('div'); bar.id = 'xtraBar';
     bar.innerHTML = '<div class="xb-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">Male</button><button type="button" data-g="Female" class="f">Female</button></span>' +
       '<select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button></div>' +
-      '<div class="xb-row"><button type="button" class="secondary" id="xbRel">🔗 Relationship Finder</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button>' +
-      '<button type="button" class="secondary" id="xbLock">🔒 Lock</button><button type="button" class="secondary" id="xbPng">🖼️ Save PNG</button><button type="button" class="secondary" id="xbPrint">🖨️ Print</button><button type="button" class="secondary" id="xbAcc">🎨 Accent</button>' +
+      '<div class="xb-row"><button type="button" class="secondary" id="xbRel">🔗 Relationship Finder</button><button type="button" class="secondary sm-search-icon" id="smMemberSearchIcon" title="Family Member Search" aria-label="Family Member Search">👤</button><button type="button" class="secondary sm-search-icon" id="smBranchSearchIcon" title="Family Branch Search" aria-label="Family Branch Search">🌿</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button>' +
+      '<button type="button" class="secondary" id="xbLock">🔒 Lock</button><button type="button" class="secondary" id="xbPrint">🖨️ Print</button>' +
       '<span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span>' +
       '<button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    var searchHub = $('smFrontSearchHub');
+    if (searchHub) {
+      searchHub.classList.add('sm-search-popover');
+      var cards = searchHub.querySelectorAll('.sm-search-card');
+      cards.forEach(function(card){ card.hidden = true; });
+      bar.insertAdjacentElement('afterend', searchHub);
+      function toggleSearch(which) {
+        var button = $(which === 'member' ? 'smMemberSearchIcon' : 'smBranchSearchIcon');
+        var other = $(which === 'member' ? 'smBranchSearchIcon' : 'smMemberSearchIcon');
+        var card = cards[which === 'member' ? 0 : 1];
+        var wasOpen = !searchHub.hidden && card && !card.hidden;
+        cards.forEach(function(c){ c.hidden = true; });
+        if (wasOpen) { searchHub.hidden = true; return; }
+        searchHub.hidden = false; if (card) card.hidden = false;
+        if (button) button.setAttribute('aria-expanded','true');
+        if (other) other.setAttribute('aria-expanded','false');
+        var input = card && card.querySelector('input'); if (input) setTimeout(function(){ input.focus(); }, 30);
+      }
+      var memberIcon = $('smMemberSearchIcon'), branchIcon = $('smBranchSearchIcon');
+      if (memberIcon) memberIcon.onclick = function(){ toggleSearch('member'); };
+      if (branchIcon) branchIcon.onclick = function(){ toggleSearch('branch'); };
+    }
     var find = $('xbFind'); find.innerHTML = selectOpts(sorted(), 'Find & jump to member');
     find.onchange = function () { hlId = find.value || ''; applyFilter(); syncClear(); if (hlId) jumpTo(hlId); };
     var clr = document.createElement('button'); clr.type = 'button'; clr.id = 'xbClr'; clr.className = 'secondary'; clr.textContent = 'Clear Highlight'; clr.style.display = 'none';
@@ -542,7 +564,7 @@
     try { if (typeof attachMemberSearch === 'function') { attachMemberSearch('xbFind', 'പേര് തിരയുക · Search name'); } } catch (e) { console.warn(e); }
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
     $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
-    $('xbLock').onclick = toggleLock; $('xbPng').onclick = savePng; $('xbPrint').onclick = printTree; $('xbAcc').onclick = openAccent;
+    $('xbLock').onclick = toggleLock; $('xbPrint').onclick = printTree;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
     $('xbZm').onclick = function () { hit('zoomOut'); }; $('xbZp').onclick = function () { hit('zoomIn'); }; $('xbZr').onclick = function () { hit('resetTree'); };
     $('xbTheme').onclick = function () { setTheme(themeNow() === 'dark' ? 'light' : 'dark'); };
@@ -703,11 +725,19 @@
     recount();
   }
 
+  function setupSettingsTools() {
+    var view = $('settingsView'), head = view && view.querySelector('.toolbar');
+    if (!view || !head || $('settingsSavePng')) return;
+    var actions = document.createElement('div'); actions.className = 'actions settings-visual-tools';
+    actions.innerHTML = '<button type="button" class="secondary" id="settingsSavePng">🖼️ Save PNG</button><button type="button" class="secondary" id="settingsAccent">🎨 Accent</button>';
+    head.appendChild(actions);
+    $('settingsSavePng').onclick = savePng; $('settingsAccent').onclick = openAccent;
+  }
   function start() {
     if (started) return; tries++;
     if (typeof people === 'undefined' || !$('branchTools') || !$('tree')) { if (tries < 400) setTimeout(start, 300); return; }
     try { started = build(); } catch (e) { console.warn('Extras failed:', e); }
-    if (started) { try { setupPhotoNav(); setupEvents(); setupBack(); setupChart(); setupWish(); setupMembers(); } catch (e) { console.warn('Extras nav failed:', e); } }
+    if (started) { try { setupPhotoNav(); setupEvents(); setupBack(); setupChart(); setupWish(); setupMembers(); setupSettingsTools(); } catch (e) { console.warn('Extras nav failed:', e); } }
     if (!started && tries < 400) setTimeout(start, 300);
   }
   document.addEventListener('click', stopWrite, true);
