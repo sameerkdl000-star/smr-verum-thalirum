@@ -149,24 +149,28 @@
     }
     function bindRelationSearch(prefix, setter) {
       var input=m.body.querySelector('#'+prefix+'Query'), results=m.body.querySelector('#'+prefix+'Results'), chosen=m.body.querySelector('#'+prefix+'Chosen');
-      function draw() {
-        var q=String(input.value||'').trim().toLocaleLowerCase();
+      function memberList() {
         var all=P();
+        if(!all.length && typeof peopleByName==='function') { try { all=peopleByName(); } catch(e) {} }
+        return Array.isArray(all)?all:[];
+      }
+      function draw() {
+        var q=String(input.value||'').trim().toLocaleLowerCase(), all=memberList();
         var list=all.filter(function(p){
-          return [p.name,p.nickname,p.branchLabel,p.branch_label].some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
+          return [p.name,p.nickname,p.fullName,p.displayName,relOf(p)].some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
         }).sort(function(x,y){return nameOf(x).localeCompare(nameOf(y));}).slice(0,30);
-        if(!all.length) {
-          results.innerHTML='<div class="xr-search-empty">Family member data is not available. Please refresh the page.</div>';
-        } else {
-          results.innerHTML=list.length?list.map(function(p){
-            var father=byId(p.father), mother=byId(p.mother);
-            var meta=[p.nickname,p.gender,p.livingStatus||p.living_status|| (p.death?'Deceased':'Living'),father?'Father: '+nameOf(father):'',mother?'Mother: '+nameOf(mother):''].filter(Boolean).join(' · ');
-            return '<button type="button" class="xr-search-item" data-id="'+esc(p.id)+'"><strong>'+esc(nameOf(p))+'</strong>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</button>';
-          }).join(''):'<div class="xr-search-empty">No matching member</div>';
-        }
-        results.hidden=false; results.style.display='block';
+        results.innerHTML=list.length?'<div class="xr-search-count">'+list.length+' matching members</div>'+list.map(function(p){
+          var father=byId(p.father), mother=byId(p.mother), sp=spouseOf(p);
+          var meta=[p.nickname,relOf(p),p.gender,living(p),father?'Father: '+nameOf(father):'',mother?'Mother: '+nameOf(mother):'',sp?'Spouse: '+nameOf(sp):''].filter(Boolean).join(' · ');
+          return '<button type="button" class="xr-search-item" data-id="'+esc(p.id)+'"><strong>'+esc(nameOf(p))+'</strong>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</button>';
+        }).join(''):(all.length?'<div class="xr-search-empty">No matching member</div>':'<div class="xr-search-empty">Member details are still loading. Close and reopen Relationship Finder.</div>');
+        results.hidden=false; results.style.display='block'; results.style.visibility='visible';
+        var rect=input.getBoundingClientRect();
+        results.style.position='fixed'; results.style.left=rect.left+'px'; results.style.top=(rect.bottom+5)+'px';
+        results.style.width=rect.width+'px'; results.style.maxHeight='32vh'; results.style.zIndex='2147483000';
       }
       input.addEventListener('focus',draw); input.addEventListener('input',draw);
+      input.addEventListener('click',draw);
       results.addEventListener('click',function(e){
         var item=e.target.closest('[data-id]'); if(!item)return;
         var p=byId(item.getAttribute('data-id')); if(!p)return;
@@ -609,6 +613,7 @@
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
     $('xLifeChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lifeFilter = b.dataset.life; updateChips(); applyFilter(); };
     $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
+    $('xbRel').textContent = '🔗 Relationship Finder'; $('xbRel').title = 'Relationship Finder';
     $('xbSum').textContent = '📊'; $('xbBook').textContent = '📖'; $('xbSum').title = 'Summary'; $('xbBook').title = 'Book';
     $('xbLock').onclick = toggleLock;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
