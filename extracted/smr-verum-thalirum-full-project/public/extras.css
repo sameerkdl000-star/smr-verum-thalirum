@@ -287,3 +287,28 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
 }
 
 #treeView #smFrontSearchHub.sm-search-popover[hidden],#smFrontSearchHub .sm-search-card[hidden]{display:none!important}
+
+
+/* Front tree toolbar: gender + life filters on one line, labelled search tiles, tools on two rows */
+#xtraBar .xb-filter-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+#xgChips,#xLifeChips{display:inline-flex;flex:0 0 auto;border:1px solid #c6d7bc;border-radius:999px;overflow:hidden;background:#fff}
+#xLifeChips button{border:0!important;background:transparent!important;border-radius:0!important;color:#285b31!important;padding:7px 10px!important;font-weight:600;white-space:nowrap}
+#xLifeChips button[data-life="Living"]{color:#16834a!important}
+#xLifeChips button[data-life="Deceased"]{color:#66736c!important}
+#xLifeChips button.on{background:#174d27!important;color:#fff!important}
+#xtraBar .xb-search-row{display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap}
+#xtraBar .xb-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:94px;min-height:58px;padding:6px 10px!important;border-radius:11px}
+#xtraBar .xb-tile span{font-size:19px;line-height:1.1}
+#xtraBar .xb-tile small{font-size:11px;font-weight:700;line-height:1.2}
+#xtraBar .xb-tools-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#xtraBar .xb-filter-row+#xtraBar .xb-search-row{margin-top:8px}
+@media(max-width:520px){
+ #xtraBar{padding:8px!important}
+ #xtraBar .xb-filter-row{gap:5px}
+ #xgChips button,#xLifeChips button{padding:6px 8px!important;font-size:11px!important}
+ #xtraBar .xb-search-row{gap:5px}
+ #xtraBar .xb-tile{min-width:0;flex:1 1 0;padding:6px 3px!important}
+ #xtraBar .xb-tile small{font-size:10px}
+ #xtraBar .xb-tools-row{gap:5px}
+}
+#settingsView .settings-visual-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
