@@ -409,3 +409,9 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Living"][data-l
 html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data-life][data-life].on{
   background:#be185d!important;color:#fff!important;
 }
+
+
+/* Compact icon-only search triggers on the Family Tree toolbar */
+#xtraBar .xb-search-row.xb-search-icons{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:42px!important;margin-top:7px!important}
+#xtraBar .xb-search-icons .xb-search-icon{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 43px!important;width:43px!important;min-width:43px!important;height:42px!important;min-height:42px!important;padding:0!important;border:1px solid #b9a45c!important;border-radius:12px!important;background:#075b3e!important;color:#fff!important;font-size:20px!important;line-height:1!important}
+#xtraBar .xb-search-icons .xb-search-icon span{position:absolute!important;right:2px!important;bottom:0!important;font-size:14px!important;font-weight:900!important;color:#f7dfa0!important;line-height:1!important}
