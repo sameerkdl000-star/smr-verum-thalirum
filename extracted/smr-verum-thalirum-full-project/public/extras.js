@@ -809,6 +809,6 @@
   document.addEventListener('submit', function (e) { if (document.documentElement.classList.contains('x-viewonly') && !e.target.closest('.xm-ov')) { e.preventDefault(); e.stopPropagation(); toast('View-only mode is on'); } }, true);
   // keep the lock on even before the bar exists
   try { if (lockState()) document.documentElement.classList.add('x-viewonly'); } catch (e) { }
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=44'; document.head.appendChild(l);
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=45'; document.head.appendChild(l);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
