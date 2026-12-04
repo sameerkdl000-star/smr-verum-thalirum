@@ -669,8 +669,8 @@
     var lg = document.createElement('div'); lg.id = 'xLegend';
     lg.innerHTML = '<span><i class="xl-dot xl-m"></i>Male</span><span><i class="xl-dot xl-f"></i>Female</span><span><i class="xl-ln xl-l"></i>Lineage</span><span><i class="xl-ln xl-s"></i>Spouse</span><span><i class="xl-ln xl-c"></i>Cross-Branch Marriage</span><em>Drag canvas to pan · Pinch to zoom</em>';
     vp.parentNode.insertBefore(lg, vp.nextSibling);
-    var bar = $('xtraBar'), row = bar && bar.querySelectorAll('.xb-row')[1];
-    if (row) { var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; row.appendChild(b); }
+    var bar = $('xtraBar'), searchRow = bar && bar.querySelector('.xb-search-row');
+    if (searchRow) { var row = document.createElement('div'); row.className = 'xb-row xb-chart-row'; var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; row.appendChild(b); searchRow.insertAdjacentElement('afterend', row); }
     if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { if (tree.querySelector('.generation-unit') && !tree.querySelector('.generation-unit[data-xl-done]')) layoutChart(); styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
     window.addEventListener('resize', function () { if (chartOn()) setTimeout(styleLinks, 120); });
     applyChart();
