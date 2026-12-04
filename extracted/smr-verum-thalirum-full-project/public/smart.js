@@ -41,6 +41,12 @@
     <div class="sm-chk" data-name="${name}">${items.map((it) => `<label class="sm-chkl"><input type="checkbox" value="${esc(it.v)}" ${checked && checked.includes(it.v) ? 'checked' : ''}><span>${esc(it.t)}</span></label>`).join('') || '<small class="muted">Nothing to choose yet</small>'}</div></div>`;
   const chipVals = (root, name) => [...root.querySelectorAll(`.sm-chk[data-name="${name}"] input:checked`)].map((i) => i.value);
   const dstr = (d) => { const [y, m, dd] = String(d).split('-'); return dd + ' ' + (MONTHS[+m - 1] || '').slice(0, 3) + ' ' + y; };
+  function installHomeSearchCss() {
+    if (document.getElementById('sm-home-search-css')) return;
+    const s = document.createElement('style'); s.id = 'sm-home-search-css';
+    s.textContent = '.sm-search-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}.sm-search-card{background:linear-gradient(145deg,#fffdf4,#edf5e9);border:1px solid #d7e4d0;border-radius:16px;padding:16px;box-shadow:0 8px 22px #1d4b2510}.sm-search-card h3{margin:0 0 6px;color:#285b31}.sm-search-card p{font-size:13px;color:#687568;margin:0 0 10px}.sm-search-card input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c7d8bf;border-radius:10px;font:inherit;background:#fff}.sm-home-results{display:grid;gap:5px;margin-top:7px;max-height:220px;overflow:auto}.sm-home-results button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #e1e9dc;border-radius:9px;padding:9px 11px;color:#29452b}.sm-home-results button small{color:#71806e;font-size:11px}#tree .person.sm-branch-dim{opacity:.08!important;filter:grayscale(1)!important;pointer-events:none!important}#tree.sm-single-focus .person:not(.sm-focus-person){display:none!important}#tree svg.tree-links.sm-links-hidden{display:none!important}#tree .person.sm-focus-person{opacity:1!important;filter:none!important;display:block!important;transform:scale(1.08);transform-origin:center}@media(max-width:680px){.sm-search-hub{grid-template-columns:1fr}.sm-search-card{padding:13px}}';
+    document.head.appendChild(s);
+  }
 
   // ---------- theme ----------
   const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2;
@@ -1036,6 +1042,7 @@
   // ---------- boot ----------
   function init() {
     if (typeof people === 'undefined' || !$('memberForm') || !nav) return setTimeout(init, 200);
+    installHomeSearchCss();
     addView('alerts', '🔔', 'Alerts', renderAlerts);
     addView('functions', '🏛️', 'Functions', renderFunctions);
     addView('reminders', '⏰', 'Reminders', renderReminders);
