@@ -541,3 +541,12 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 .xm-ov .xr-search-box{position:relative!important;overflow:visible!important}
 .xm-ov .xr-search-results{position:relative!important;display:block!important;z-index:999999!important;width:100%!important;max-height:30vh!important;overflow-y:auto!important;box-sizing:border-box!important;background:#092217!important;border:1px solid #c5ad66!important;border-radius:12px!important;margin-top:6px!important}
 .xm-ov .xr-search-results[hidden]{display:none!important}
+
+
+/* Native searchable suggestions and visible member detail list */
+.xm-ov .xr-search-box{min-width:0!important;overflow:visible!important}
+.xm-ov .xr-search-box input{width:100%!important;box-sizing:border-box!important}
+.xm-ov .xr-search-results{display:block!important;position:static!important;width:100%!important;max-height:180px!important;overflow-y:auto!important;box-sizing:border-box!important;background:#092217!important;border:1px solid #c5ad66!important;border-radius:10px!important;margin:6px 0!important;padding:4px!important}
+.xm-ov .xr-search-results[hidden]{display:none!important}
+.xm-ov .xr-search-item{display:block!important;width:100%!important;padding:8px 10px!important;background:#123525!important;color:#fff!important;border-bottom:1px solid #365d46!important}
+.xm-ov .xr-search-item strong,.xm-ov .xr-search-item small{display:block!important;color:#fff!important}
