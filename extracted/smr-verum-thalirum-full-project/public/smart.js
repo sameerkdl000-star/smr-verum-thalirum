@@ -953,9 +953,9 @@
   }
   function prepareTreeFocus() {
     const tb = document.querySelector('.navbtn[data-page="tree"]'); if (tb) tb.click();
-    let actions = document.querySelector('#treeView .toolbar:first-child .actions');
+    let actions = document.querySelector('#treeView > .toolbar .actions');
     if (actions && !$('smFocusClr')) {
-      const b = document.createElement('button'); b.id = 'smFocusClr'; b.type = 'button'; b.className = 'secondary'; b.textContent = 'Show Full Tree'; b.hidden = true;
+      const b = document.createElement('button'); b.id = 'smFocusClr'; b.type = 'button'; b.className = 'secondary'; b.textContent = '🌳 Show Full Tree'; b.hidden = true;
       b.onclick = () => { clearTreeFocus(); const f = $('fullFamilyBtn'); if (f) f.click(); };
       actions.insertBefore(b, actions.firstChild);
     }
