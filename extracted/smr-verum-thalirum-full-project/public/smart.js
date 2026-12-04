@@ -60,6 +60,7 @@
       overlay.querySelector('.sm-family-picker-current').onclick = () => { input.value = ''; draw(); input.focus(); };
       input.focus();
     }
+    window.openSmFamilyPicker = openPicker;
     const memberBtn = $('smMemberSearchIcon'), branchBtn = $('smBranchSearchIcon');
     if (memberBtn) memberBtn.onclick = () => openPicker('member');
     if (branchBtn) branchBtn.onclick = () => openPicker('branch');
