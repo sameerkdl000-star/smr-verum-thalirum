@@ -532,32 +532,11 @@
     var anchor = $('branchTools'); if (!anchor || $('xtraBar')) return false;
     var bar = document.createElement('div'); bar.id = 'xtraBar';
     bar.innerHTML = '<div class="xb-row xb-filter-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">♂ Male</button><button type="button" data-g="Female" class="f">♀ Female</button></span><span id="xLifeChips"><button type="button" data-life="all" class="on">All</button><button type="button" data-life="Living">● Living</button><button type="button" data-life="Deceased">🕊 Deceased</button></span></div>' +
-      '<div class="xb-row xb-search-row"><button type="button" class="secondary xb-tile" id="xbRel"><span>🔗</span><small>Relationship</small></button><button type="button" class="secondary xb-tile" id="smMemberSearchIcon" title="Family Member Search" aria-label="Family Member Search"><span>👤</span><small>Member Search</small></button><button type="button" class="secondary xb-tile" id="smBranchSearchIcon" title="Family Branch Search" aria-label="Family Branch Search"><span>🌿</span><small>Branch Search</small></button></div>' +
+      '<div class="xb-row xb-search-row"><button type="button" class="secondary xb-tile" id="xbRel"><span>🔗</span><small>Relationship</small></button></div>' +
       '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
       '<div class="xb-row xb-tools-row"><button type="button" class="secondary" id="xbLock">🔒 Lock</button><span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span><button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
-    var searchHub = $('smFrontSearchHub');
-    if (searchHub) {
-      searchHub.classList.add('sm-search-popover');
-      var cards = searchHub.querySelectorAll('.sm-search-card');
-      cards.forEach(function(card){ card.hidden = true; });
-      bar.insertAdjacentElement('afterend', searchHub);
-      function toggleSearch(which) {
-        var button = $(which === 'member' ? 'smMemberSearchIcon' : 'smBranchSearchIcon');
-        var other = $(which === 'member' ? 'smBranchSearchIcon' : 'smMemberSearchIcon');
-        var card = cards[which === 'member' ? 0 : 1];
-        var wasOpen = !searchHub.hidden && card && !card.hidden;
-        cards.forEach(function(c){ c.hidden = true; });
-        if (wasOpen) { searchHub.hidden = true; return; }
-        searchHub.hidden = false; if (card) card.hidden = false;
-        if (button) button.setAttribute('aria-expanded','true');
-        if (other) other.setAttribute('aria-expanded','false');
-        var input = card && card.querySelector('input'); if (input) setTimeout(function(){ input.focus(); }, 30);
-      }
-      var memberIcon = $('smMemberSearchIcon'), branchIcon = $('smBranchSearchIcon');
-      if (memberIcon) memberIcon.onclick = function(){ toggleSearch('member'); };
-      if (branchIcon) branchIcon.onclick = function(){ toggleSearch('branch'); };
-    }
+    var searchHub = $('smFrontSearchHub'); if (searchHub) searchHub.remove();
     var find = $('xbFind'); find.innerHTML = selectOpts(sorted(), 'Find & jump to member');
     find.onchange = function () { hlId = find.value || ''; applyFilter(); syncClear(); if (hlId) jumpTo(hlId); };
     var clr = document.createElement('button'); clr.type = 'button'; clr.id = 'xbClr'; clr.className = 'secondary'; clr.textContent = 'Clear Highlight'; clr.style.display = 'none';
@@ -747,6 +726,6 @@
   document.addEventListener('submit', function (e) { if (document.documentElement.classList.contains('x-viewonly') && !e.target.closest('.xm-ov')) { e.preventDefault(); e.stopPropagation(); toast('View-only mode is on'); } }, true);
   // keep the lock on even before the bar exists
   try { if (lockState()) document.documentElement.classList.add('x-viewonly'); } catch (e) { }
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=29'; document.head.appendChild(l);
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=30'; document.head.appendChild(l);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
