@@ -502,3 +502,19 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
  #xtraBar .xb-tools-row #xbSum,#xtraBar .xb-tools-row #xbBook{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:34px!important;font-size:17px!important}
  #xtraBar .xb-tools-row #xbChart{font-size:9px!important;padding:6px 5px!important}
 }
+
+
+/* Relationship Finder: visibly render live matches and enlarge the link control */
+.xm-ov .xr-search-results{display:block;position:relative;z-index:100900;width:100%;box-sizing:border-box;min-height:0;max-height:34vh;overflow-y:auto;background:#092217!important;border:1px solid #b9a45c!important;border-radius:12px;margin-top:7px;padding:5px}
+.xm-ov .xr-search-results[hidden]{display:none!important}
+.xm-ov .xr-search-item{display:flex!important;width:100%!important;min-height:44px!important;box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;padding:10px 12px!important;color:#fff!important;background:#102f21!important;border:0!important;border-bottom:1px solid #31523d!important;text-align:left!important;white-space:normal!important}
+.xm-ov .xr-search-item strong{display:block;color:#fff!important;font-size:15px!important}
+.xm-ov .xr-search-item small{display:block;color:#d8e5dc!important;font-size:12px!important;line-height:1.35!important;white-space:normal!important}
+.xm-ov .xr-search-empty{display:block!important;padding:13px!important;color:#f0dfaa!important;text-align:center!important}
+#xtraBar .xb-tools-row #xbRel{order:3!important;flex:0 0 148px!important;width:148px!important;min-width:148px!important;height:48px!important;padding:0 18px!important;font-size:28px!important}
+#xtraBar .xb-tools-row #xbSum{order:90!important;margin-left:auto!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:19px!important}
+#xtraBar .xb-tools-row #xbBook{order:91!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important;font-size:19px!important}
+#xtraBar .xb-tools-row #xbChart{order:92!important;margin-left:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+@media(max-width:520px){
+ #xtraBar .xb-tools-row #xbRel{flex-basis:126px!important;width:126px!important;min-width:126px!important;height:44px!important;font-size:26px!important}
+}
