@@ -659,8 +659,8 @@
     var lg = document.createElement('div'); lg.id = 'xLegend';
     lg.innerHTML = '<span><i class="xl-dot xl-m"></i>Male</span><span><i class="xl-dot xl-f"></i>Female</span><span><i class="xl-ln xl-l"></i>Lineage</span><span><i class="xl-ln xl-s"></i>Spouse</span><span><i class="xl-ln xl-c"></i>Cross-Branch Marriage</span><em>Drag canvas to pan · Pinch to zoom</em>';
     vp.parentNode.insertBefore(lg, vp.nextSibling);
-    var bar = $('xtraBar'), searchRow = bar && bar.querySelector('.xb-search-row');
-    if (searchRow) { var row = document.createElement('div'); row.className = 'xb-row xb-chart-row'; var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; row.appendChild(b); searchRow.insertAdjacentElement('afterend', row); }
+    var bar = $('xtraBar'), toolsRow = bar && bar.querySelector('.xb-tools-row');
+    if (toolsRow && !toolsRow.querySelector('#xbChart')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; var book = toolsRow.querySelector('#xbBook'); if (book) book.insertAdjacentElement('afterend', b); else toolsRow.appendChild(b); }
     if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { if (tree.querySelector('.generation-unit') && !tree.querySelector('.generation-unit[data-xl-done]')) layoutChart(); styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
     window.addEventListener('resize', function () { if (chartOn()) setTimeout(styleLinks, 120); });
     applyChart();
@@ -737,6 +737,6 @@
   document.addEventListener('submit', function (e) { if (document.documentElement.classList.contains('x-viewonly') && !e.target.closest('.xm-ov')) { e.preventDefault(); e.stopPropagation(); toast('View-only mode is on'); } }, true);
   // keep the lock on even before the bar exists
   try { if (lockState()) document.documentElement.classList.add('x-viewonly'); } catch (e) { }
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=31'; document.head.appendChild(l);
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'extras.css?v=32'; document.head.appendChild(l);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
