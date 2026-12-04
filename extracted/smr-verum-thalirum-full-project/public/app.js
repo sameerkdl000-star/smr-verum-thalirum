@@ -26,6 +26,8 @@ function localSave(){if(!cloud)localStorage.setItem("ourFamilyMembers",JSON.stri
 function getById(id){return people.find(p=>p.id===id)}
 const memberNameCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
 function peopleByName(list=people){return [...list].sort((a,b)=>memberNameCollator.compare(String(a.name||""),String(b.name||""))||String(a.id).localeCompare(String(b.id)));}
+// Public read-only bridge for add-on tools; always returns the current live member array.
+window.FT_getPeople = function(){ return Array.isArray(people) ? people : []; };
 function displayDate(value){if(!value)return "";const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}-${m[2]}-${m[1]}`:String(value)}
 function livingStatus(p){return p?.livingStatus || (p?.death ? "Deceased" : "Living")}
 
