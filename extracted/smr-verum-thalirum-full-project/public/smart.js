@@ -357,8 +357,8 @@
       <div class="sm-stat"><strong>${d.unreadNotifications}</strong><small>Unread alerts</small></div>
     </div>
     <div class="sm-search-hub">
-      <div class="sm-search-card"><h3>👤 Family Member Search</h3><p>പേര് ടൈപ്പ് ചെയ്ത് ഒരാളെ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeMemberQ" type="search" placeholder="അംഗത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക..." autocomplete="off"><div id="smHomeMemberResults" class="sm-home-results"></div></div>
-      <div class="sm-search-card"><h3>🌿 Family Branch Search</h3><p>ഒരു വ്യക്തിയുടെ കുടുംബശാഖ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeBranchQ" type="search" placeholder="കുടുംബശാഖയിലെ വ്യക്തിയുടെ പേര്..." autocomplete="off"><div id="smHomeBranchResults" class="sm-home-results"></div></div>
+      <div class="sm-search-card"><h3>Family Member Search</h3><p>പേര് ടൈപ്പ് ചെയ്ത് ഒരാളെ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeMemberQ" type="search" placeholder="അംഗത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക..." autocomplete="off"><div id="smHomeMemberResults" class="sm-home-results"></div></div>
+      <div class="sm-search-card"><h3>Family Branch Search</h3><p>ഒരു വ്യക്തിയുടെ കുടുംബശാഖ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeBranchQ" type="search" placeholder="കുടുംബശാഖയിലെ വ്യക്തിയുടെ പേര്..." autocomplete="off"><div id="smHomeBranchResults" class="sm-home-results"></div></div>
     </div>
     <div class="sm-quick">
 <button data-go="functions">＋ Function</button><button data-go="reminders">⏰ Reminders</button><button data-go="alerts">🔔 Alerts</button>
