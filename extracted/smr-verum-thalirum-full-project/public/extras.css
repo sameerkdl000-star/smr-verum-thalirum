@@ -260,8 +260,8 @@ html body #treeView:has(#smBdaySlider) #tomorrowEventNotice{display:none!importa
 #smFrontSearchHub .sm-search-card input{width:100%;padding:10px;border:1px solid #c6d7bc;border-radius:9px;font:inherit}
 #smFrontSearchHub .sm-home-results{display:grid;gap:5px;margin-top:8px}
 #smFrontSearchHub .sm-home-results button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:#f1f6e9;color:#24472d;border:1px solid #d6e2cf;padding:8px 10px}
-#membersView .mdir-filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
-#membersView .mdir-filter-row .mdir-chips{display:flex;gap:6px;flex-wrap:nowrap}
+#membersView .mdir-filter-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 12px;padding-bottom:3px;scrollbar-width:thin}
+#membersView .mdir-filter-row .mdir-chips{display:flex;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
 #membersView .mdir-filter-row .mdir-chips button{padding:7px 10px;font-size:12px;white-space:nowrap}
 #membersView .mdir-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #membersView .mdir-top{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
