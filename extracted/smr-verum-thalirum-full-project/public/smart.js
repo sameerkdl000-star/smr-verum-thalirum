@@ -79,7 +79,7 @@
   function installHomeSearchCss() {
     if (document.getElementById('sm-home-search-css')) return;
     const s = document.createElement('style'); s.id = 'sm-home-search-css';
-    s.textContent = '.sm-search-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 18px}.sm-search-card{background:linear-gradient(145deg,#fffdf4,#edf5e9);border:1px solid #d7e4d0;border-radius:16px;padding:16px;box-shadow:0 8px 22px #1d4b2510}.sm-search-card h3{margin:0 0 6px;color:#285b31}.sm-search-card p{font-size:13px;color:#687568;margin:0 0 10px}.sm-search-card input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c7d8bf;border-radius:10px;font:inherit;background:#fff}.sm-home-results{display:grid;gap:5px;margin-top:7px;max-height:220px;overflow:auto}.sm-home-results button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #e1e9dc;border-radius:9px;padding:9px 11px;color:#29452b}.sm-home-results button small{color:#71806e;font-size:11px}#tree .person.sm-branch-dim{display:none!important}#tree.sm-single-focus .person:not(.sm-focus-person){display:none!important}#tree svg.tree-links.sm-links-hidden{display:none!important}#tree .person.sm-focus-person{opacity:1!important;filter:none!important;display:block!important;transform:scale(1.08);transform-origin:center}@media(max-width:680px){.sm-search-hub{grid-template-columns:1fr}.sm-search-card{padding:13px}}';
+    s.textContent = '.sm-search-hub{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:8px 0 12px}.sm-home-search-icon{position:relative;display:grid;place-items:center;width:44px;height:42px;border:1px solid #b9a45c;border-radius:12px;background:#075b3e;color:#fff;font-size:19px;box-shadow:0 4px 12px #0002}.sm-home-search-icon span{position:absolute;right:3px;bottom:0;font-size:14px;color:#f7dfa0;font-weight:900}.sm-home-picker{position:fixed;z-index:100600;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:62vh;display:flex;flex-direction:column;gap:9px;padding:11px;background:#071d14;border:1px solid #b9a45c;border-radius:17px;box-shadow:0 16px 48px #000a;color:#f5f3e8}.sm-home-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f4dfa0}.sm-home-picker-close{width:32px;height:32px;border:1px solid #8b7944;border-radius:50%;background:#173d2b;color:white;font-size:24px;line-height:1}.sm-home-picker-input{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #c4a54e;border-radius:12px;background:#06170f}.sm-home-picker-input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit}.sm-home-picker-results{overflow:auto;max-height:42vh;display:flex;flex-direction:column;gap:3px}.sm-home-picker-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left}.sm-home-picker-item:active,.sm-home-picker-item:focus{background:#245c68}.sm-home-picker-item small{color:#b7c9bf;font-size:11px}.sm-home-picker-empty{padding:15px;text-align:center;color:#cbd5ce}.sm-search-card{background:linear-gradient(145deg,#fffdf4,#edf5e9);border:1px solid #d7e4d0;border-radius:16px;padding:16px;box-shadow:0 8px 22px #1d4b2510}.sm-search-card h3{margin:0 0 6px;color:#285b31}.sm-search-card p{font-size:13px;color:#687568;margin:0 0 10px}.sm-search-card input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c7d8bf;border-radius:10px;font:inherit;background:#fff}.sm-home-results{display:grid;gap:5px;margin-top:7px;max-height:220px;overflow:auto}.sm-home-results button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #e1e9dc;border-radius:9px;padding:9px 11px;color:#29452b}.sm-home-results button small{color:#71806e;font-size:11px}#tree .person.sm-branch-dim{display:none!important}#tree.sm-single-focus .person:not(.sm-focus-person){display:none!important}#tree svg.tree-links.sm-links-hidden{display:none!important}#tree .person.sm-focus-person{opacity:1!important;filter:none!important;display:block!important;transform:scale(1.08);transform-origin:center}@media(max-width:680px){.sm-search-hub{grid-template-columns:1fr}.sm-search-card{padding:13px}}';
     s.textContent += '.sm-family-picker{position:fixed;z-index:100500;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:62vh;display:flex;flex-direction:column;gap:10px;padding:12px;background:#071d14;border:1px solid #345a42;border-radius:22px;box-shadow:0 18px 55px #0009;color:#f4f5ed}'
       + '.sm-family-picker-current{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 15px;border:1px solid #294c3c;border-radius:16px;background:#0a2118;color:#e9f1eb;font:inherit;font-size:17px;text-align:left}'
       + '.sm-family-picker-current span{color:#d8b64f;font-size:24px}'
@@ -380,9 +380,9 @@
       <div class="sm-stat"><strong>${d.pendingInvitations}</strong><small>Pending invitations</small></div>
       <div class="sm-stat"><strong>${d.unreadNotifications}</strong><small>Unread alerts</small></div>
     </div>
-    <div class="sm-search-hub">
-      <div class="sm-search-card"><h3>Family Member Search</h3><p>പേര് ടൈപ്പ് ചെയ്ത് ഒരാളെ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeMemberQ" type="search" placeholder="അംഗത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക..." autocomplete="off"><div id="smHomeMemberResults" class="sm-home-results"></div></div>
-      <div class="sm-search-card"><h3>Family Branch Search</h3><p>ഒരു വ്യക്തിയുടെ കുടുംബശാഖ മാത്രം Family Tree-യിൽ കാണുക</p><input id="smHomeBranchQ" type="search" placeholder="കുടുംബശാഖയിലെ വ്യക്തിയുടെ പേര്..." autocomplete="off"><div id="smHomeBranchResults" class="sm-home-results"></div></div>
+    <div class="sm-search-hub sm-search-icons" aria-label="Family search">
+      <button type="button" class="sm-home-search-icon" data-home-search="member" aria-label="Family Member Search" title="Family Member Search">👤<span>⌕</span></button>
+      <button type="button" class="sm-home-search-icon" data-home-search="branch" aria-label="Family Branch Search" title="Family Branch Search">🌿<span>⌕</span></button>
     </div>
     <div class="sm-quick">
 <button data-go="functions">＋ Function</button><button data-go="reminders">⏰ Reminders</button><button data-go="alerts">🔔 Alerts</button>
@@ -400,25 +400,44 @@
     </div>
     <div class="sm-card sm-logs"><h3>🕘 Recent Logs</h3><ul>${logHtml}</ul></div>`;
     sec.querySelector('#smTheme').onclick = () => { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); renderHome(sec); };
-    const wireHomeSearch = (kind) => {
-      const input = sec.querySelector(kind === 'member' ? '#smHomeMemberQ' : '#smHomeBranchQ');
-      const out = sec.querySelector(kind === 'member' ? '#smHomeMemberResults' : '#smHomeBranchResults');
-      let timer;
-      const paint = () => {
-        const q = input.value.trim().toLocaleLowerCase();
-        if (!q) { out.innerHTML = ''; return; }
-        const hits = ppl.filter(p => [p.name, p.nickname].some(v => String(v || '').toLocaleLowerCase().includes(q))).slice(0, 8);
-        out.innerHTML = hits.length ? hits.map(p => '<button type="button" data-person-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>' + esc(p.nickname || '') + (p.branchLabel || p.branch_label ? ' · ' + esc(p.branchLabel || p.branch_label) : '') + '</small></button>').join('') : '<span class="muted">പേര് കണ്ടെത്താനായില്ല</span>';
+    const openHomePicker = (kind, anchor) => {
+      const previous = document.getElementById('smHomeMemberPicker'); if (previous) previous.remove();
+      const isMember = kind === 'member';
+      const panel = document.createElement('div'); panel.id = 'smHomeMemberPicker'; panel.className = 'sm-home-picker';
+      panel.innerHTML = '<div class="sm-home-picker-head"><strong>' + (isMember ? 'Family Member Search' : 'Family Branch Search') + '</strong><button type="button" class="sm-home-picker-close" aria-label="Close">×</button></div><label class="sm-home-picker-input"><span>⌕</span><input type="search" placeholder="Search all members" autocomplete="off"></label><div class="sm-home-picker-results" role="listbox"></div>';
+      document.body.appendChild(panel);
+      const input = panel.querySelector('input'), results = panel.querySelector('.sm-home-picker-results');
+      const all = ppl.slice().sort((a,b) => String(a.name||'').localeCompare(String(b.name||'')));
+      const place = () => {
+        const r = anchor.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 24);
+        panel.style.width = w + 'px';
+        panel.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+        panel.style.top = Math.max(12, Math.min(r.bottom + 8, window.innerHeight - 300)) + 'px';
       };
-      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(paint, 120); });
-      out.addEventListener('click', e => {
-        const b = e.target.closest('[data-person-id]'); if (!b) return;
-        const id = b.dataset.personId;
-        if (kind === 'member') showOnlyPerson(id); else showBranchOnly(id);
-        out.innerHTML = ''; input.value = '';
+      const draw = () => {
+        const q = input.value.trim().toLocaleLowerCase();
+        const hits = all.filter(p => [p.name,p.nickname,p.branchLabel,p.branch_label].some(v => String(v||'').toLocaleLowerCase().includes(q)));
+        results.innerHTML = hits.length ? hits.map(p => {
+          const details = [p.nickname, p.branchLabel || p.branch_label, p.gender, p.livingStatus || p.living_status].filter(Boolean).join(' · ');
+          return '<button type="button" class="sm-home-picker-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(p.name || 'Unnamed member') + '</strong>' + (details ? '<small>' + esc(details) + '</small>' : '') + '</button>';
+        }).join('') : '<div class="sm-home-picker-empty">പേര് കണ്ടെത്താനായില്ല</div>';
+      };
+      const cleanup = () => { panel.remove(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', keydown, true); window.removeEventListener('resize', place); };
+      const outside = e => { if (!panel.contains(e.target) && !anchor.contains(e.target)) cleanup(); };
+      const keydown = e => { if (e.key === 'Escape') cleanup(); };
+      panel.querySelector('.sm-home-picker-close').onclick = cleanup;
+      input.addEventListener('input', draw);
+      results.addEventListener('click', e => {
+        const item = e.target.closest('[data-person-id]'); if (!item) return;
+        const id = item.dataset.personId; cleanup();
+        if (isMember) showOnlyPerson(id); else showBranchOnly(id);
       });
+      document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', keydown, true); window.addEventListener('resize', place);
+      draw(); place(); setTimeout(() => { input.focus(); place(); }, 30);
     };
-    wireHomeSearch('member'); wireHomeSearch('branch');
+    sec.querySelectorAll('[data-home-search]').forEach(btn => {
+      btn.onclick = () => openHomePicker(btn.dataset.homeSearch, btn);
+    });
     sec.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => views[b.dataset.go] && views[b.dataset.go].b.click()));
     sec.querySelectorAll('[data-page-go]').forEach((b) => (b.onclick = () => document.querySelector(`.navbtn[data-page="${b.dataset.pageGo}"]`).click()));
     refreshBadge(d.unreadNotifications);
