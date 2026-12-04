@@ -44,6 +44,10 @@
 </nav>
 <main>
  <section id="treeView" class="treeView">
+  <div class="sm-search-hub" id="smFrontSearchHub" hidden>
+   <div class="sm-search-card"><h3>👤 Family Member Search</h3><p>പേര് ടൈപ്പ് ചെയ്താൽ ആ വ്യക്തിയുടെ profile മാത്രം Family Tree-യിൽ കാണാം</p><input id="smFrontMemberQ" type="search" placeholder="അംഗത്തിന്റെ പേര് തിരയുക..." autocomplete="off"><div id="smFrontMemberResults" class="sm-home-results"></div></div>
+   <div class="sm-search-card"><h3>🌿 Family Branch Search</h3><p>ഒരു വ്യക്തിയെ തിരഞ്ഞെടുത്താൽ ആ കുടുംബശാഖ മാത്രം കാണാം</p><input id="smFrontBranchQ" type="search" placeholder="കുടുംബശാഖയിലെ പേര് തിരയുക..." autocomplete="off"><div id="smFrontBranchResults" class="sm-home-results"></div></div>
+  </div>
   <div class="toolbar"><h2 class="ml-t">കുടുംബവൃക്ഷം</h2><div class="actions"><span id="status">● Shared with family</span><button id="fitIcon" class="secondary" type="button" title="Fit whole tree" aria-label="Fit whole tree">⌖ Fit</button><button id="treeFullscreen" class="secondary" type="button">⛶ Full Screen</button><button id="addBtn">＋ Add Member</button></div></div>
   <div id="branchTools" class="toolbar" style="display:flex;margin-top:8px;justify-content:flex-start;align-items:center;background:#f5f8ed;border:1px solid #dce8d2;border-radius:12px;padding:10px">
    <strong style="color:#285b31"><i class="lf"></i>Family Branches</strong><select id="branchMemberSelect" aria-label="Select a family member" style="min-width:190px;max-width:100%;padding:9px;border:1px solid #c6d7bc;border-radius:9px;background:white"><option value="">Search / Select a family member</option></select><button class="gold" id="showBranchBtn" type="button">Show Branch</button><button class="secondary" id="fullFamilyBtn" type="button">Full Family Tree</button>
