@@ -473,7 +473,7 @@
   }
 
   /* ---------- filters on the tree ---------- */
-  var gFilter = 'all', picked = {}, hlId = '';
+  var gFilter = 'all', lifeFilter = 'all', picked = {}, hlId = '';
   function hlSet() {
     if (!hlId) return null; var p = byId(hlId), out = {}; out[hlId] = 1; if (!p) return out;
     [p.father, p.mother].forEach(function (x) { if (x && byId(x)) out[x] = 1; });
@@ -490,6 +490,7 @@
       var p = byId(el.getAttribute('data-person')), dim = false;
       if (hl && !hl[el.getAttribute('data-person')]) dim = true;
       if (gFilter !== 'all' && (!p || p.gender !== gFilter)) dim = true;
+      if (lifeFilter !== 'all' && (!p || living(p) !== lifeFilter)) dim = true;
       if (any && !picked[el.getAttribute('data-person')]) dim = true;
       el.classList.toggle('x-dim', dim);
       el.classList.toggle('x-gm', !!p && p.gender === 'Male'); el.classList.toggle('x-gf', !!p && p.gender === 'Female');
@@ -497,8 +498,11 @@
   }
   function updateChips() {
     var list = P(), m = list.filter(function (p) { return p.gender === 'Male'; }).length, f = list.filter(function (p) { return p.gender === 'Female'; }).length;
-    var chips = { all: 'All (' + list.length + ')', Male: '● Male (' + m + ')', Female: '● Female (' + f + ')' };
+    var l = list.filter(function (p) { return living(p) !== 'Deceased'; }).length, d = list.length - l;
+    var chips = { all: 'All (' + list.length + ')', Male: '♂ Male (' + m + ')', Female: '♀ Female (' + f + ')' };
     document.querySelectorAll('#xgChips button').forEach(function (b) { b.textContent = chips[b.dataset.g]; b.classList.toggle('on', b.dataset.g === gFilter); });
+    var life = { all: 'All (' + list.length + ')', Living: '● Living (' + l + ')', Deceased: '🕊 Deceased (' + d + ')' };
+    document.querySelectorAll('#xLifeChips button').forEach(function (b) { b.textContent = life[b.dataset.life]; b.classList.toggle('on', b.dataset.life === lifeFilter); });
   }
   function jumpTo(id) {
     var el = $('tree') && $('tree').querySelector('.person[data-person="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (!el) { toast('Not in the current view. Clear the search filters below the tree.'); return; }
@@ -527,12 +531,10 @@
   function build() {
     var anchor = $('branchTools'); if (!anchor || $('xtraBar')) return false;
     var bar = document.createElement('div'); bar.id = 'xtraBar';
-    bar.innerHTML = '<div class="xb-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">Male</button><button type="button" data-g="Female" class="f">Female</button></span>' +
-      '<select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button></div>' +
-      '<div class="xb-row"><button type="button" class="secondary" id="xbRel">🔗 Relationship Finder</button><button type="button" class="secondary sm-search-icon" id="smMemberSearchIcon" title="Family Member Search" aria-label="Family Member Search">👤</button><button type="button" class="secondary sm-search-icon" id="smBranchSearchIcon" title="Family Branch Search" aria-label="Family Branch Search">🌿</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button>' +
-      '<button type="button" class="secondary" id="xbLock">🔒 Lock</button><button type="button" class="secondary" id="xbPrint">🖨️ Print</button>' +
-      '<span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span>' +
-      '<button type="button" class="secondary" id="xbTheme"></button></div>';
+    bar.innerHTML = '<div class="xb-row xb-filter-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">♂ Male</button><button type="button" data-g="Female" class="f">♀ Female</button></span><span id="xLifeChips"><button type="button" data-life="all" class="on">All</button><button type="button" data-life="Living">● Living</button><button type="button" data-life="Deceased">🕊 Deceased</button></span></div>' +
+      '<div class="xb-row xb-search-row"><button type="button" class="secondary xb-tile" id="xbRel"><span>🔗</span><small>Relationship</small></button><button type="button" class="secondary xb-tile" id="smMemberSearchIcon" title="Family Member Search" aria-label="Family Member Search"><span>👤</span><small>Member Search</small></button><button type="button" class="secondary xb-tile" id="smBranchSearchIcon" title="Family Branch Search" aria-label="Family Branch Search"><span>🌿</span><small>Branch Search</small></button></div>' +
+      '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
+      '<div class="xb-row xb-tools-row"><button type="button" class="secondary" id="xbLock">🔒 Lock</button><span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span><button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     var searchHub = $('smFrontSearchHub');
     if (searchHub) {
@@ -563,8 +565,9 @@
     $('xbPick').parentNode.appendChild(clr);
     try { if (typeof attachMemberSearch === 'function') { attachMemberSearch('xbFind', 'പേര് തിരയുക · Search name'); } } catch (e) { console.warn(e); }
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
+    $('xLifeChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lifeFilter = b.dataset.life; updateChips(); applyFilter(); };
     $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
-    $('xbLock').onclick = toggleLock; $('xbPrint').onclick = printTree;
+    $('xbLock').onclick = toggleLock;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
     $('xbZm').onclick = function () { hit('zoomOut'); }; $('xbZp').onclick = function () { hit('zoomIn'); }; $('xbZr').onclick = function () { hit('resetTree'); };
     $('xbTheme').onclick = function () { setTheme(themeNow() === 'dark' ? 'light' : 'dark'); };
@@ -729,9 +732,9 @@
     var view = $('settingsView'), head = view && view.querySelector('.toolbar');
     if (!view || !head || $('settingsSavePng')) return;
     var actions = document.createElement('div'); actions.className = 'actions settings-visual-tools';
-    actions.innerHTML = '<button type="button" class="secondary" id="settingsSavePng">🖼️ Save PNG</button><button type="button" class="secondary" id="settingsAccent">🎨 Accent</button>';
+    actions.innerHTML = '<button type="button" class="secondary" id="settingsSavePng">🖼️ Save PNG</button><button type="button" class="secondary" id="settingsPrint">🖨️ Print</button><button type="button" class="secondary" id="settingsAccent">🎨 Accent</button>';
     head.appendChild(actions);
-    $('settingsSavePng').onclick = savePng; $('settingsAccent').onclick = openAccent;
+    $('settingsSavePng').onclick = savePng; $('settingsPrint').onclick = printTree; $('settingsAccent').onclick = openAccent;
   }
   function start() {
     if (started) return; tries++;
