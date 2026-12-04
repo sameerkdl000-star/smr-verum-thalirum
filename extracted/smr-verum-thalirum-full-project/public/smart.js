@@ -979,11 +979,19 @@
     setTimeout(() => {
       clearTreeFocus();
       const tree = $('tree'); if (!tree) return;
-      const set = familyLine(id);
       const by = new Map(people.map(p => [p.id, p]));
       const person = by.get(id);
-      if (person && (person.father || person.mother)) {
-        people.forEach(p => { if ((person.father && p.father === person.father) || (person.mother && p.mother === person.mother)) set.add(p.id); });
+      const set = new Set([id]);
+      if (person) {
+        // Show only this person's direct family: parents, children and siblings.
+        [person.father, person.mother].forEach(parentId => {
+          if (parentId && by.has(parentId)) set.add(parentId);
+        });
+        people.forEach(p => {
+          if (p.father === id || p.mother === id) set.add(p.id);
+          if ((person.father && p.father === person.father) ||
+              (person.mother && p.mother === person.mother)) set.add(p.id);
+        });
       }
       tree.querySelectorAll('.person[data-person]').forEach(e => { if (!set.has(e.dataset.person)) e.classList.add('sm-branch-dim'); });
       const target = tree.querySelector('.person[data-person="' + CSS.escape(id) + '"]');
