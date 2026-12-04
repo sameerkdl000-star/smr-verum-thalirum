@@ -1698,7 +1698,12 @@
       gMarker.addListener('dragend', function (ev) { updatePos(ev.latLng.lat(), ev.latLng.lng(), false); });
     } else if (engine === 'leaflet' && window.L) {
       lMap = window.L.map(canvas).setView([curLat, curLng], options.lat ? 15 : 8);
-      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(lMap);
+      // Voyager basemap includes clearly visible road, locality and place-name labels.
+      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap contributors © CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+      }).addTo(lMap);
       lMarker = window.L.marker([curLat, curLng], { draggable: true }).addTo(lMap);
       lMap.on('click', function (ev) { updatePos(ev.latlng.lat, ev.latlng.lng, false); });
       lMarker.on('dragend', function () { var ll = lMarker.getLatLng(); updatePos(ll.lat, ll.lng, false); });
