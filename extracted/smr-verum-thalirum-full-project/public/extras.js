@@ -532,17 +532,17 @@
     var anchor = $('branchTools'); if (!anchor || $('xtraBar')) return false;
     var bar = document.createElement('div'); bar.id = 'xtraBar';
     bar.innerHTML = '<div class="xb-row xb-filter-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">♂ Male</button><button type="button" data-g="Female" class="f">♀ Female</button></span><span id="xLifeChips"><button type="button" data-life="all" class="on">All</button><button type="button" data-life="Living">● Living</button><button type="button" data-life="Deceased">🕊 Deceased</button></span></div>' +
-      '<div class="xb-row xb-search-row"><button type="button" class="secondary xb-tile" id="xbRel"><span>🔗</span><small>Relationship</small></button><button type="button" class="secondary xb-tile" id="smMemberSearchIcon"><span>👤</span><small>Family Member Search</small></button><button type="button" class="secondary xb-tile" id="smBranchSearchIcon"><span>🌿</span><small>Family Branch Search</small></button></div>' +
-      '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
+      '<div class="xb-row xb-search-row"><button type="button" class="secondary xb-tile" id="smMemberSearchIcon"><span>👤</span><small>Family Member Search</small></button><button type="button" class="secondary xb-tile" id="smBranchSearchIcon"><span>🌿</span><small>Family Branch Search</small></button></div>' +
+      '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary xb-rel-icon" id="xbRel" title="Relationship Search" aria-label="Relationship Search">🔗</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
       '<div class="xb-row xb-tools-row"><button type="button" class="secondary" id="xbLock">🔒 Lock</button><span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span><button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     var searchHub = $('smFrontSearchHub');
-    function openFrontSearch(kind) {
-      if (typeof window.openSmFamilyPicker === 'function') window.openSmFamilyPicker(kind);
+    function openFrontSearch(kind, anchor) {
+      if (typeof window.openSmFamilyPicker === 'function') window.openSmFamilyPicker(kind, anchor);
     }
     var memberSearchBtn = $('smMemberSearchIcon'), branchSearchBtn = $('smBranchSearchIcon');
-    if (memberSearchBtn) memberSearchBtn.onclick = function () { openFrontSearch('member'); };
-    if (branchSearchBtn) branchSearchBtn.onclick = function () { openFrontSearch('branch'); };
+    if (memberSearchBtn) memberSearchBtn.onclick = function () { openFrontSearch('member', memberSearchBtn); };
+    if (branchSearchBtn) branchSearchBtn.onclick = function () { openFrontSearch('branch', branchSearchBtn); };
     if (searchHub) searchHub.classList.add('sm-search-popover');
     var find = $('xbFind'); find.innerHTML = selectOpts(sorted(), 'Find & jump to member');
     find.onchange = function () { hlId = find.value || ''; applyFilter(); syncClear(); if (hlId) jumpTo(hlId); };
