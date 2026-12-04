@@ -415,3 +415,17 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 #xtraBar .xb-search-row.xb-search-icons{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:42px!important;margin-top:7px!important}
 #xtraBar .xb-search-icons .xb-search-icon{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 43px!important;width:43px!important;min-width:43px!important;height:42px!important;min-height:42px!important;padding:0!important;border:1px solid #b9a45c!important;border-radius:12px!important;background:#075b3e!important;color:#fff!important;font-size:20px!important;line-height:1!important}
 #xtraBar .xb-search-icons .xb-search-icon span{position:absolute!important;right:2px!important;bottom:0!important;font-size:14px!important;font-weight:900!important;color:#f7dfa0!important;line-height:1!important}
+
+
+/* Family Tree member and branch search: match the Family Members page search field */
+#xtraBar .xb-search-row.xb-search-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:start!important;overflow:visible!important}
+#xtraBar .xb-search-field{position:relative!important;min-width:0!important}
+#xtraBar .xb-search-field label{display:block!important;margin:0 0 4px!important;color:#f1dfa2!important;font-size:12px!important;font-weight:700!important}
+#xtraBar .xb-search-field input.mdir-search{display:block!important;width:100%!important;box-sizing:border-box!important;margin:2px 0 0!important;padding:11px 13px!important;border-radius:12px!important;border:1.5px solid #cfdcba!important;background:#fff!important;color:#253b2c!important;font-size:14px!important;min-width:0!important}
+#xtraBar .xb-search-results{position:absolute!important;top:100%!important;left:0!important;right:0!important;z-index:100700!important;max-height:42vh!important;overflow:auto!important;margin-top:5px!important;padding:5px!important;border:1px solid #b9a45c!important;border-radius:12px!important;background:#092217!important;box-shadow:0 12px 30px #0009!important}
+#xtraBar .xb-search-results[hidden]{display:none!important}
+#xtraBar .xb-search-result{display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:100%!important;padding:10px 11px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#f5f3e8!important;text-align:left!important;font-size:14px!important}
+#xtraBar .xb-search-result:focus,#xtraBar .xb-search-result:active{background:#246071!important}
+#xtraBar .xb-search-result small{margin-top:3px!important;color:#b9cbbf!important;font-size:11px!important}
+#xtraBar .xb-search-empty{padding:12px!important;text-align:center!important;color:#cbd5ce!important}
+@media(max-width:520px){#xtraBar .xb-search-row.xb-search-fields{grid-template-columns:1fr!important;gap:7px!important}#xtraBar .xb-search-field label{font-size:11px!important}#xtraBar .xb-search-field input.mdir-search{padding:10px 12px!important}}
