@@ -550,3 +550,12 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 .xm-ov .xr-search-results[hidden]{display:none!important}
 .xm-ov .xr-search-item{display:block!important;width:100%!important;padding:8px 10px!important;background:#123525!important;color:#fff!important;border-bottom:1px solid #365d46!important}
 .xm-ov .xr-search-item strong,.xm-ov .xr-search-item small{display:block!important;color:#fff!important}
+
+
+/* Relationship Finder now uses the same visible list pattern as Family Member Search */
+.xm-ov .xr-search-results{display:block!important;position:static!important;width:100%!important;max-height:40vh!important;overflow-y:auto!important;box-sizing:border-box!important;margin:7px 0!important;padding:5px!important;background:#071d14!important;border:1px solid #b9a45c!important;border-radius:13px!important}
+.xm-ov .xr-search-results[hidden]{display:none!important}
+.xm-ov .xr-search-item{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:100%!important;box-sizing:border-box!important;padding:11px!important;border:0!important;border-bottom:1px solid #31523d!important;border-radius:8px!important;background:#102f21!important;color:#fff!important;text-align:left!important}
+.xm-ov .xr-search-item strong{display:block!important;color:#fff!important;font-size:15px!important}
+.xm-ov .xr-search-item small{display:block!important;color:#d2dfd5!important;font-size:12px!important}
+.xm-ov .xr-search-empty{padding:13px!important;color:#f3dfaa!important;text-align:center!important}
