@@ -669,6 +669,8 @@ function fitTreeToFrame(){const viewport=$("treeViewport"),tree=$("tree");if(!vi
 function resetTreeZoom(){treeZoom=1;applyTreeZoom();const viewport=$("treeViewport");viewport.scrollLeft=0;}
 function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
+ const card=tree.querySelector('.person[data-person="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id).replace(/["\\\\]/g,"\\\\function zoomTreeToPerson(id,kind){
+ const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
  const card=Array.from(tree.querySelectorAll('.person[data-person]')).find(el=>String(el.getAttribute('data-person'))===String(id));
  if(!card){console.warn('Family search target is not present in the rendered tree:',id);return;}
  const oldZoom=treeZoom||1,rect=card.getBoundingClientRect(),vp=viewport.getBoundingClientRect();
@@ -695,6 +697,38 @@ window.showFamilySearchResult=function(kind,id){
  }
  render();
  requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==='branch'?'branch':'member')));
+};"))+'"]');
+ if(!card){console.warn('Family search target is not present in the rendered tree:',id);return;}
+ // Start from a fresh fit, then apply a deliberate zoom to the selected card.
+ fitTreeToFrame();
+ const base=treeZoom||1;
+ const factor=kind==='branch'?1.35:1.85;
+ treeZoom=Math.min(2.4,Math.max(.65,base*factor));
+ applyTreeZoom();
+ requestAnimationFrame(()=>{
+  const cr=card.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
+  const cx=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
+  const cy=cr.top-vr.top+viewport.scrollTop+cr.height/2;
+  viewport.scrollLeft=Math.max(0,cx-viewport.clientWidth/2);
+  viewport.scrollTop=Math.max(0,cy-viewport.clientHeight/2);
+  card.classList.add('x-pulse');
+  setTimeout(()=>card.classList.remove('x-pulse'),2200);
+ });
+}
+window.showFamilySearchResult=function(kind,id){
+ if(!id)return;
+ const nav=document.querySelector('.navbtn[data-page="tree"]');
+ if(nav&&!nav.classList.contains('active'))nav.click();
+ if(kind==='branch'){
+  branchRootId=id;
+  const sel=$("branchMemberSelect");if(sel)sel.value=id;
+ }else{
+  branchRootId="";
+  const sel=$("branchMemberSelect");if(sel)sel.value="";
+ }
+ render();
+ // render() and the page switch both schedule an auto-fit; wait until those finish.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==='branch'?'branch':'member'))));
 };
 async function toggleTreeFullscreen(){
  const target=$("treeViewport");
