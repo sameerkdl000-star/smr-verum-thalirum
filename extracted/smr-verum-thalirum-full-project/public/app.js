@@ -706,36 +706,33 @@ function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree");
  if(!viewport||!tree)return;
 
- const card=Array.from(tree.querySelectorAll(".person[data-person]"))
+ const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]"))
   .find(el=>String(el.getAttribute("data-person"))===String(id));
 
+ const card=findCard();
  if(!card){
   console.warn("Family search target is not present:",id);
   return;
  }
 
- // First calculate the tree layout, then zoom to the selected person.
+ // Measure the fitted tree, then enlarge it relative to its fitted size.
  fitTreeToFrame();
-
- // Both Member Search and Branch Search must zoom in.
- treeZoom=1.25;
+ const fittedZoom=treeZoom;
+ treeZoom=Math.min(2.5,Math.max(0.65,fittedZoom*2.4));
  applyTreeZoom();
 
  requestAnimationFrame(()=>{
   requestAnimationFrame(()=>{
-   const currentCard=Array.from(tree.querySelectorAll(".person[data-person]"))
-    .find(el=>String(el.getAttribute("data-person"))===String(id));
-
+   const currentCard=findCard();
    if(!currentCard)return;
 
    const cr=currentCard.getBoundingClientRect();
    const vr=viewport.getBoundingClientRect();
+   const targetLeft=cr.left-vr.left+viewport.scrollLeft+cr.width/2-viewport.clientWidth/2;
+   const targetTop=cr.top-vr.top+viewport.scrollTop+cr.height/2-viewport.clientHeight/2;
 
-   const x=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
-   const y=cr.top-vr.top+viewport.scrollTop+cr.height/2;
-
-   viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);
-   viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);
+   viewport.scrollLeft=Math.max(0,targetLeft);
+   viewport.scrollTop=Math.max(0,targetTop);
 
    currentCard.classList.add("x-pulse");
    setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
@@ -761,10 +758,12 @@ window.showFamilySearchResult=function(kind,id){
 
  render();
 
- // Wait until rendering and automatic fit are complete.
+ // Run after the render() auto-fit callback has completed.
  setTimeout(()=>{
-  zoomTreeToPerson(id,kind==="branch"?"branch":"member");
- },180);
+  requestAnimationFrame(()=>{
+   requestAnimationFrame(()=>zoomTreeToPerson(id,kind==="branch"?"branch":"member"));
+  });
+ },350);
 };
 
 async function toggleTreeFullscreen(){
