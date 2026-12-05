@@ -331,7 +331,8 @@ function renderTree(){
      const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
      return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
     };
-    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
+    // Requested visual order: Kais on the left, Sabira on the right.
+    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b)).reverse();
    }
    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${displayPeople.map(card).join('')}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
