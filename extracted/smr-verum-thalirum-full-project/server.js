@@ -241,6 +241,8 @@ app.put('/api/kv/:key', needAuth, async (req, res) => {
   const key = req.params.key;
   if (!KEY_OK.test(key)) return res.status(400).json({ error: 'bad key' });
   const value = req.body && req.body.value;
+  // Manual family-tree positions are an admin-controlled setting.
+  if (key === 'ourFamilyManualTreeLayout' && req.role !== 'admin') return res.status(403).json({ error: 'Only the admin can change the family tree layout.' });
   const base = Number((req.body && req.body.base) || 0);
   if (typeof value !== 'string' || value.length > 55 * 1024 * 1024) return res.status(400).json({ error: 'bad value' });
   const client = await pool.connect();
