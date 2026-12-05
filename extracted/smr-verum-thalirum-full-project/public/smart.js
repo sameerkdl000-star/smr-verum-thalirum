@@ -1013,7 +1013,8 @@
       if (!target) { toast('ഈ അംഗത്തെ Family Tree-യിൽ കണ്ടെത്താനായില്ല', true); return; }
       tree.classList.add('sm-single-focus'); target.classList.add('sm-focus-person');
       tree.querySelectorAll('svg.tree-links').forEach(e => e.classList.add('sm-links-hidden'));
-      target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
+      if (window.zoomTreeToPerson) window.zoomTreeToPerson(id, 'member');
+      else target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
       const b = $('smFocusClr'); if (b) b.hidden = false;
       toast('തിരഞ്ഞെടുത്ത അംഗത്തിന്റെ profile മാത്രം കാണിക്കുന്നു');
     }, 400);
@@ -1040,7 +1041,8 @@
       }
       tree.querySelectorAll('.person[data-person]').forEach(e => { if (!set.has(e.dataset.person)) e.classList.add('sm-branch-dim'); });
       const target = tree.querySelector('.person[data-person="' + CSS.escape(id) + '"]');
-      if (target) target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
+      if (target && window.zoomTreeToPerson) window.zoomTreeToPerson(id, 'branch');
+      else if (target) target.scrollIntoView({ block: 'center', inline: 'center', behavior: lowEnd ? 'auto' : 'smooth' });
       const b = $('smFocusClr'); if (b) b.hidden = false;
       toast('തിരഞ്ഞെടുത്ത കുടുംബശാഖ മാത്രം കാണിക്കുന്നു');
     }, 400);
