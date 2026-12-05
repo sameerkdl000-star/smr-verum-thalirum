@@ -466,7 +466,7 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 .xm-ov .xr-search-box{position:relative;min-width:0}
 .xm-ov .xr-search-box label{display:block;margin:0 0 6px;color:#e8d9a0;font-weight:700}
 .xm-ov .xr-search-box input{display:block;width:100%;box-sizing:border-box;padding:12px 13px;border:1.5px solid #b9a45c;border-radius:12px;background:#fff!important;color:#173526!important;font-size:15px!important;min-width:0}
-.xm-ov .xr-search-results{position:absolute;top:100%;left:0;right:0;z-index:100800;max-height:38vh;overflow:auto;margin-top:5px;padding:5px;border:1px solid #b9a45c;border-radius:12px;background:#092217;box-shadow:0 12px 28px #0009}
+.xm-ov .xr-search-results{position:static;display:block;width:100%;box-sizing:border-box;max-height:30vh;overflow:auto;margin:6px 0 0;padding:5px;border:1px solid #b9a45c;border-radius:12px;background:#092217;box-shadow:0 8px 18px #0005}
 .xm-ov .xr-search-results[hidden]{display:none}
 .xm-ov .xr-search-item{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:#f5f3e8;text-align:left;font-size:14px}
 .xm-ov .xr-search-item:active,.xm-ov .xr-search-item:focus{background:#246071}
