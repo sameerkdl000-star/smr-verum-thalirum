@@ -589,7 +589,7 @@
     var bar = document.createElement('div'); bar.id = 'xtraBar';
     bar.innerHTML = '<div class="xb-row xb-filter-row"><span id="xgChips"><button type="button" data-g="all" class="on">All</button><button type="button" data-g="Male" class="m">♂ Male</button><button type="button" data-g="Female" class="f">♀ Female</button></span><span id="xLifeChips"><button type="button" data-life="all" class="on">All</button><button type="button" data-life="Living">● Living</button><button type="button" data-life="Deceased">🕊 Deceased</button></span></div>' +
       '<div class="xb-row xb-search-row xb-search-fields"><div class="xb-search-field"><label for="xbMemberQuery">Family Member Search</label><input id="xbMemberQuery" class="mdir-search" type="search" placeholder="Search by name, nickname, relation..." autocomplete="off"><div id="xbMemberResults" class="xb-search-results" role="listbox"></div></div><div class="xb-search-field"><label for="xbBranchQuery">Family Branch Search</label><input id="xbBranchQuery" class="mdir-search" type="search" placeholder="Search by name, nickname, relation..." autocomplete="off"><div id="xbBranchResults" class="xb-search-results" role="listbox"></div></div></div>' +
-      '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary xb-rel-icon" id="xbRel" title="Relationship Search" aria-label="Relationship Search">🔗</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
+      '<div class="xb-row xb-tools-row"><select id="xbFind" aria-label="Find and jump to a member"></select><button type="button" class="secondary" id="xbPick">All members</button><button type="button" class="secondary" id="xbSum">📊 Summary</button><button type="button" class="secondary" id="xbBook">📖 Book</button></div>' +
       '<div class="xb-row xb-tools-row"><button type="button" class="secondary" id="xbLock">🔒 Lock</button><span class="xb-zoom"><button type="button" class="secondary" id="xbZm" aria-label="Zoom out">−</button><span id="xbZoom">100%</span><button type="button" class="secondary" id="xbZp" aria-label="Zoom in">＋</button><button type="button" class="secondary" id="xbZr">100%</button></span><button type="button" class="secondary" id="xbTheme"></button></div>';
     anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     var searchHub = $('smFrontSearchHub');
@@ -636,8 +636,7 @@
     try { if (typeof attachMemberSearch === 'function') { attachMemberSearch('xbFind', 'പേര് തിരയുക · Search name'); } } catch (e) { console.warn(e); }
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
     $('xLifeChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lifeFilter = b.dataset.life; updateChips(); applyFilter(); };
-    $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
-    $('xbRel').textContent = '🔗 Relationship Finder'; $('xbRel').title = 'Relationship Finder';
+    $('xbPick').onclick = openPicker; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
     $('xbSum').textContent = '📊'; $('xbBook').textContent = '📖'; $('xbSum').title = 'Summary'; $('xbBook').title = 'Book';
     $('xbLock').onclick = toggleLock;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
