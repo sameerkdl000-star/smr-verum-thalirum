@@ -375,6 +375,11 @@ function renderTree(){
     const spouseIndex=orderedGroups.indexOf(spouseGroup);
     if(spouseIndex<0){orderedGroups.splice(from,0,group);continue;}
     const insertAfter=oldGroupTarget>=spouseTarget;
+    // Keep the unparented spouse's actual target centre beside the birth-family
+    // group. Merely inserting it next to that group in the array is not enough:
+    // the old distant target would still leave a large visual gap.
+    group.target=spouseGroup.target+
+     (insertAfter?1:-1)*(spouseGroup.width/2+layoutGap+group.width/2);
     orderedGroups.splice(spouseIndex+(insertAfter?1:0),0,group);
    }
 
