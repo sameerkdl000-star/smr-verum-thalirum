@@ -149,8 +149,8 @@
   }
   function openRelation() {
     var m = modal('Relationship Finder', '<p class="xm-p">Search by name or nickname to choose two family members.</p>' +
-      '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" hidden></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
-      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" hidden></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrOut" class="xm-res"></div>');
+      '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" style="display:none"></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
+      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" style="display:none"></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrOut" class="xm-res"></div>');
     var selectedA = '', selectedB = '', out = m.body.querySelector('#xrOut');
     function upd() {
       var A = byId(selectedA), B = byId(selectedB);
@@ -161,47 +161,49 @@
         : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
       out.innerHTML += stepsHtml(A, B);
     }
-    function bindRelationSearch(prefix, setter) {
-      var input=m.body.querySelector('#'+prefix+'Query');
-      var results=m.body.querySelector('#'+prefix+'Results');
-      var chosen=m.body.querySelector('#'+prefix+'Chosen');
-      function liveMembers(){
-        // Use the add-on's shared accessor. It falls back to the app's live
-        // people array when the public bridge is temporarily empty.
-        return P();
+    function currentPeople() {
+      // Use the same live app array as Family Member Search in smart.js.
+      try { if (typeof people !== 'undefined' && Array.isArray(people)) return people; } catch (e) {}
+      return P();
+    }
+    function bindSearch(prefix, setter) {
+      var input = m.body.querySelector('#' + prefix + 'Query');
+      var results = m.body.querySelector('#' + prefix + 'Results');
+      var chosen = m.body.querySelector('#' + prefix + 'Chosen');
+      function draw() {
+        var all = currentPeople();
+        var q = String(input.value || '').trim().toLocaleLowerCase();
+        var hits = all.filter(function(p) {
+          return [p.name, p.nickname].some(function(v) { return String(v || '').toLocaleLowerCase().indexOf(q) >= 0; });
+        }).sort(function(a,b) { return String(a.name || '').localeCompare(String(b.name || '')); }).slice(0,50);
+        results.innerHTML = hits.length ? hits.map(function(p) {
+          return '<button type="button" class="xr-search-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(p.name || 'Unnamed member') + '</strong>' +
+            (p.nickname ? '<small>Nickname: ' + esc(p.nickname) + '</small>' : '') +
+            '<small>' + esc([p.gender, p.livingStatus || (p.death ? 'Deceased' : 'Living')].filter(Boolean).join(' · ')) + '</small></button>';
+        }).join('') : '<div class="xr-search-empty">' + (all.length ? 'പേര് കണ്ടെത്താനായില്ല' : 'Family Members വിവരങ്ങൾ ലഭ്യമല്ല') + '</div>';
+        results.hidden = false;
+        results.style.display = 'block';
       }
-      function draw(){
-        var all=liveMembers();
-        var q=String(input.value||'').trim().toLocaleLowerCase();
-        var hits=all.filter(function(p){
-          return [p.name,p.nickname].some(function(v){return String(v||'').toLocaleLowerCase().indexOf(q)>=0;});
-        }).sort(function(x,y){return String(x.name||'').localeCompare(String(y.name||''));}).slice(0,50);
-        results.innerHTML=hits.length?hits.map(function(p){
-          return '<button type="button" class="xr-search-item" data-person-id="'+esc(p.id)+'"><strong>'+esc(p.name||'Unnamed member')+'</strong>'+(p.nickname?'<small>Nickname: '+esc(p.nickname)+'</small>':'')+'<small>'+esc([p.gender,p.livingStatus|| (p.death?'Deceased':'Living')].filter(Boolean).join(' · '))+'</small></button>';
-        }).join(''):(all.length?'<div class="xr-search-empty">പേര് കണ്ടെത്താനായില്ല</div>':'<div class="xr-search-empty">Family Members-ൽ അംഗങ്ങളുടെ വിവരങ്ങൾ ലഭ്യമല്ല. ആദ്യം Family Members പേജ് പരിശോധിക്കുക.</div>');
-        results.hidden=false;
-        results.style.display='block';
-      }
-      input.addEventListener('input',draw);
-      input.addEventListener('focus',draw);
-      results.addEventListener('click',function(e){
-        var item=e.target.closest('[data-person-id]');
-        if(!item)return;
-        var p=liveMembers().find(function(x){return String(x.id)===String(item.getAttribute('data-person-id'));});
-        if(!p)return;
+      input.addEventListener('input', draw);
+      input.addEventListener('focus', draw);
+      results.addEventListener('click', function(e) {
+        var item = e.target.closest('[data-person-id]');
+        if (!item) return;
+        var p = currentPeople().find(function(x) { return String(x.id) === String(item.getAttribute('data-person-id')); });
+        if (!p) return;
         setter(p.id);
-        chosen.textContent=(p.name||'Unnamed member')+(p.nickname?' · '+p.nickname:'');
-        input.value='';
-        results.hidden=true;
-        results.style.display='none';
+        chosen.textContent = (p.name || 'Unnamed member') + (p.nickname ? ' · ' + p.nickname : '');
+        input.value = '';
+        results.hidden = true;
+        results.style.display = 'none';
         upd();
       });
-      input.addEventListener('keydown',function(e){
-        if(e.key==='Escape'){results.hidden=true;results.style.display='none';input.blur();}
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { results.hidden = true; results.style.display = 'none'; input.blur(); }
       });
     }
-    bindRelationSearch('xrAQuery',function(id){selectedA=id;});
-    bindRelationSearch('xrBQuery',function(id){selectedB=id;});
+    bindSearch('xrAQuery', function(id) { selectedA = id; });
+    bindSearch('xrBQuery', function(id) { selectedB = id; });
   }
 
   /* ---------- summary ---------- */
