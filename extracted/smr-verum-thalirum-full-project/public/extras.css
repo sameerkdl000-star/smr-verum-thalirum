@@ -572,3 +572,11 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 .xm-ov .xr-person-grid small{margin-bottom:2px;color:#c5d8ca;font-size:10px}
 .xm-ov .xr-person-grid b{color:#fff;font-size:12px;font-weight:600}
 @media(max-width:520px){.xm-ov .xr-details{grid-template-columns:1fr}.xm-ov .xr-person-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Relationship Finder mobile visibility: keep result above the long member cards and allow modal scrolling */
+html body .xm-ov .xm-box{max-height:90vh!important;max-height:90dvh!important;overflow:hidden!important}
+html body .xm-ov .xm-b{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body .xm-ov #xrOut{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;min-height:64px!important;margin:12px 0!important;padding:14px!important;border:1px solid #c9a24b!important;border-radius:12px!important;background:#fffdf5!important;color:#173d2c!important;box-sizing:border-box!important}
+html body .xm-ov #xrOut .xm-big{display:block!important;visibility:visible!important;color:#0f4a37!important}
+html body .xm-ov #xrDetails{margin-top:10px!important}
