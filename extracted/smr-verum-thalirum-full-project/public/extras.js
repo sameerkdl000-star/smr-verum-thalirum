@@ -173,7 +173,7 @@
   function openRelation() {
     var m = modal('Relationship Finder', '<p class="xm-p">Search by name or nickname to choose two family members.</p>' + '<div id="xrStatus" class="xr-search-empty">Relationship Finder ready. Loading family members...</div>' +
       '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" hidden></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
-      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" hidden></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrDetails" class="xr-details"></div><div id="xrOut" class="xm-res"></div>', true);
+      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" hidden></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrOut" class="xm-res"></div><div id="xrDetails" class="xr-details"></div>', true);
     var selectedA = '', selectedB = '', out = m.body.querySelector('#xrOut');
     var details = m.body.querySelector('#xrDetails');
     var status = m.body.querySelector('#xrStatus');
