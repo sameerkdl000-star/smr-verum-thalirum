@@ -206,10 +206,14 @@ function renderTree(){
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
   const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
   if(isCrossMarriage){
-   // Keep each spouse in their own birth-family lane; connect the two cards separately below.
+   // Keep a cross-family married pair together in one visual couple unit.
+   // Each spouse's own parent links remain attached to their birth family.
    const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]})).sort((a,b)=>a.familyIndex-b.familyIndex);
-   const pair=[];
-   for(const item of ordered){const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex,crossMarriage:true};units.push(unit);personToUnit.set(item.id,unit);used.add(item.id);pair.push(item.id)}
+   const pair=ordered.map(item=>item.id);
+   const primary=ordered[0].person,partner=ordered[1].person;
+   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex:998,crossMarriage:true};
+   units.push(unit);
+   pair.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    crossMarriageLinks.push(pair);
    continue;
   }
