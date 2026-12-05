@@ -247,8 +247,8 @@
       });
     }
     try {
-      bindSearch('xrAQuery', function(id) { selectedA = id; });
-      bindSearch('xrBQuery', function(id) { selectedB = id; });
+      bindSearch('xrA', function(id) { selectedA = id; });
+      bindSearch('xrB', function(id) { selectedB = id; });
     } catch (err) {
       if (status) status.textContent = 'Search setup error: ' + (err && err.message ? err.message : err);
       console.error('Relationship Finder setup error:', err);
