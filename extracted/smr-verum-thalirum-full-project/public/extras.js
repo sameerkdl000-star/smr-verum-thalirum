@@ -166,7 +166,8 @@
       var results=m.body.querySelector('#'+prefix+'Results');
       var chosen=m.body.querySelector('#'+prefix+'Chosen');
       function liveMembers(){
-        try { var arr=window.FT_getPeople && window.FT_getPeople(); if(Array.isArray(arr)) return arr; } catch(e){}
+        // Use the add-on's shared accessor. It falls back to the app's live
+        // people array when the public bridge is temporarily empty.
         return P();
       }
       function draw(){
