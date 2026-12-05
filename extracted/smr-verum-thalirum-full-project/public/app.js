@@ -251,7 +251,7 @@ function renderTree(){
  }
  const generationGroups=new Map(),unitX=new Map(),unitWidths=new Map(),parentUnitsByChild=new Map();
  const layoutGap=58;
- for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
+ for(const unit of units)unitWidths.set(unit.id,unit.partner?(unit.crossMarriage?320:380):176);
  for(const unit of units){
   const parentIds=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{})))];
   const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
@@ -267,6 +267,17 @@ function renderTree(){
  // Place every child-family cluster directly below the centre of its own parent couple(s).
  // Married spouses remain one visual unit, while both birth-family branches determine its anchor.
  for(let pass=0;pass<3;pass++){
+  // Size cross-family couple units to span their two birth-family parent centres.
+  for(const unit of units){
+   if(!unit.crossMarriage||!unit.partner)continue;
+   const anchors=unit.personIds.map(id=>{
+    const person=byId.get(id);
+    const parentUnits=[...new Set(parentIdsOf(person).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==unit.id))];
+    const xs=parentUnits.map(pid=>unitX.get(pid)).filter(Number.isFinite);
+    return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
+   }).filter(Number.isFinite);
+   if(anchors.length===2)unitWidths.set(unit.id,Math.max(320,Math.abs(anchors[0]-anchors[1])+160));
+  }
   for(let g=0;g<=maxGen;g++){
    const list=[...(generations.get(g)||[])];
    const groups=new Map();
@@ -331,14 +342,12 @@ function renderTree(){
      const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
      return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
     };
-    // Keep this cross-family couple in the explicitly requested visual order.
-    const nameKey=person=>String(person?.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
-    const kais=displayPeople.find(person=>nameKey(person)==='kais');
-    const sabira=displayPeople.find(person=>nameKey(person)==='sabira'||nameKey(person)==='sabira beevi');
-    if(kais&&sabira)displayPeople=[kais,sabira];
-    else displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
+    // Keep each spouse under their own biological parent branch, left to right.
+    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
    }
-   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${displayPeople.map(card).join('')}</div>`;
+   const anchors=unit.crossMarriage?displayPeople.map(parentAnchor).filter(Number.isFinite):[];
+   const coupleGap=anchors.length===2?Math.max(0,Math.abs(anchors[1]-anchors[0])-160):28;
+   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}" style="gap:${coupleGap}px">${displayPeople.map(card).join('')}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
   }).join('');
