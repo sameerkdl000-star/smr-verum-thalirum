@@ -195,34 +195,33 @@ function refreshBranchSelector(){const sel=$("branchMemberSelect");if(!sel)retur
 function renderTree(){
  const allPeople=people;
  if(branchRootId)people=branchPeopleFrom(branchRootId);
+ // A profile is rendered once. A married pair is one visual unit, never two separate units.
  const byId=new Map(people.map(p=>[p.id,p]));
  const spouseMap=new Map();
- // Marriage is a connector only: never combine spouses into one layout unit.
- // This keeps every person in the sibling group beneath their own parents.
- for(const p of people){
-  const q=byId.get(p.spouse);
-  if(q&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){
-   spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id);
+ // Mutual spouse links first; then valid one-sided links. Each person can occupy one couple unit.
+ for(const p of people){const q=byId.get(p.spouse);if(q&&q.spouse===p.id&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id)}}
+ for(const p of people){const q=byId.get(p.spouse);if(q&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id)}}
+ const units=[],personToUnit=new Map(),used=new Set(),crossMarriageLinks=[];
+ for(const p of people){if(used.has(p.id))continue;const sid=spouseMap.get(p.id),sp=sid?byId.get(sid):null;const ids=sp?[p.id,sp.id]:[p.id];
+  const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
+  const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
+  if(isCrossMarriage){
+   // Keep each spouse in their own birth-family lane; connect the two cards separately below.
+   const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]})).sort((a,b)=>a.familyIndex-b.familyIndex);
+   const pair=[];
+   for(const item of ordered){const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex,crossMarriage:true};units.push(unit);personToUnit.set(item.id,unit);used.add(item.id);pair.push(item.id)}
+   crossMarriageLinks.push(pair);
+   continue;
   }
- }
- const units=[],personToUnit=new Map(),crossMarriageLinks=[];
- for(const p of people){
-  const lineages=rootFamilyIndexes(p);
-  const familyIndex=lineages.length>1?998:(lineages[0]??999);
-  const unit={id:p.id,primary:p,partner:null,personIds:[p.id],familyIndex};
-  units.push(unit);personToUnit.set(p.id,unit);
- }
- // Keep every valid spouse pair for a separate marriage connector.
- const seenSpouses=new Set();
- for(const [id,sid] of spouseMap){
-  const key=[id,sid].sort().join('|');
-  if(seenSpouses.has(key))continue;
-  seenSpouses.add(key);crossMarriageLinks.push([id,sid]);
+  ids.forEach(id=>used.add(id));
+  // Prefer the spouse with parent data as the unit anchor, otherwise retain entry order.
+  let primary=p,partner=sp;if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
+  const lineageIndexes=[...new Set(perPersonLineages.flat())];const familyIndex=lineageIndexes.length>1?998:(lineageIndexes[0]??999);
+  const unit={id:primary.id,primary,partner,personIds:ids,familyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
  }
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
-  if(memo.has(id))return memo.get(id);
-  const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
+  if(memo.has(id))return memo.get(id);const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
   const next=new Set(trail);next.add(id);const parents=parentIdsOf(p);
   let gen=0;
   if(parents.length)gen=1+Math.max(...parents.map(pid=>generationOfId(pid,next)));
@@ -238,199 +237,67 @@ function renderTree(){
   memo.set(id,gen);return gen;
  }
  const generations=new Map();
- for(const unit of units){
-  const g=generationOfId(unit.id);unit.generation=g;
-  if(!generations.has(g))generations.set(g,[]);
-  generations.get(g).push(unit);
+ for(const unit of units){const levels=unit.personIds.map(id=>generationOfId(id));const g=Math.min(...levels);unit.generation=g;if(!generations.has(g))generations.set(g,[]);generations.get(g).push(unit)}
+ function unitsAreSiblings(a,b){
+  for(const aid of a.personIds){const ap=byId.get(aid);for(const bid of b.personIds){const bp=byId.get(bid);if(!ap||!bp)continue;if(siblingIdsOf(ap).includes(bid)||siblingIdsOf(bp).includes(aid)||shareParent(ap,bp))return true}}
+  return false;
  }
- const generationGroups=new Map(),unitX=new Map(),unitWidths=new Map(),parentUnitsByChild=new Map();
- const layoutGap=58;
- for(const unit of units)unitWidths.set(unit.id,176);
- for(const unit of units){
-  const parentIds=[...new Set(parentIdsOf(unit.primary))];
-  const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
-  unit.groupParentUnitIds=parentUnitIds;
-  parentUnitsByChild.set(unit.id,parentUnitIds);
- }
- const birthOrder=(a,b)=>{
-  const da=birthSortValue(a.primary.birth),db=birthSortValue(b.primary.birth);
-  if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;
-  return String(a.primary.name||'').localeCompare(String(b.primary.name||''));
- };
- const maxGen=Math.max(0,...[...generations.keys()]);
- let globalWidth=360;
- 
- // Arrange birth-family groups while pulling married families together.
- // Each person remains in their own birth-parent group.
- for(let pass=0;pass<12;pass++){
-  for(let g=0;g<=maxGen;g++){
-   const list=[...(generations.get(g)||[])],groups=new Map();
-
-   for(const unit of list){
-    const parentIds=unit.groupParentUnitIds||[];
-    const key=parentIds.length?parentIds.slice().sort().join('|'):(unit.familyIndex>=998?'root-person:'+unit.id:'root-family:'+String(unit.familyIndex));
-    if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
-    groups.get(key).units.push(unit);
+ const generationGroups=new Map();
+ const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
+ for(const [g,list] of generations){
+  const lanes=new Map();
+  for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
+  const laneGroups=[];
+  for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>a[0]-b[0])){
+   const pending=new Set(lane),groups=[];
+   while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
+    group.sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});groups.push(group)
    }
-
-   const orderedGroups=[...groups.values()];
-
-   for(const group of orderedGroups){
-    const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
-    group.anchor=xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
-
-    group.width=group.units.reduce(
-     (sum,unit)=>sum+(unitWidths.get(unit.id)||176),0
-    )+Math.max(0,group.units.length-1)*layoutGap;
-   }
-
-   const groupForPerson=new Map();
-   for(const group of orderedGroups){
-    for(const unit of group.units)groupForPerson.set(unit.id,group);
-   }
-
-   // Give root families stable starting positions.
-   const rooted=orderedGroups.filter(group=>group.anchor===null).sort((a,b)=>{
-    const af=Math.min(...a.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
-    const bf=Math.min(...b.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
-    return af-bf||String(a.units[0]?.primary?.name||'').localeCompare(String(b.units[0]?.primary?.name||''));
-   });
-
-   let rootCursor=220;
-   for(const group of rooted){
-    group.anchor=rootCursor+group.width/2;
-    rootCursor+=group.width+layoutGap*2;
-   }
-
-   // Move a married person to the edge facing their spouse's family.
-   for(const group of orderedGroups){
-    const oldCenter=group.units.reduce(
-     (sum,u)=>sum+(unitX.get(u.id)||0),0
-    )/Math.max(1,group.units.length);
-
-    const edgePriority=unit=>{
-     const spouseId=spouseMap.get(unit.id);
-     if(!spouseId)return 0;
-     const spouseGroup=groupForPerson.get(spouseId);
-     if(!spouseGroup||spouseGroup===group)return 0;
-
-     const spouseX=unitX.get(spouseId);
-     const target=Number.isFinite(spouseX)?spouseX:spouseGroup.anchor;
-     if(target<oldCenter)return -1;
-     if(target>oldCenter)return 1;
-     return 0;
-    };
-
-    group.units.sort((a,b)=>
-     edgePriority(a)-edgePriority(b)||birthOrder(a,b)
-    );
-   }
-
-   // Pull spouse-linked family groups towards one another,
-   // while retaining a smaller influence from their birth-parent position.
-   for(const group of orderedGroups){
-    let spouseTargets=[];
-    for(const unit of group.units){
-     const spouseId=spouseMap.get(unit.id);
-     const spouseGroup=spouseId?groupForPerson.get(spouseId):null;
-     if(!spouseGroup||spouseGroup===group)continue;
-
-     const spouseX=unitX.get(spouseId);
-     if(Number.isFinite(spouseX))spouseTargets.push(spouseX);
-     else if(Number.isFinite(spouseGroup.anchor))spouseTargets.push(spouseGroup.anchor);
-    }
-
-    const spouseTarget=spouseTargets.length
-     ?spouseTargets.reduce((sum,x)=>sum+x,0)/spouseTargets.length
-     :null;
-
-    group.target=Number.isFinite(spouseTarget)
-     ?group.anchor*0.30+spouseTarget*0.70
-     :group.anchor;
-   }
-
-   orderedGroups.sort((a,b)=>
-    a.target-b.target||String(a.key).localeCompare(String(b.key))
-   );
-
-   // Keep an unparented spouse beside the spouse's birth-family group.
-   // This is a placement constraint, not just a weighted target, so the
-   // non-overlap pass cannot leave the two family groups far apart.
-   for(const group of [...orderedGroups]){
-    if(group.parentIds.length)continue;
-    let spouseGroup=null;
-    for(const unit of group.units){
-     const spouseId=spouseMap.get(unit.id);
-     const candidate=spouseId?groupForPerson.get(spouseId):null;
-     if(candidate&&candidate!==group&&candidate.parentIds.length){
-      spouseGroup=candidate;break;
-     }
-    }
-    if(!spouseGroup)continue;
-    const oldGroupTarget=group.target;
-    const spouseTarget=spouseGroup.target;
-    const from=orderedGroups.indexOf(group);
-    if(from<0)continue;
-    orderedGroups.splice(from,1);
-    const spouseIndex=orderedGroups.indexOf(spouseGroup);
-    if(spouseIndex<0){orderedGroups.splice(from,0,group);continue;}
-    const insertAfter=oldGroupTarget>=spouseTarget;
-    // Keep the unparented spouse's actual target centre beside the birth-family
-    // group. Merely inserting it next to that group in the array is not enough:
-    // the old distant target would still leave a large visual gap.
-    group.target=spouseGroup.target+
-     (insertAfter?1:-1)*(spouseGroup.width/2+layoutGap+group.width/2);
-    orderedGroups.splice(spouseIndex+(insertAfter?1:0),0,group);
-   }
-
-   const centres=orderedGroups.map(group=>group.target);
-
-   // Prevent family groups from overlapping.
-   for(let i=1;i<centres.length;i++){
-    const min=centres[i-1]+orderedGroups[i-1].width/2+
-     layoutGap+orderedGroups[i].width/2;
-    if(centres[i]<min)centres[i]=min;
-   }
-
-   if(centres.length){
-    const left=centres[0]-orderedGroups[0].width/2;
-    const shift=left<24?24-left:0;
-    for(let i=0;i<centres.length;i++)centres[i]+=shift;
-   }
-
-   for(let i=0;i<orderedGroups.length;i++){
-    const group=orderedGroups[i];
-    let cursor=centres[i]-group.width/2;
-
-    for(const unit of group.units){
-     const width=unitWidths.get(unit.id)||176;
-     unitX.set(unit.id,cursor+width/2);
-     cursor+=width+layoutGap;
-    }
-
-    globalWidth=Math.max(globalWidth,centres[i]+group.width/2+24);
-   }
-
-   generationGroups.set(g,[{
-    familyIndex:0,
-    groups:orderedGroups.map(group=>group.units)
-   }]);
+   laneGroups.push({familyIndex,groups});
   }
+  generationGroups.set(g,laneGroups);
  }
-
- let out='';
+ // Build a real parent -> child layout for each birth-family lane. Each parent
+ // couple owns a horizontal child group; the couple is centered over that group.
+ const familyLaneWidths=new Map(),unitX=new Map(),unitWidths=new Map();
+ const layoutGap=42;
+ for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
+ const familyIndexes=[...new Set(units.map(u=>u.familyIndex))];
+ for(const familyIndex of familyIndexes){
+  const laneUnits=units.filter(u=>u.familyIndex===familyIndex),laneIds=new Set(laneUnits.map(u=>u.id));
+  const childrenByParent=new Map(),hasLaneParent=new Set();
+  for(const childUnit of laneUnits){
+   const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
+   if(parentUnitIds.length===1){const pid=parentUnitIds[0];if(!childrenByParent.has(pid))childrenByParent.set(pid,[]);childrenByParent.get(pid).push(childUnit);hasLaneParent.add(childUnit.id)}
+  }
+  const sortedChildren=list=>[...list].sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});
+  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;return Math.max(unitWidths.get(unit.id)||176,total)};
+  const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
+  let cursor=0;
+  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+layoutGap}}};
+  for(const root of roots){const w=subtreeWidth(root);place(root,cursor);cursor+=w+layoutGap}
+  // Keep any disconnected or cross-family member visible without overlapping the main branch.
+  for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
+  familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
+ }
+ const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
-  const lane=generationGroups.get(g)?.[0];if(!lane)continue;
-  const cards=lane.groups.flat().map(unit=>{
-   const person=unit.primary;
-   const couple=`<div class="generation-couple" data-couple="${esc(unit.id)}">${card(person)}</div>`;
-   const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
-   return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
+  const lanes=generationGroups.get(g)||[];
+  const row=lanes.map(lane=>{
+   const cards=lane.groups.flat().map(unit=>{
+    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
+    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
+    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
+   }).join('');
+   // The same relationship-derived x positions are reused in every generation row.
+   const laneWidth=familyLaneWidths.get(lane.familyIndex)||360;
+   return `<div class="family-generation-lane" data-family-index="${lane.familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
   }).join('');
-  out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row"><div class="family-generation-lane" data-family-index="0" style="width:${globalWidth}px;min-width:${globalWidth}px"><div class="family-lane-cards" style="width:${globalWidth}px">${cards}</div></div></div></div>`;
+  if(row)out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row">${row}</div></div>`;
  }
  $('tree').innerHTML=people.length?out:`<div class="empty"><strong>Your family story starts here</strong>Add the first family member to begin building your tree.</div>`;
  $('total').textContent=people.length;$('gens').textContent=people.length?maxGen+1:0;
+ // Store the exact relationship graph; connectors are drawn after zoom/layout settles.
  treeLinkState={generationGroups,personToUnit,byId,crossMarriageLinks};
  people=allPeople;
 }
@@ -443,7 +310,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
  svg.setAttribute('class','tree-links');svg.setAttribute('width',width);svg.setAttribute('height',height);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
  svg.style.cssText='position:absolute;left:0;top:0;width:'+width+'px;height:'+height+'px;overflow:visible;pointer-events:none;z-index:0';
  const point=(el,where)=>{const r=el.getBoundingClientRect();return {x:((r.left-rect.left)+r.width/2)/scale,y:((r.top-rect.top)+(where==='bottom'?r.height:0))/scale}};
- const addPath=(d,color='#9fbd91',sw=2.6)=>{const halo=document.createElementNS(ns,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fffdf4');halo.setAttribute('stroke-width',sw+2.6);halo.setAttribute('stroke-linecap','round');halo.setAttribute('stroke-linejoin','round');halo.setAttribute('stroke-opacity','0.85');svg.appendChild(halo);const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',sw);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.setAttribute('paint-order','stroke');path.setAttribute('stroke-opacity','0.96');svg.appendChild(path)};
+ const addPath=(d,color='#9fbd91',sw=2.6)=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',sw);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.setAttribute('paint-order','stroke');path.setAttribute('stroke-opacity','0.96');svg.appendChild(path)};
  const generationColors=['#2878B5','#C05A8A','#3C9B79','#9A6BC2','#D18A2E','#3D8EAA','#B65B45','#6C8F3D','#7656A8','#C05A4D']; // Distinct, repeatable colors across family branches and generations.
  const colorForGeneration=el=>{const n=Number(el?.closest('.global-generation')?.dataset.generation||0);const key=el?.dataset?.couple||el?.dataset?.unit||el?.dataset?.person||'';let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;return generationColors[(n+hash)%generationColors.length]};
  const addHeart=(x,y)=>{const h=document.createElementNS(ns,'text');h.setAttribute('x',x);h.setAttribute('y',y+6);h.setAttribute('text-anchor','middle');h.setAttribute('font-size','16');h.setAttribute('paint-order','stroke');h.setAttribute('stroke','#fffdf4');h.setAttribute('stroke-width','5');h.setAttribute('stroke-linejoin','round');h.textContent='❤️';svg.appendChild(h)};
@@ -474,9 +341,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
    if(!entry.children.some(x=>x.personId===childId))entry.children.push({unitEl,personId:childId});
   }
  }
- let linkGroupIx=0;
  for(const group of childGroups.values()){
-  linkGroupIx++;
   const childPoints=group.children.map(item=>{
    const el=tree.querySelector(`.person[data-person="${CSS.escape(item.personId)}"]`);
    return el?{...point(el,'top'),el}:null;
@@ -512,7 +377,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   if(!parentPoint)continue;
   const topChild=Math.min(...childPoints.map(p=>p.y));
   if(topChild<=parentPoint.y)continue;
-  const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52)+((linkGroupIx%3)-1)*9; // small stagger so parallel connector lines keep a visible gap
+  const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
   const busCenter=(minX+maxX)/2;
   const colorSource=group.parentIds.map(id=>tree.querySelector(`.person[data-person="${CSS.escape(id)}"]`)).find(Boolean)
