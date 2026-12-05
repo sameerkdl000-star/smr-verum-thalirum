@@ -353,6 +353,31 @@ function renderTree(){
     a.target-b.target||String(a.key).localeCompare(String(b.key))
    );
 
+   // Keep an unparented spouse beside the spouse's birth-family group.
+   // This is a placement constraint, not just a weighted target, so the
+   // non-overlap pass cannot leave the two family groups far apart.
+   for(const group of [...orderedGroups]){
+    if(group.parentIds.length)continue;
+    let spouseGroup=null;
+    for(const unit of group.units){
+     const spouseId=spouseMap.get(unit.id);
+     const candidate=spouseId?groupForPerson.get(spouseId):null;
+     if(candidate&&candidate!==group&&candidate.parentIds.length){
+      spouseGroup=candidate;break;
+     }
+    }
+    if(!spouseGroup)continue;
+    const oldGroupTarget=group.target;
+    const spouseTarget=spouseGroup.target;
+    const from=orderedGroups.indexOf(group);
+    if(from<0)continue;
+    orderedGroups.splice(from,1);
+    const spouseIndex=orderedGroups.indexOf(spouseGroup);
+    if(spouseIndex<0){orderedGroups.splice(from,0,group);continue;}
+    const insertAfter=oldGroupTarget>=spouseTarget;
+    orderedGroups.splice(spouseIndex+(insertAfter?1:0),0,group);
+   }
+
    const centres=orderedGroups.map(group=>group.target);
 
    // Prevent family groups from overlapping.
