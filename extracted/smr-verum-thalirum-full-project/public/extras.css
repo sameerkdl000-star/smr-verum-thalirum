@@ -559,3 +559,16 @@ html body #xtraBar#xtraBar#xtraBar #xLifeChips button[data-life="Deceased"][data
 .xm-ov .xr-search-item strong{display:block!important;color:#fff!important;font-size:15px!important}
 .xm-ov .xr-search-item small{display:block!important;color:#d2dfd5!important;font-size:12px!important}
 .xm-ov .xr-search-empty{padding:13px!important;color:#f3dfaa!important;text-align:center!important}
+
+
+/* Relationship Finder: selected member profile details */
+.xm-ov .xr-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.xm-ov .xr-person-card{min-width:0;padding:12px;border:1px solid #b9a45c;border-radius:12px;background:#102f21;color:#f7f3e8}
+.xm-ov .xr-person-card h4{margin:0 0 5px;color:#f3dda0;font-size:14px}
+.xm-ov .xr-nickname{margin:0 0 8px;color:#d4e5d8;font-size:12px}
+.xm-ov .xr-person-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.xm-ov .xr-person-grid>div{min-width:0;padding:6px 7px;border-radius:7px;background:#ffffff0b}
+.xm-ov .xr-person-grid small,.xm-ov .xr-person-grid b{display:block;overflow-wrap:anywhere}
+.xm-ov .xr-person-grid small{margin-bottom:2px;color:#c5d8ca;font-size:10px}
+.xm-ov .xr-person-grid b{color:#fff;font-size:12px;font-weight:600}
+@media(max-width:520px){.xm-ov .xr-details{grid-template-columns:1fr}.xm-ov .xr-person-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
