@@ -270,10 +270,25 @@ function renderTree(){
     groups.get(key).units.push(unit);
    }
    const orderedGroups=[...groups.values()];
-   for(const group of orderedGroups)group.units.sort(birthOrder);
    for(const group of orderedGroups){
     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
     group.anchor=xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
+   }
+   // Move a married member to the edge of their birth-sibling row facing the spouse's row.
+   // If the spouse's family row is to the right, place this member at the right edge;
+   // if it is to the left, place this member at the left edge. Keep all birth-parent
+   // grouping intact and preserve birth order among members with the same edge priority.
+   const groupForPerson=new Map();
+   for(const group of orderedGroups)for(const unit of group.units)groupForPerson.set(unit.id,group);
+   for(const group of orderedGroups){
+    const edgePriority=unit=>{
+     const spouseId=spouseMap.get(unit.id);if(!spouseId)return 0;
+     const spouseGroup=groupForPerson.get(spouseId);if(!spouseGroup||spouseGroup===group)return 0;
+     if(spouseGroup.anchor<group.anchor)return -1;
+     if(spouseGroup.anchor>group.anchor)return 1;
+     return 0;
+    };
+    group.units.sort((a,b)=>edgePriority(a)-edgePriority(b)||birthOrder(a,b));
     group.width=group.units.reduce((sum,unit)=>sum+(unitWidths.get(unit.id)||176),0)+Math.max(0,group.units.length-1)*layoutGap;
    }
    const rooted=orderedGroups.filter(group=>group.anchor===null).sort((a,b)=>{
