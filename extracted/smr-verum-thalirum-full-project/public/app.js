@@ -321,7 +321,19 @@ function renderTree(){
   const lane=generationGroups.get(g)?.[0];
   if(!lane)continue;
   const cards=lane.groups.flat().map(unit=>{
-   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
+   // For a cross-family marriage, order the two spouse cards by the horizontal
+   // position of their own biological parent couple. This keeps each person
+   // beneath their own parents and prevents the parent connector paths crossing.
+   let displayPeople=unit.partner?[unit.primary,unit.partner]:[unit.primary];
+   if(unit.crossMarriage&&unit.partner){
+    const parentAnchor=person=>{
+     const parentUnits=[...new Set(parentIdsOf(person).map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
+     const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
+     return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
+    };
+    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
+   }
+   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${displayPeople.map(card).join('')}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
   }).join('');
