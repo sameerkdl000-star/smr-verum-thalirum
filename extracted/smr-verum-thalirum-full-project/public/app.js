@@ -311,8 +311,11 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
  svg.style.cssText='position:absolute;left:0;top:0;width:'+width+'px;height:'+height+'px;overflow:visible;pointer-events:none;z-index:0';
  const point=(el,where)=>{const r=el.getBoundingClientRect();return {x:((r.left-rect.left)+r.width/2)/scale,y:((r.top-rect.top)+(where==='bottom'?r.height:0))/scale}};
  const addPath=(d,color='#9fbd91',sw=2.6)=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width',sw);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.setAttribute('paint-order','stroke');path.setAttribute('stroke-opacity','0.96');svg.appendChild(path)};
- const generationColors=['#2878B5','#C05A8A','#3C9B79','#9A6BC2','#D18A2E','#3D8EAA','#B65B45','#6C8F3D','#7656A8','#C05A4D']; // Distinct, repeatable colors across family branches and generations.
- const colorForGeneration=el=>{const n=Number(el?.closest('.global-generation')?.dataset.generation||0);const key=el?.dataset?.couple||el?.dataset?.unit||el?.dataset?.person||'';let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;return generationColors[(n+hash)%generationColors.length]};
+ // One stable colour per family unit (the parent pair), shared by its spouse and child connectors.
+ const familyColors=['#2878B5','#C05A8A','#3C9B79','#9A6BC2','#D18A2E','#3D8EAA','#B65B45','#6C8F3D','#7656A8','#C05A4D','#267F83','#A65E9B','#6D7DB8','#A47A32','#438B62','#B45D70'];
+ const familyColorMap=new Map();
+ const familyKey=ids=>[...new Set((ids||[]).filter(Boolean))].sort().join('|')||'unknown-family';
+ const colorForFamily=ids=>{const key=familyKey(ids);if(!familyColorMap.has(key))familyColorMap.set(key,familyColors[familyColorMap.size%familyColors.length]);return familyColorMap.get(key)};
  const addHeart=(x,y)=>{const h=document.createElementNS(ns,'text');h.setAttribute('x',x);h.setAttribute('y',y+6);h.setAttribute('text-anchor','middle');h.setAttribute('font-size','16');h.setAttribute('paint-order','stroke');h.setAttribute('stroke','#fffdf4');h.setAttribute('stroke-width','5');h.setAttribute('stroke-linejoin','round');h.textContent='❤️';svg.appendChild(h)};
  const unitElement=id=>tree.querySelector(`[data-unit="${CSS.escape(id)}"]`);
  // Connect each parent couple to their own child's card. This keeps cross-family
@@ -380,9 +383,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
   const busCenter=(minX+maxX)/2;
-  const colorSource=group.parentIds.map(id=>tree.querySelector(`.person[data-person="${CSS.escape(id)}"]`)).find(Boolean)
-   ||(group.parentUnitId?unitElement(group.parentUnitId):null);
-  const branchColor=colorForGeneration(colorSource);
+  const branchColor=colorForFamily(group.parentIds);
   const shoulderY=parentPoint.y+14;
   if(Math.abs(parentPoint.x-busCenter)>2){
    addPath(`M ${parentPoint.x} ${parentPoint.y} L ${parentPoint.x} ${shoulderY} L ${busCenter} ${shoulderY} L ${busCenter} ${branchY}`,branchColor,3.4);
@@ -402,7 +403,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
   const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
   if(Math.abs(ay-by)>Math.max(ar.height,br.height)*.65)continue;
-  const joinY=Math.max(ay,by)+18,mid=(ax+bx)/2,color=colorForGeneration(couple);
+  const joinY=Math.max(ay,by)+18,mid=(ax+bx)/2,color=colorForFamily([a.dataset.person,b.dataset.person]);
   const key=[a.dataset.person,b.dataset.person].sort().join('|');drawnSpousePairs.add(key);
   addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
  }
@@ -417,7 +418,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
   const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
   if(Math.abs(ay-by)>Math.max(ar.height,br.height)*.65)continue;
-  const joinY=Math.max(ay,by)+18,mid=(ax+bx)/2,color=colorForGeneration(a);
+  const joinY=Math.max(ay,by)+18,mid=(ax+bx)/2,color=colorForFamily([pair[0],pair[1]]);
   addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
  }
  // Sibling bars are intentionally omitted: the shared parent-to-children branch
