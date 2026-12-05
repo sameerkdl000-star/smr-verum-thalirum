@@ -736,18 +736,10 @@
   function styleLinks() {
     var tree = $('tree'); if (!tree) return;
     var svg = tree.querySelector('.tree-links'); if (!svg) return;
-    var rect = tree.getBoundingClientRect(), sc = (typeof treeZoom === 'number' && treeZoom) || 1, pairs = [];
-    tree.querySelectorAll('.generation-couple.has-spouse').forEach(function (c) {
-      var cs = c.querySelectorAll('.person[data-person]'); if (cs.length !== 2) return;
-      pairs.push(Array.prototype.map.call(cs, function (e) { var r = e.getBoundingClientRect(); return ((r.left - rect.left) + r.width / 2) / sc; }));
-    });
+    // Keep the original per-family stroke colours from drawTreeLinks().
+    // Chart Look changes the presentation only; it must not recolour family connectors.
     svg.querySelectorAll('path').forEach(function (p) {
       p.classList.remove('x-lk-l', 'x-lk-s', 'x-lk-c');
-      var n = (p.getAttribute('d') || '').match(/-?\d+(\.\d+)?/g); if (!n) return; n = n.map(Number);
-      if (n.length === 8 && Math.abs(n[1] - n[7]) < 1 && Math.abs(n[0] - n[6]) > 1) {
-        var same = pairs.some(function (q) { return (Math.abs(q[0] - n[0]) < 2 && Math.abs(q[1] - n[6]) < 2) || (Math.abs(q[1] - n[0]) < 2 && Math.abs(q[0] - n[6]) < 2); });
-        p.classList.add(same ? 'x-lk-s' : 'x-lk-c');
-      } else p.classList.add('x-lk-l');
     });
   }
 
