@@ -734,12 +734,20 @@
   /* ---------- chart look: dark chart panel, coloured links, legend (additive; toggle keeps the classic look) ---------- */
   function chartOn() { try { return localStorage.getItem('ftChart') !== '0'; } catch (e) { return true; } }
   function styleLinks() {
-    // Keep the family-specific connector colours created by drawTreeLinks().
-    // Chart Look may change the layout, but must never recolour the relationship lines.
     var tree = $('tree'); if (!tree) return;
     var svg = tree.querySelector('.tree-links'); if (!svg) return;
+    var rect = tree.getBoundingClientRect(), sc = (typeof treeZoom === 'number' && treeZoom) || 1, pairs = [];
+    tree.querySelectorAll('.generation-couple.has-spouse').forEach(function (c) {
+      var cs = c.querySelectorAll('.person[data-person]'); if (cs.length !== 2) return;
+      pairs.push(Array.prototype.map.call(cs, function (e) { var r = e.getBoundingClientRect(); return ((r.left - rect.left) + r.width / 2) / sc; }));
+    });
     svg.querySelectorAll('path').forEach(function (p) {
       p.classList.remove('x-lk-l', 'x-lk-s', 'x-lk-c');
+      var n = (p.getAttribute('d') || '').match(/-?\d+(\.\d+)?/g); if (!n) return; n = n.map(Number);
+      if (n.length === 8 && Math.abs(n[1] - n[7]) < 1 && Math.abs(n[0] - n[6]) > 1) {
+        var same = pairs.some(function (q) { return (Math.abs(q[0] - n[0]) < 2 && Math.abs(q[1] - n[6]) < 2) || (Math.abs(q[1] - n[0]) < 2 && Math.abs(q[0] - n[6]) < 2); });
+        p.classList.add(same ? 'x-lk-s' : 'x-lk-c');
+      } else p.classList.add('x-lk-l');
     });
   }
 
@@ -803,7 +811,7 @@
     var on = chartOn(); document.documentElement.classList.toggle('x-chart', on);
     var b = $('xbChart'); if (b) b.textContent = on ? '🗺️ Chart look: On' : '🗺️ Chart look: Off';
     var lg = $('xLegend'); if (lg) lg.style.display = on ? '' : 'none';
-    if (on) { setTimeout(styleLinks, 120); }
+    if (on) { setTimeout(function () { layoutChart(); setTimeout(styleLinks, 120); }, 60); }
     else if (typeof renderTree === 'function' && $('tree') && $('tree').getAttribute('data-xl') === '1') { renderTree(); if (typeof applyTreeZoom === 'function') applyTreeZoom(); }
   }
   function setupChart() {
@@ -813,7 +821,7 @@
     vp.parentNode.insertBefore(lg, vp.nextSibling);
     var bar = $('xtraBar'), toolsRow = bar && bar.querySelector('.xb-tools-row');
     if (toolsRow && !toolsRow.querySelector('#xbChart')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; var book = toolsRow.querySelector('#xbBook'); if (book) book.insertAdjacentElement('afterend', b); else toolsRow.appendChild(b); }
-    if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
+    if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { if (tree.querySelector('.generation-unit') && !tree.querySelector('.generation-unit[data-xl-done]')) layoutChart(); styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
     window.addEventListener('resize', function () { if (chartOn()) setTimeout(styleLinks, 120); });
     applyChart();
   }
