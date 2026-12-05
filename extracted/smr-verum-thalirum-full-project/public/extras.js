@@ -811,7 +811,7 @@
     var on = chartOn(); document.documentElement.classList.toggle('x-chart', on);
     var b = $('xbChart'); if (b) b.textContent = on ? '🗺️ Chart look: On' : '🗺️ Chart look: Off';
     var lg = $('xLegend'); if (lg) lg.style.display = on ? '' : 'none';
-    if (on) { setTimeout(function () { layoutChart(); setTimeout(styleLinks, 120); }, 60); }
+    if (on) { setTimeout(styleLinks, 120); }
     else if (typeof renderTree === 'function' && $('tree') && $('tree').getAttribute('data-xl') === '1') { renderTree(); if (typeof applyTreeZoom === 'function') applyTreeZoom(); }
   }
   function setupChart() {
@@ -821,7 +821,7 @@
     vp.parentNode.insertBefore(lg, vp.nextSibling);
     var bar = $('xtraBar'), toolsRow = bar && bar.querySelector('.xb-tools-row');
     if (toolsRow && !toolsRow.querySelector('#xbChart')) { var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary'; b.id = 'xbChart'; b.onclick = function () { try { localStorage.setItem('ftChart', chartOn() ? '0' : '1'); } catch (e) { } applyChart(); }; var book = toolsRow.querySelector('#xbBook'); if (book) book.insertAdjacentElement('afterend', b); else toolsRow.appendChild(b); }
-    if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { if (tree.querySelector('.generation-unit') && !tree.querySelector('.generation-unit[data-xl-done]')) layoutChart(); styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
+    if (window.MutationObserver) { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (chartOn()) { styleLinks(); } }, 80); }).observe(tree, { childList: true }); }
     window.addEventListener('resize', function () { if (chartOn()) setTimeout(styleLinks, 120); });
     applyChart();
   }
