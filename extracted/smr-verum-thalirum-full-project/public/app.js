@@ -195,40 +195,34 @@ function refreshBranchSelector(){const sel=$("branchMemberSelect");if(!sel)retur
 function renderTree(){
  const allPeople=people;
  if(branchRootId)people=branchPeopleFrom(branchRootId);
- // A profile is rendered once. A married pair is one visual unit, never two separate units.
  const byId=new Map(people.map(p=>[p.id,p]));
  const spouseMap=new Map();
- // Mutual spouse links first; then valid one-sided links. Each person can occupy one couple unit.
- for(const p of people){const q=byId.get(p.spouse);if(q&&q.spouse===p.id&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id)}}
- for(const p of people){const q=byId.get(p.spouse);if(q&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id)}}
- const units=[],personToUnit=new Map(),used=new Set(),crossMarriageLinks=[];
- for(const p of people){if(used.has(p.id))continue;const sid=spouseMap.get(p.id),sp=sid?byId.get(sid):null;const ids=sp?[p.id,sp.id]:[p.id];
-  const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
-  const personParents=parentIdsOf(p),spouseParents=sp?parentIdsOf(sp):[];
-  // Detect cross-family marriage at every generation from the immediate parent
-  // groups, not only from the two original root-family lineages.
-  const isCrossMarriage=!!sp&&personParents.length>0&&spouseParents.length>0&&!personParents.some(id=>spouseParents.includes(id));
-  if(isCrossMarriage){
-   // Keep a cross-family married pair together in one visual couple unit.
-   // Each spouse's own parent links remain attached to their birth family.
-   const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]})).sort((a,b)=>a.familyIndex-b.familyIndex);
-   const pair=ordered.map(item=>item.id);
-   const primary=ordered[0].person,partner=ordered[1].person;
-   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex:998,crossMarriage:true};
-   units.push(unit);
-   pair.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
-   crossMarriageLinks.push(pair);
-   continue;
+ // Marriage is a connector only: never combine spouses into one layout unit.
+ // This keeps every person in the sibling group beneath their own parents.
+ for(const p of people){
+  const q=byId.get(p.spouse);
+  if(q&&!spouseMap.has(p.id)&&!spouseMap.has(q.id)){
+   spouseMap.set(p.id,q.id);spouseMap.set(q.id,p.id);
   }
-  ids.forEach(id=>used.add(id));
-  // Prefer the spouse with parent data as the unit anchor, otherwise retain entry order.
-  let primary=p,partner=sp;if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
-  const lineageIndexes=[...new Set(perPersonLineages.flat())];const familyIndex=lineageIndexes.length>1?998:(lineageIndexes[0]??999);
-  const unit={id:primary.id,primary,partner,personIds:ids,familyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
+ }
+ const units=[],personToUnit=new Map(),crossMarriageLinks=[];
+ for(const p of people){
+  const lineages=rootFamilyIndexes(p);
+  const familyIndex=lineages.length>1?998:(lineages[0]??999);
+  const unit={id:p.id,primary:p,partner:null,personIds:[p.id],familyIndex};
+  units.push(unit);personToUnit.set(p.id,unit);
+ }
+ // Keep every valid spouse pair for a separate marriage connector.
+ const seenSpouses=new Set();
+ for(const [id,sid] of spouseMap){
+  const key=[id,sid].sort().join('|');
+  if(seenSpouses.has(key))continue;
+  seenSpouses.add(key);crossMarriageLinks.push([id,sid]);
  }
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
-  if(memo.has(id))return memo.get(id);const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
+  if(memo.has(id))return memo.get(id);
+  const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
   const next=new Set(trail);next.add(id);const parents=parentIdsOf(p);
   let gen=0;
   if(parents.length)gen=1+Math.max(...parents.map(pid=>generationOfId(pid,next)));
@@ -244,55 +238,39 @@ function renderTree(){
   memo.set(id,gen);return gen;
  }
  const generations=new Map();
- for(const unit of units){const levels=unit.personIds.map(id=>generationOfId(id));const g=Math.min(...levels);unit.generation=g;if(!generations.has(g))generations.set(g,[]);generations.get(g).push(unit)}
- // Global layered layout: all family branches share one coordinate system.
- // A married pair may have parents in two different birth families; both links
- // are considered when placing the couple, instead of forcing it into one lane.
- function unitsAreSiblings(a,b){
-  for(const aid of a.personIds){const ap=byId.get(aid);for(const bid of b.personIds){const bp=byId.get(bid);if(!ap||!bp)continue;if(siblingIdsOf(ap).includes(bid)||siblingIdsOf(bp).includes(aid)||shareParent(ap,bp))return true}}
-  return false;
+ for(const unit of units){
+  const g=generationOfId(unit.id);unit.generation=g;
+  if(!generations.has(g))generations.set(g,[]);
+  generations.get(g).push(unit);
  }
  const generationGroups=new Map(),unitX=new Map(),unitWidths=new Map(),parentUnitsByChild=new Map();
  const layoutGap=58;
- for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
+ for(const unit of units)unitWidths.set(unit.id,176);
  for(const unit of units){
-  const parentIds=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{})))];
+  const parentIds=[...new Set(parentIdsOf(unit.primary))];
   const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
-  // Keep all biological parent links for connector drawing, but place a cross-married
-  // couple in the sibling group of its first spouse's birth family.
-  const groupParentIds=unit.crossMarriage
-   ? [...new Set(parentIdsOf(unit.primary).map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))]
-   : parentUnitIds;
-  unit.groupParentUnitIds=groupParentIds;
+  unit.groupParentUnitIds=parentUnitIds;
   parentUnitsByChild.set(unit.id,parentUnitIds);
  }
  const birthOrder=(a,b)=>{
-  const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);
+  const da=birthSortValue(a.primary.birth),db=birthSortValue(b.primary.birth);
   if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;
   return String(a.primary.name||'').localeCompare(String(b.primary.name||''));
  };
  const maxGen=Math.max(0,...[...generations.keys()]);
  let globalWidth=360;
- // Place every child-family cluster directly below the centre of its own parent couple(s).
- // Married spouses remain one visual unit, while both birth-family branches determine its anchor.
+ // Position each person under their own birth parents; spouse links do not affect grouping.
  for(let pass=0;pass<3;pass++){
   for(let g=0;g<=maxGen;g++){
-   const list=[...(generations.get(g)||[])];
-   const groups=new Map();
+   const list=[...(generations.get(g)||[])],groups=new Map();
    for(const unit of list){
-    const parentIds=unit.groupParentUnitIds||parentUnitsByChild.get(unit.id)||[];
+    const parentIds=unit.groupParentUnitIds||[];
     const key=parentIds.length?parentIds.slice().sort().join('|'):'root:'+String(unit.familyIndex);
     if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
     groups.get(key).units.push(unit);
    }
    const orderedGroups=[...groups.values()];
-   for(const group of orderedGroups)group.units.sort((a,b)=>{
-    // Keep ordinary siblings in their existing birth order; move cross-married
-    // couples to the right edge of that sibling group.
-    if(!!a.crossMarriage!==!!b.crossMarriage)return a.crossMarriage?1:-1;
-    return birthOrder(a,b);
-   });
-   // A group's anchor is the midpoint of the biological parent couple centres.
+   for(const group of orderedGroups)group.units.sort(birthOrder);
    for(const group of orderedGroups){
     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
     group.anchor=xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
@@ -306,24 +284,20 @@ function renderTree(){
    let rootCursor=220;
    for(const group of rooted){group.anchor=rootCursor+group.width/2;rootCursor+=group.width+layoutGap*2;}
    orderedGroups.sort((a,b)=>a.anchor-b.anchor);
-   // Resolve overlaps without changing the order of family clusters.
    const centres=orderedGroups.map(group=>group.anchor);
-   for(let i=1;i<orderedGroups.length;i++){
+   for(let i=1;i<centres.length;i++){
     const min=centres[i-1]+orderedGroups[i-1].width/2+layoutGap+orderedGroups[i].width/2;
     if(centres[i]<min)centres[i]=min;
    }
-   // Re-centre the row around its occupied area, then pack once more for safety.
    if(centres.length){
-    const left=centres[0]-orderedGroups[0].width/2;
-    const shift=left<24?24-left:0;
+    const left=centres[0]-orderedGroups[0].width/2,shift=left<24?24-left:0;
     for(let i=0;i<centres.length;i++)centres[i]+=shift;
    }
    for(let i=0;i<orderedGroups.length;i++){
     const group=orderedGroups[i];let cursor=centres[i]-group.width/2;
     for(const unit of group.units){
      const width=unitWidths.get(unit.id)||176;
-     unitX.set(unit.id,cursor+width/2);
-     cursor+=width+layoutGap;
+     unitX.set(unit.id,cursor+width/2);cursor+=width+layoutGap;
     }
     globalWidth=Math.max(globalWidth,centres[i]+group.width/2+24);
    }
@@ -332,25 +306,10 @@ function renderTree(){
  }
  let out='';
  for(let g=0;g<=maxGen;g++){
-  const lane=generationGroups.get(g)?.[0];
-  if(!lane)continue;
+  const lane=generationGroups.get(g)?.[0];if(!lane)continue;
   const cards=lane.groups.flat().map(unit=>{
-   // For a cross-family marriage, order the two spouse cards by the horizontal
-   // position of their own biological parent couple. This keeps each person
-   // beneath their own parents and prevents the parent connector paths crossing.
-   let displayPeople=unit.partner?[unit.primary,unit.partner]:[unit.primary];
-    const parentAnchor=person=>{
-     const parentUnits=[...new Set(parentIdsOf(person).map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
-     const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
-     return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
-    };
-   if(unit.crossMarriage&&unit.partner){
-    // Keep each spouse under their own biological parent branch, left to right.
-    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b)).reverse();
-   }
-   const anchors=unit.crossMarriage?displayPeople.map(parentAnchor).filter(Number.isFinite):[];
-   const coupleGap=28;
-   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}" style="gap:${coupleGap}px">${displayPeople.map(card).join('')}</div>`;
+   const person=unit.primary;
+   const couple=`<div class="generation-couple" data-couple="${esc(unit.id)}">${card(person)}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
   }).join('');
@@ -358,7 +317,6 @@ function renderTree(){
  }
  $('tree').innerHTML=people.length?out:`<div class="empty"><strong>Your family story starts here</strong>Add the first family member to begin building your tree.</div>`;
  $('total').textContent=people.length;$('gens').textContent=people.length?maxGen+1:0;
- // Store the exact relationship graph; connectors are drawn after zoom/layout settles.
  treeLinkState={generationGroups,personToUnit,byId,crossMarriageLinks};
  people=allPeople;
 }
