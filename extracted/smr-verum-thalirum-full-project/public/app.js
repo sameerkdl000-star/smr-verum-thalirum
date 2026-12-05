@@ -251,10 +251,16 @@ function renderTree(){
  }
  const generationGroups=new Map(),unitX=new Map(),unitWidths=new Map(),parentUnitsByChild=new Map();
  const layoutGap=58;
- for(const unit of units)unitWidths.set(unit.id,unit.partner?(unit.crossMarriage?320:380):176);
+ for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
  for(const unit of units){
   const parentIds=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{})))];
   const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
+  // Keep all biological parent links for connector drawing, but place a cross-married
+  // couple in the sibling group of its first spouse's birth family.
+  const groupParentIds=unit.crossMarriage
+   ? [...new Set(parentIdsOf(unit.primary).map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))]
+   : parentUnitIds;
+  unit.groupParentUnitIds=groupParentIds;
   parentUnitsByChild.set(unit.id,parentUnitIds);
  }
  const birthOrder=(a,b)=>{
@@ -267,28 +273,22 @@ function renderTree(){
  // Place every child-family cluster directly below the centre of its own parent couple(s).
  // Married spouses remain one visual unit, while both birth-family branches determine its anchor.
  for(let pass=0;pass<3;pass++){
-  // Size cross-family couple units to span their two birth-family parent centres.
-  for(const unit of units){
-   if(!unit.crossMarriage||!unit.partner)continue;
-   const anchors=unit.personIds.map(id=>{
-    const person=byId.get(id);
-    const parentUnits=[...new Set(parentIdsOf(person).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==unit.id))];
-    const xs=parentUnits.map(pid=>unitX.get(pid)).filter(Number.isFinite);
-    return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
-   }).filter(Number.isFinite);
-   if(anchors.length===2)unitWidths.set(unit.id,Math.max(320,Math.abs(anchors[0]-anchors[1])+160));
-  }
   for(let g=0;g<=maxGen;g++){
    const list=[...(generations.get(g)||[])];
    const groups=new Map();
    for(const unit of list){
-    const parentIds=parentUnitsByChild.get(unit.id)||[];
+    const parentIds=unit.groupParentUnitIds||parentUnitsByChild.get(unit.id)||[];
     const key=parentIds.length?parentIds.slice().sort().join('|'):'root:'+String(unit.familyIndex);
     if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
     groups.get(key).units.push(unit);
    }
    const orderedGroups=[...groups.values()];
-   for(const group of orderedGroups)group.units.sort(birthOrder);
+   for(const group of orderedGroups)group.units.sort((a,b)=>{
+    // Keep ordinary siblings in their existing birth order; move cross-married
+    // couples to the right edge of that sibling group.
+    if(!!a.crossMarriage!==!!b.crossMarriage)return a.crossMarriage?1:-1;
+    return birthOrder(a,b);
+   });
    // A group's anchor is the midpoint of the biological parent couple centres.
    for(const group of orderedGroups){
     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
@@ -343,10 +343,10 @@ function renderTree(){
     };
    if(unit.crossMarriage&&unit.partner){
     // Keep each spouse under their own biological parent branch, left to right.
-    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
+    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b)).reverse();
    }
    const anchors=unit.crossMarriage?displayPeople.map(parentAnchor).filter(Number.isFinite):[];
-   const coupleGap=anchors.length===2?Math.max(0,Math.abs(anchors[1]-anchors[0])-160):28;
+   const coupleGap=28;
    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}" style="gap:${coupleGap}px">${displayPeople.map(card).join('')}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
