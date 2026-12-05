@@ -704,45 +704,13 @@ function resetTreeZoom(){
 
 
 function zoomTreeToPerson(id,kind){
- const viewport=$("treeViewport"),tree=$("tree"),stage=$("treeStage");
- if(!viewport||!tree||!stage)return;
- const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
- if(!findCard())return;
-
- // Smooth scrolling interferes with measuring the final position: scrollLeft/
- // scrollTop are animated, so a next-frame correction uses stale coordinates.
- const previousScrollBehavior=viewport.style.scrollBehavior;
+ const viewport=$("treeViewport"),tree=$("tree");
+ if(!viewport||!tree)return;
+ const target=Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
+ if(!target)return;
+ // Keep the current fitted zoom; only bring the selected card into view.
  viewport.style.scrollBehavior="auto";
- fitTreeToFrame();
- const fittedZoom=treeZoom;
- treeZoom=Math.min(1.15,Math.max(.03,fittedZoom*1.22));
- applyTreeZoom();
-
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const target=findCard();if(!target)return;
-  const size=measureTree();
-  const padX=Math.ceil(viewport.clientWidth/2)+32;
-  const padY=Math.ceil(viewport.clientHeight/2)+32;
-  stage.classList.remove("centered");
-  stage.style.margin="0";
-  stage.style.padding=padY+"px "+padX+"px";
-  stage.style.width=(size.w*treeZoom+padX*2)+"px";
-  stage.style.height=(size.h*treeZoom+padY*2)+"px";
-
-  // Wait for layout, then use offset coordinates in the scrollable stage.
-  requestAnimationFrame(()=>{
-   const cardRect=target.getBoundingClientRect();
-   const treeRect=tree.getBoundingClientRect();
-   const centerX=padX+(cardRect.left-treeRect.left)+cardRect.width/2;
-   const centerY=padY+(cardRect.top-treeRect.top)+cardRect.height/2;
-   viewport.scrollLeft=Math.max(0,centerX-viewport.clientWidth/2);
-   viewport.scrollTop=Math.max(0,centerY-viewport.clientHeight/2);
-   // Restore the normal smooth behavior only after the immediate centering.
-   requestAnimationFrame(()=>{viewport.style.scrollBehavior=previousScrollBehavior;});
-  });
-  target.classList.add("x-pulse");
-  setTimeout(()=>target.classList.remove("x-pulse"),2200);
- }));
+ target.scrollIntoView({block:"center",inline:"center",behavior:"auto"});
 }
 window.zoomTreeToPerson=zoomTreeToPerson;
 
