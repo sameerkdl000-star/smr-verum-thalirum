@@ -707,15 +707,19 @@ function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree"),stage=$("treeStage");
  if(!viewport||!tree||!stage)return;
  const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
- if(!findCard()){console.warn("Family search target is not present:",id);return;}
+ if(!findCard())return;
 
+ // Smooth scrolling interferes with measuring the final position: scrollLeft/
+ // scrollTop are animated, so a next-frame correction uses stale coordinates.
+ const previousScrollBehavior=viewport.style.scrollBehavior;
+ viewport.style.scrollBehavior="auto";
  fitTreeToFrame();
  const fittedZoom=treeZoom;
  treeZoom=Math.min(2.5,Math.max(.65,fittedZoom*2.4));
  applyTreeZoom();
 
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const currentCard=findCard();if(!currentCard)return;
+  const target=findCard();if(!target)return;
   const size=measureTree();
   const padX=Math.ceil(viewport.clientWidth/2)+32;
   const padY=Math.ceil(viewport.clientHeight/2)+32;
@@ -724,25 +728,20 @@ function zoomTreeToPerson(id,kind){
   stage.style.padding=padY+"px "+padX+"px";
   stage.style.width=(size.w*treeZoom+padX*2)+"px";
   stage.style.height=(size.h*treeZoom+padY*2)+"px";
+
+  // Wait for layout, then use offset coordinates in the scrollable stage.
   requestAnimationFrame(()=>{
-   // Use the card's position relative to the transformed tree, not the
-   // viewport's page coordinates. This avoids border/padding/scroll offsets.
-   const tr=tree.getBoundingClientRect();
-   const cr=currentCard.getBoundingClientRect();
-   const targetX=padX+(cr.left-tr.left)+cr.width/2;
-   const targetY=padY+(cr.top-tr.top)+cr.height/2;
-   viewport.scrollLeft=Math.max(0,targetX-viewport.clientWidth/2);
-   viewport.scrollTop=Math.max(0,targetY-viewport.clientHeight/2);
-   requestAnimationFrame(()=>{
-    const rr=currentCard.getBoundingClientRect(),tt=tree.getBoundingClientRect();
-    const actualX=padX+(rr.left-tt.left)+rr.width/2;
-    const actualY=padY+(rr.top-tt.top)+rr.height/2;
-    viewport.scrollLeft=Math.max(0,actualX-viewport.clientWidth/2);
-    viewport.scrollTop=Math.max(0,actualY-viewport.clientHeight/2);
-   });
+   const cardRect=target.getBoundingClientRect();
+   const treeRect=tree.getBoundingClientRect();
+   const centerX=padX+(cardRect.left-treeRect.left)+cardRect.width/2;
+   const centerY=padY+(cardRect.top-treeRect.top)+cardRect.height/2;
+   viewport.scrollLeft=Math.max(0,centerX-viewport.clientWidth/2);
+   viewport.scrollTop=Math.max(0,centerY-viewport.clientHeight/2);
+   // Restore the normal smooth behavior only after the immediate centering.
+   requestAnimationFrame(()=>{viewport.style.scrollBehavior=previousScrollBehavior;});
   });
-  currentCard.classList.add("x-pulse");
-  setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
+  target.classList.add("x-pulse");
+  setTimeout(()=>target.classList.remove("x-pulse"),2200);
  }));
 }
 window.zoomTreeToPerson=zoomTreeToPerson;
