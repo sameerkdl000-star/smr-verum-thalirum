@@ -704,16 +704,11 @@ function resetTreeZoom(){
 
 
 function zoomTreeToPerson(id,kind){
- const viewport=$("treeViewport"),tree=$("tree");
- if(!viewport||!tree)return;
+ const viewport=$("treeViewport"),tree=$("tree"),stage=$("treeStage");
+ if(!viewport||!tree||!stage)return;
  const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
  const card=findCard();
  if(!card){console.warn("Family search target is not present:",id);return;}
-
- // Capture the selected card's natural position before fitting the tree.
- tree.style.transform="none";
- const tr=tree.getBoundingClientRect(),cr=card.getBoundingClientRect();
- const targetX=cr.left-tr.left+cr.width/2,targetY=cr.top-tr.top+cr.height/2;
 
  fitTreeToFrame();
  const fittedZoom=treeZoom;
@@ -722,13 +717,28 @@ function zoomTreeToPerson(id,kind){
 
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   const currentCard=findCard();if(!currentCard)return;
-  // Symmetric blank margins remove scroll-edge limits, allowing any
-  // selected member/branch—even at the far edges—to sit in the center.
-  const padX=Math.ceil(viewport.clientWidth/2),padY=Math.ceil(viewport.clientHeight/2);
-  const stage=$("treeStage");
-  if(stage)stage.style.padding=padY+"px "+padX+"px";
-  viewport.scrollLeft=Math.max(0,targetX*treeZoom);
-  viewport.scrollTop=Math.max(0,targetY*treeZoom);
+  const size=measureTree();
+  const padX=Math.ceil(viewport.clientWidth/2)+24;
+  const padY=Math.ceil(viewport.clientHeight/2)+24;
+  // Include the margins in the stage's border-box dimensions.
+  stage.style.margin="0";
+  stage.style.padding=padY+"px "+padX+"px";
+  stage.style.width=(size.w*treeZoom+padX*2)+"px";
+  stage.style.height=(size.h*treeZoom+padY*2)+"px";
+  requestAnimationFrame(()=>{
+   const rect=currentCard.getBoundingClientRect();
+   const vr=viewport.getBoundingClientRect();
+   const dx=(rect.left+rect.width/2)-(vr.left+viewport.clientWidth/2);
+   const dy=(rect.top+rect.height/2)-(vr.top+viewport.clientHeight/2);
+   viewport.scrollLeft+=dx;
+   viewport.scrollTop+=dy;
+   // Correct any residual offset after the browser applies scroll clamping.
+   requestAnimationFrame(()=>{
+    const rr=currentCard.getBoundingClientRect(),vv=viewport.getBoundingClientRect();
+    viewport.scrollLeft+=(rr.left+rr.width/2)-(vv.left+viewport.clientWidth/2);
+    viewport.scrollTop+=(rr.top+rr.height/2)-(vv.top+viewport.clientHeight/2);
+   });
+  });
   currentCard.classList.add("x-pulse");
   setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
  }));
