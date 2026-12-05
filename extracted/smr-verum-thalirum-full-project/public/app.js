@@ -209,7 +209,14 @@ function renderTree(){
    // Keep the cross-branch couple in a bridge lane between both birth families.
    // Order the cards by their original family lane: left-side family first.
    const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))
-    .sort((a,b)=>a.familyIndex-b.familyIndex||String(a.id).localeCompare(String(b.id)));
+    // Keep husband on the left and wife on the right for cross-family marriages.
+    // Use birth-family lane only as a fallback when gender is unknown or equal.
+    .sort((a,b)=>{
+     const ga=a.person?.gender,gb=b.person?.gender;
+     const roleA=ga==="Male"?0:ga==="Female"?1:2;
+     const roleB=gb==="Male"?0:gb==="Female"?1:2;
+     return roleA-roleB||a.familyIndex-b.familyIndex||String(a.id).localeCompare(String(b.id));
+    });
    const primary=ordered[0].person,partner=ordered[1].person;
    const pair=ordered.map(x=>x.id);
    // Put the couple in the midpoint lane between their two birth families.
