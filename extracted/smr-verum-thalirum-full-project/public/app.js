@@ -663,63 +663,66 @@ $("addEventMember").onclick=()=>addSelectedMember("customEventMember","eventMemb
 $("eventMemberChips").onclick=e=>removeSelectedMember(e,"eventMemberChips",eventMemberSelection);
 
 let treeZoom=1,treeLinkState=null;
-function measureTree(){const tree=$("tree");tree.style.transform="none";const r=tree.getBoundingClientRect();return {w:Math.max(tree.scrollWidth,r.width,300),h:Math.max(tree.scrollHeight,r.height,260)}}
-function applyTreeZoom(){const tree=$("tree"),stage=$("treeStage"),viewport=$("treeViewport");const size=measureTree();tree.style.transform=`scale(${treeZoom})`;tree.style.transformOrigin="top left";stage.style.width=(size.w*treeZoom)+"px";stage.style.height=(size.h*treeZoom)+"px";stage.classList.toggle("centered",size.w*treeZoom<viewport.clientWidth-36);$("zoomLabel").textContent=Math.round(treeZoom*100)+"%";{const vh=Math.round(Math.min(Math.max(size.h*treeZoom+34,240),window.innerHeight*(document.fullscreenElement?.92:.72)));if(!document.fullscreenElement)viewport.style.height=vh+"px"}requestAnimationFrame(()=>{if(treeLinkState)drawTreeLinks(treeLinkState.generationGroups,treeLinkState.personToUnit,treeLinkState.byId,treeLinkState.crossMarriageLinks)});}
-function fitTreeToFrame(){const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;const size=measureTree();const availableW=Math.max(240,viewport.clientWidth-42),availableH=document.fullscreenElement?Math.max(300,window.innerHeight-210):Math.max(280,Math.min(window.innerHeight*.68,680));treeZoom=Math.min(1,availableW/size.w,availableH/size.h);treeZoom=Math.max(.03,treeZoom);applyTreeZoom();viewport.scrollLeft=0;}
-function resetTreeZoom(){treeZoom=1;applyTreeZoom();const viewport=$("treeViewport");viewport.scrollLeft=0;}
-function zoomTreeToPerson(id,kind){
- const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
- const card=tree.querySelector('.person[data-person="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id).replace(/["\\\\]/g,"\\\\function zoomTreeToPerson(id,kind){
- const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
- const card=Array.from(tree.querySelectorAll('.person[data-person]')).find(el=>String(el.getAttribute('data-person'))===String(id));
- if(!card){console.warn('Family search target is not present in the rendered tree:',id);return;}
- const oldZoom=treeZoom||1,rect=card.getBoundingClientRect(),vp=viewport.getBoundingClientRect();
- const contentX=(rect.left-vp.left+viewport.scrollLeft+rect.width/2)/oldZoom;
- const contentY=(rect.top-vp.top+viewport.scrollTop+rect.height/2)/oldZoom;
- const desired=kind==='branch'?Math.min(1.15,Math.max(.55,oldZoom*1.12)):Math.min(2.2,Math.max(.8,oldZoom*1.75));
- treeZoom=desired;applyTreeZoom();
+function measureTree(){
+ const tree=$("tree");if(!tree)return {w:300,h:260};
+ tree.style.transform="none";
+ const r=tree.getBoundingClientRect();
+ return {w:Math.max(tree.scrollWidth,r.width,300),h:Math.max(tree.scrollHeight,r.height,260)};
+}
+function applyTreeZoom(){
+ const tree=$("tree"),stage=$("treeStage"),viewport=$("treeViewport");
+ if(!tree||!stage||!viewport)return;
+ const size=measureTree();
+ tree.style.transform=`scale(${treeZoom})`;
+ tree.style.transformOrigin="top left";
+ stage.style.width=(size.w*treeZoom)+"px";
+ stage.style.height=(size.h*treeZoom)+"px";
+ stage.classList.toggle("centered",size.w*treeZoom<viewport.clientWidth-36);
+ const label=$("zoomLabel");if(label)label.textContent=Math.round(treeZoom*100)+"%";
+ if(!document.fullscreenElement){
+  const vh=Math.round(Math.min(Math.max(size.h*treeZoom+34,240),window.innerHeight*.72));
+  viewport.style.height=vh+"px";
+ }
  requestAnimationFrame(()=>{
-  viewport.scrollLeft=Math.max(0,contentX*treeZoom-viewport.clientWidth/2);
-  viewport.scrollTop=kind==='branch'?0:Math.max(0,contentY*treeZoom-viewport.clientHeight/2);
-  card.classList.add('x-pulse');setTimeout(()=>card.classList.remove('x-pulse'),2200);
+  if(treeLinkState)drawTreeLinks(treeLinkState.generationGroups,treeLinkState.personToUnit,treeLinkState.byId,treeLinkState.crossMarriageLinks);
  });
 }
-window.showFamilySearchResult=function(kind,id){
- if(!id)return;
- const nav=document.querySelector('.navbtn[data-page="tree"]');
- if(nav&&!nav.classList.contains('active'))nav.click();
- if(kind==='branch'){
-  branchRootId=id;
-  const sel=$("branchMemberSelect");if(sel)sel.value=id;
- }else{
-  branchRootId="";
-  const sel=$("branchMemberSelect");if(sel)sel.value="";
- }
- render();
- requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==='branch'?'branch':'member')));
-};"))+'"]');
- if(!card){console.warn('Family search target is not present in the rendered tree:',id);return;}
- // Start from a fresh fit, then apply a deliberate zoom to the selected card.
+function fitTreeToFrame(){
+ const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
+ const size=measureTree();
+ const availableW=Math.max(240,viewport.clientWidth-42);
+ const availableH=document.fullscreenElement?Math.max(300,window.innerHeight-210):Math.max(280,Math.min(window.innerHeight*.68,680));
+ treeZoom=Math.max(.03,Math.min(1,availableW/size.w,availableH/size.h));
+ applyTreeZoom();
+ viewport.scrollLeft=0;viewport.scrollTop=0;
+}
+function resetTreeZoom(){
+ treeZoom=1;applyTreeZoom();
+ const viewport=$("treeViewport");if(viewport){viewport.scrollLeft=0;viewport.scrollTop=0;}
+}
+function zoomTreeToPerson(id,kind){
+ const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
+ const card=Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
+ if(!card){console.warn("Family search target is not present in the rendered tree:",id);return;}
  fitTreeToFrame();
  const base=treeZoom||1;
- const factor=kind==='branch'?1.35:1.85;
- treeZoom=Math.min(2.4,Math.max(.65,base*factor));
+ treeZoom=Math.min(2.4,Math.max(.65,base*(kind==="branch"?1.35:1.85)));
  applyTreeZoom();
  requestAnimationFrame(()=>{
   const cr=card.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
-  const cx=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
-  const cy=cr.top-vr.top+viewport.scrollTop+cr.height/2;
-  viewport.scrollLeft=Math.max(0,cx-viewport.clientWidth/2);
-  viewport.scrollTop=Math.max(0,cy-viewport.clientHeight/2);
-  card.classList.add('x-pulse');
-  setTimeout(()=>card.classList.remove('x-pulse'),2200);
+  const x=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
+  const y=cr.top-vr.top+viewport.scrollTop+cr.height/2;
+  viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);
+  viewport.scrollTop=kind==="branch"?0:Math.max(0,y-viewport.clientHeight/2);
+  card.classList.add("x-pulse");
+  setTimeout(()=>card.classList.remove("x-pulse"),2200);
  });
 }
 window.showFamilySearchResult=function(kind,id){
  if(!id)return;
  const nav=document.querySelector('.navbtn[data-page="tree"]');
- if(nav&&!nav.classList.contains('active'))nav.click();
- if(kind==='branch'){
+ if(nav&&!nav.classList.contains("active"))nav.click();
+ if(kind==="branch"){
   branchRootId=id;
   const sel=$("branchMemberSelect");if(sel)sel.value=id;
  }else{
@@ -727,8 +730,7 @@ window.showFamilySearchResult=function(kind,id){
   const sel=$("branchMemberSelect");if(sel)sel.value="";
  }
  render();
- // render() and the page switch both schedule an auto-fit; wait until those finish.
- requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==='branch'?'branch':'member'))));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==="branch"?"branch":"member"))));
 };
 async function toggleTreeFullscreen(){
  const target=$("treeViewport");
