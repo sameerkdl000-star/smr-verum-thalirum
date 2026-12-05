@@ -149,28 +149,63 @@
   }
   function openRelation() {
     var m = modal('Relationship Finder', '<p class="xm-p">Search by name or nickname to choose two family members.</p>' +
-      '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" style="display:none"></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
-      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" style="display:none"></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrOut" class="xm-res"></div>');
+      '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" hidden></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
+      '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" hidden></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrDetails" class="xr-details"></div><div id="xrOut" class="xm-res"></div>', true);
     var selectedA = '', selectedB = '', out = m.body.querySelector('#xrOut');
-    function upd() {
-      var A = byId(selectedA), B = byId(selectedB);
-      if (!A || !B) { out.innerHTML = ''; return; }
-      var r = relation(A, B);
-      out.innerHTML = r.raw ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-        : r.label === 'No Direct Link Found' || r.label === 'Same Person' ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-        : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
-      out.innerHTML += stepsHtml(A, B);
-    }
+    var details = m.body.querySelector('#xrDetails');
+
     function currentPeople() {
-      // Prefer the live app data when it contains members. If the bridge is
-      // temporarily empty, fall back to the shared P() data lookup.
       try {
         if (typeof window.FT_getPeople === 'function') {
           var live = window.FT_getPeople();
           if (Array.isArray(live) && live.length) return live;
         }
       } catch (e) {}
-      return P();
+      try { if (typeof people !== 'undefined' && Array.isArray(people) && people.length) return people; } catch (e) {}
+      try { if (Array.isArray(window.people) && window.people.length) return window.people; } catch (e) {}
+      try {
+        var saved = localStorage.getItem('ourFamilyMembers');
+        var parsed = saved ? JSON.parse(saved) : [];
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+      return [];
+    }
+    function personById(id) {
+      var all = currentPeople();
+      return all.find(function(p) { return String(p.id) === String(id); }) || null;
+    }
+    function relatedNames(p, ids) {
+      var list = Array.isArray(ids) ? ids : (ids ? [ids] : []);
+      return list.map(function(id) { return personById(id); }).filter(Boolean).map(nameOf).join(', ');
+    }
+    function memberCard(p, label) {
+      var father = personById(p.father), mother = personById(p.mother), spouse = personById(p.spouse);
+      var sibs = relatedNames(p, p.siblings);
+      var rows = [
+        ['Gender', p.gender || 'Not specified'],
+        ['Status', living(p)],
+        ['Date of birth', p.birth || 'Not added'],
+        ['Date of death', p.death || 'Not added'],
+        ['Father', father ? nameOf(father) : 'Not linked'],
+        ['Mother', mother ? nameOf(mother) : 'Not linked'],
+        ['Spouse', spouse ? nameOf(spouse) : 'Not linked'],
+        ['Siblings', sibs || 'Not linked']
+      ];
+      return '<section class="xr-person-card"><h4>' + esc(label) + ': ' + esc(nameOf(p)) + '</h4>' +
+        (p.nickname ? '<div class="xr-nickname">Nickname: ' + esc(p.nickname) + '</div>' : '') +
+        '<div class="xr-person-grid">' + rows.map(function(r) {
+          return '<div><small>' + esc(r[0]) + '</small><b>' + esc(r[1]) + '</b></div>';
+        }).join('') + '</div></section>';
+    }
+    function upd() {
+      var A = personById(selectedA), B = personById(selectedB);
+      details.innerHTML = (A ? memberCard(A, 'First member') : '') + (B ? memberCard(B, 'Second member') : '');
+      if (!A || !B) { out.innerHTML = ''; return; }
+      var r = relation(A, B);
+      out.innerHTML = r.raw ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
+        : r.label === 'No Direct Link Found' || r.label === 'Same Person' ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
+        : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
+      out.innerHTML += stepsHtml(A, B);
     }
     function bindSearch(prefix, setter) {
       var input = m.body.querySelector('#' + prefix + 'Query');
@@ -181,31 +216,30 @@
         var q = String(input.value || '').trim().toLocaleLowerCase();
         var hits = all.filter(function(p) {
           return [p.name, p.nickname].some(function(v) { return String(v || '').toLocaleLowerCase().indexOf(q) >= 0; });
-        }).sort(function(a,b) { return String(a.name || '').localeCompare(String(b.name || '')); }).slice(0,50);
+        }).sort(function(a,b) { return String(a.name || '').localeCompare(String(b.name || '')); }).slice(0,100);
         results.innerHTML = hits.length ? hits.map(function(p) {
-          return '<button type="button" class="xr-search-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(p.name || 'Unnamed member') + '</strong>' +
-            (p.nickname ? '<small>Nickname: ' + esc(p.nickname) + '</small>' : '') +
-            '<small>' + esc([p.gender, p.livingStatus || (p.death ? 'Deceased' : 'Living')].filter(Boolean).join(' · ')) + '</small></button>';
+          var father = personById(p.father), mother = personById(p.mother);
+          var meta = [p.nickname ? 'Nickname: ' + p.nickname : '', p.gender || '', living(p),
+            father ? 'Father: ' + nameOf(father) : '', mother ? 'Mother: ' + nameOf(mother) : ''].filter(Boolean).join(' · ');
+          return '<button type="button" class="xr-search-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(nameOf(p)) + '</strong><small>' + esc(meta) + '</small></button>';
         }).join('') : '<div class="xr-search-empty">' + (all.length ? 'പേര് കണ്ടെത്താനായില്ല' : 'Family Members വിവരങ്ങൾ ലഭ്യമല്ല') + '</div>';
         results.hidden = false;
-        results.style.display = 'block';
       }
       input.addEventListener('input', draw);
       input.addEventListener('focus', draw);
       results.addEventListener('click', function(e) {
         var item = e.target.closest('[data-person-id]');
         if (!item) return;
-        var p = currentPeople().find(function(x) { return String(x.id) === String(item.getAttribute('data-person-id')); });
-        if (!p) return;
+        var p = personById(item.getAttribute('data-person-id'));
+        if (!p) { results.innerHTML = '<div class="xr-search-empty">Member data changed. Please search again.</div>'; return; }
         setter(p.id);
-        chosen.textContent = (p.name || 'Unnamed member') + (p.nickname ? ' · ' + p.nickname : '');
+        chosen.textContent = nameOf(p) + (p.nickname ? ' · ' + p.nickname : '');
         input.value = '';
         results.hidden = true;
-        results.style.display = 'none';
         upd();
       });
       input.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') { results.hidden = true; results.style.display = 'none'; input.blur(); }
+        if (e.key === 'Escape') { results.hidden = true; input.blur(); }
       });
     }
     bindSearch('xrAQuery', function(id) { selectedA = id; });
