@@ -739,6 +739,7 @@ function zoomTreeToPerson(id,kind){
   });
  });
 }
+window.zoomTreeToPerson=zoomTreeToPerson;
 
 window.showFamilySearchResult=function(kind,id){
  if(!id)return;
