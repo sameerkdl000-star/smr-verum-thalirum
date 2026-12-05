@@ -704,11 +704,13 @@ function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
  const card=Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
  if(!card){console.warn("Family search target is not present in the rendered tree:",id);return;}
- fitTreeToFrame();
- const base=treeZoom||1;
- treeZoom=Math.min(2.4,Math.max(.65,base*(kind==="branch"?1.35:1.85)));
+ const size=measureTree(),availableW=Math.max(240,viewport.clientWidth-42);
+ const availableH=Math.max(280,Math.min(window.innerHeight*.68,680));
+ const fitScale=Math.max(.03,Math.min(1,availableW/size.w,availableH/size.h));
+ // Keep search zoom visibly larger even when the full family tree has a tiny fit scale.
+ treeZoom=Math.max(kind==="branch"?1.05:1.35,Math.min(2.4,fitScale*(kind==="branch"?1.55:2.2)));
  applyTreeZoom();
- requestAnimationFrame(()=>{
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
   const cr=card.getBoundingClientRect(),vr=viewport.getBoundingClientRect();
   const x=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
   const y=cr.top-vr.top+viewport.scrollTop+cr.height/2;
@@ -716,7 +718,7 @@ function zoomTreeToPerson(id,kind){
   viewport.scrollTop=kind==="branch"?0:Math.max(0,y-viewport.clientHeight/2);
   card.classList.add("x-pulse");
   setTimeout(()=>card.classList.remove("x-pulse"),2200);
- });
+ }));
 }
 window.showFamilySearchResult=function(kind,id){
  if(!id)return;
