@@ -701,6 +701,7 @@ function resetTreeZoom(){
  const viewport=$("treeViewport");if(viewport){viewport.scrollLeft=0;viewport.scrollTop=0;}
 }
 
+
 function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree");
  if(!viewport||!tree)return;
@@ -713,43 +714,59 @@ function zoomTreeToPerson(id,kind){
   return;
  }
 
+ // First calculate the tree layout, then zoom to the selected person.
  fitTreeToFrame();
 
- // Search result select cheyyumbol zoom level
- treeZoom=kind==="branch"?0.95:1.15;
+ // Both Member Search and Branch Search must zoom in.
+ treeZoom=1.25;
  applyTreeZoom();
 
  requestAnimationFrame(()=>{
-  const cr=card.getBoundingClientRect();
-  const vr=viewport.getBoundingClientRect();
+  requestAnimationFrame(()=>{
+   const currentCard=Array.from(tree.querySelectorAll(".person[data-person]"))
+    .find(el=>String(el.getAttribute("data-person"))===String(id));
 
-  const x=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
-  const y=cr.top-vr.top+viewport.scrollTop+cr.height/2;
+   if(!currentCard)return;
 
-  viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);
-  viewport.scrollTop=kind==="branch"
-   ?0
-   :Math.max(0,y-viewport.clientHeight/2);
+   const cr=currentCard.getBoundingClientRect();
+   const vr=viewport.getBoundingClientRect();
 
-  card.classList.add("x-pulse");
-  setTimeout(()=>card.classList.remove("x-pulse"),2200);
+   const x=cr.left-vr.left+viewport.scrollLeft+cr.width/2;
+   const y=cr.top-vr.top+viewport.scrollTop+cr.height/2;
+
+   viewport.scrollLeft=Math.max(0,x-viewport.clientWidth/2);
+   viewport.scrollTop=Math.max(0,y-viewport.clientHeight/2);
+
+   currentCard.classList.add("x-pulse");
+   setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
+  });
  });
 }
 
 window.showFamilySearchResult=function(kind,id){
  if(!id)return;
+
  const nav=document.querySelector('.navbtn[data-page="tree"]');
  if(nav&&!nav.classList.contains("active"))nav.click();
+
  if(kind==="branch"){
   branchRootId=id;
-  const sel=$("branchMemberSelect");if(sel)sel.value=id;
+  const sel=$("branchMemberSelect");
+  if(sel)sel.value=id;
  }else{
   branchRootId="";
-  const sel=$("branchMemberSelect");if(sel)sel.value="";
+  const sel=$("branchMemberSelect");
+  if(sel)sel.value="";
  }
+
  render();
- requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==="branch"?"branch":"member"))));
+
+ // Wait until rendering and automatic fit are complete.
+ setTimeout(()=>{
+  zoomTreeToPerson(id,kind==="branch"?"branch":"member");
+ },180);
 };
+
 async function toggleTreeFullscreen(){
  const target=$("treeViewport");
  try{
