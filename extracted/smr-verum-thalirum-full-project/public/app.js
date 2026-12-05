@@ -264,9 +264,9 @@ function renderTree(){
  };
  const maxGen=Math.max(0,...[...generations.keys()]);
  let globalWidth=360;
- // Repeated barycentre ordering keeps children of the same couple together
- // and places a cross-family married pair between its two parent branches.
- for(let pass=0;pass<4;pass++){
+ // Place every child-family cluster directly below the centre of its own parent couple(s).
+ // Married spouses remain one visual unit, while both birth-family branches determine its anchor.
+ for(let pass=0;pass<3;pass++){
   for(let g=0;g<=maxGen;g++){
    const list=[...(generations.get(g)||[])];
    const groups=new Map();
@@ -277,25 +277,42 @@ function renderTree(){
     groups.get(key).units.push(unit);
    }
    const orderedGroups=[...groups.values()];
-   orderedGroups.forEach(group=>group.units.sort(birthOrder));
-   orderedGroups.sort((a,b)=>{
-    const center=group=>{
-     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
-     return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:
-      Math.min(...group.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999))*100000+
-      String(group.units[0]?.primary?.name||'').charCodeAt(0);
-    };
-    return center(a)-center(b);
-   });
-   let cursor=24;
+   for(const group of orderedGroups)group.units.sort(birthOrder);
+   // A group's anchor is the midpoint of the biological parent couple centres.
    for(const group of orderedGroups){
+    const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
+    group.anchor=xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
+    group.width=group.units.reduce((sum,unit)=>sum+(unitWidths.get(unit.id)||176),0)+Math.max(0,group.units.length-1)*layoutGap;
+   }
+   const rooted=orderedGroups.filter(group=>group.anchor===null).sort((a,b)=>{
+    const af=Math.min(...a.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
+    const bf=Math.min(...b.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
+    return af-bf||String(a.units[0]?.primary?.name||'').localeCompare(String(b.units[0]?.primary?.name||''));
+   });
+   let rootCursor=220;
+   for(const group of rooted){group.anchor=rootCursor+group.width/2;rootCursor+=group.width+layoutGap*2;}
+   orderedGroups.sort((a,b)=>a.anchor-b.anchor);
+   // Resolve overlaps without changing the order of family clusters.
+   const centres=orderedGroups.map(group=>group.anchor);
+   for(let i=1;i<orderedGroups.length;i++){
+    const min=centres[i-1]+orderedGroups[i-1].width/2+layoutGap+orderedGroups[i].width/2;
+    if(centres[i]<min)centres[i]=min;
+   }
+   // Re-centre the row around its occupied area, then pack once more for safety.
+   if(centres.length){
+    const left=centres[0]-orderedGroups[0].width/2;
+    const shift=left<24?24-left:0;
+    for(let i=0;i<centres.length;i++)centres[i]+=shift;
+   }
+   for(let i=0;i<orderedGroups.length;i++){
+    const group=orderedGroups[i];let cursor=centres[i]-group.width/2;
     for(const unit of group.units){
      const width=unitWidths.get(unit.id)||176;
      unitX.set(unit.id,cursor+width/2);
      cursor+=width+layoutGap;
     }
+    globalWidth=Math.max(globalWidth,centres[i]+group.width/2+24);
    }
-   globalWidth=Math.max(globalWidth,cursor+24);
    generationGroups.set(g,[{familyIndex:0,groups:orderedGroups.map(group=>group.units)}]);
   }
  }
