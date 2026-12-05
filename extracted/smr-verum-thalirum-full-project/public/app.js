@@ -206,10 +206,14 @@ function renderTree(){
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
   const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
   if(isCrossMarriage){
-   // Keep each spouse in their own birth-family lane; connect the two cards separately below.
-   const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]})).sort((a,b)=>a.familyIndex-b.familyIndex);
-   const pair=[];
-   for(const item of ordered){const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex,crossMarriage:true};units.push(unit);personToUnit.set(item.id,unit);used.add(item.id);pair.push(item.id)}
+   // Place spouses from different birth families together as one couple unit
+   // in a shared marriage lane, while keeping each person's own parent links.
+   let primary=p,partner=sp;
+   if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
+   const pair=ids.slice();
+   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex:998,crossMarriage:true};
+   units.push(unit);
+   ids.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    crossMarriageLinks.push(pair);
    continue;
   }
