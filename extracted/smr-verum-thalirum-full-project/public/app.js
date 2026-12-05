@@ -268,7 +268,7 @@ function renderTree(){
 
    for(const unit of list){
     const parentIds=unit.groupParentUnitIds||[];
-    const key=parentIds.length?parentIds.slice().sort().join('|'):'root:'+String(unit.familyIndex);
+    const key=parentIds.length?parentIds.slice().sort().join('|'):(unit.familyIndex>=998?'root-person:'+unit.id:'root-family:'+String(unit.familyIndex));
     if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
     groups.get(key).units.push(unit);
    }
