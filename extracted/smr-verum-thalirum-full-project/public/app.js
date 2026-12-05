@@ -336,12 +336,12 @@ function renderTree(){
    // position of their own biological parent couple. This keeps each person
    // beneath their own parents and prevents the parent connector paths crossing.
    let displayPeople=unit.partner?[unit.primary,unit.partner]:[unit.primary];
-   if(unit.crossMarriage&&unit.partner){
     const parentAnchor=person=>{
      const parentUnits=[...new Set(parentIdsOf(person).map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
      const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
      return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
     };
+   if(unit.crossMarriage&&unit.partner){
     // Keep each spouse under their own biological parent branch, left to right.
     displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
    }
