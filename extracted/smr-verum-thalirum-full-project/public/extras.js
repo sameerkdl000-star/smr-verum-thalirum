@@ -196,11 +196,16 @@
       var A = personById(selectedA), B = personById(selectedB);
       details.innerHTML = (A ? memberCard(A, 'First member') : '') + (B ? memberCard(B, 'Second member') : '');
       if (!A || !B) { out.innerHTML = ''; return; }
-      var r = relation(A, B);
-      out.innerHTML = r.raw ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-        : r.label === 'No Direct Link Found' || r.label === 'Same Person' ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-        : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
-      out.innerHTML += stepsHtml(A, B);
+      try {
+        var r = relation(A, B);
+        out.innerHTML = r.raw ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
+          : r.label === 'No Direct Link Found' || r.label === 'Same Person' ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
+          : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
+        out.innerHTML += stepsHtml(A, B);
+      } catch (err) {
+        console.error('Relationship Finder calculation error:', err);
+        out.innerHTML = '<div class="xr-search-empty">Relationship calculation error: ' + esc(err && err.message ? err.message : err) + '</div>';
+      }
     }
     function bindSearch(prefix, setter) {
       var input = m.body.querySelector('#' + prefix + 'Query');
