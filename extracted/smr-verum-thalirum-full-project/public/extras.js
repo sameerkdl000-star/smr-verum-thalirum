@@ -246,8 +246,13 @@
         if (e.key === 'Escape') { results.hidden = true; input.blur(); }
       });
     }
-    bindSearch('xrAQuery', function(id) { selectedA = id; });
-    bindSearch('xrBQuery', function(id) { selectedB = id; });
+    try {
+      bindSearch('xrAQuery', function(id) { selectedA = id; });
+      bindSearch('xrBQuery', function(id) { selectedB = id; });
+    } catch (err) {
+      if (status) status.textContent = 'Search setup error: ' + (err && err.message ? err.message : err);
+      console.error('Relationship Finder setup error:', err);
+    }
   }
 
   /* ---------- summary ---------- */
@@ -680,7 +685,12 @@
     try { if (typeof attachMemberSearch === 'function') { attachMemberSearch('xbFind', 'പേര് തിരയുക · Search name'); } } catch (e) { console.warn(e); }
     $('xgChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; gFilter = b.dataset.g; updateChips(); applyFilter(); };
     $('xLifeChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lifeFilter = b.dataset.life; updateChips(); applyFilter(); };
-    $('xbPick').onclick = openPicker; $('xbRel').onclick = openRelation; $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
+    $('xbPick').onclick = openPicker;
+    $('xbRel').onclick = function() {
+      try { openRelation(); }
+      catch (err) { console.error('Relationship Finder failed to open:', err); toast('Relationship Finder error: ' + (err && err.message ? err.message : err)); }
+    };
+    $('xbSum').onclick = openSummary; $('xbBook').onclick = openBook;
     $('xbSum').textContent = '📊'; $('xbBook').textContent = '📖'; $('xbSum').title = 'Summary'; $('xbBook').title = 'Book';
     $('xbLock').onclick = toggleLock;
     function hit(id) { var b = $(id); if (b) b.click(); setTimeout(zoomLabel, 60); }
