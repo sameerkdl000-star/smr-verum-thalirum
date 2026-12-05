@@ -242,6 +242,16 @@ function renderTree(){
  }
  const generations=new Map();
  for(const unit of units){const levels=unit.personIds.map(id=>generationOfId(id));const g=Math.min(...levels);unit.generation=g;if(!generations.has(g))generations.set(g,[]);generations.get(g).push(unit)}
+ // Keep each child in the same layout lane as the parent couple that raises them.
+ // This aligns children directly beneath their parents, including cross-family couples.
+ const unitsByGeneration=[...units].sort((a,b)=>a.generation-b.generation);
+ for(const unit of unitsByGeneration){
+  const parentUnits=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==unit.id)))];
+  if(parentUnits.length===1){
+   const parentUnit=units.find(candidate=>candidate.id===parentUnits[0]);
+   if(parentUnit)unit.familyIndex=parentUnit.familyIndex;
+  }
+ }
  function unitsAreSiblings(a,b){
   for(const aid of a.personIds){const ap=byId.get(aid);for(const bid of b.personIds){const bp=byId.get(bid);if(!ap||!bp)continue;if(siblingIdsOf(ap).includes(bid)||siblingIdsOf(bp).includes(aid)||shareParent(ap,bp))return true}}
   return false;
