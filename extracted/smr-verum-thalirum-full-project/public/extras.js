@@ -116,20 +116,43 @@
   }
 
   function neighbours(u, useSp) {
-    var out = [];
-    [u.father, u.mother].forEach(function (id) { var v = id && byId(id); if (v) out.push({ v: v, l: g3(v, 'Father', 'Mother', 'Parent') }); });
-    P().forEach(function (c) { if (c.father === u.id || c.mother === u.id) out.push({ v: c, l: g3(c, 'Son', 'Daughter', 'Child') }); });
-    if (useSp) { var sp = spouseOf(u); if (sp) out.push({ v: sp, l: g3(sp, 'Husband', 'Wife', 'Spouse') }); P().forEach(function (c) { if (c.spouse === u.id && (!sp || c.id !== sp.id)) out.push({ v: c, l: g3(c, 'Husband', 'Wife', 'Spouse') }); }); }
+    var out = [], uid = String(u.id);
+    [u.father, u.mother].forEach(function (id) {
+      var v = id != null && id !== '' ? byId(id) : null;
+      if (v) out.push({ v: v, l: g3(v, 'Father', 'Mother', 'Parent') });
+    });
+    P().forEach(function (c) {
+      if ((c.father != null && String(c.father) === uid) || (c.mother != null && String(c.mother) === uid))
+        out.push({ v: c, l: g3(c, 'Son', 'Daughter', 'Child') });
+    });
+    if (useSp) {
+      var sp = spouseOf(u);
+      if (sp) out.push({ v: sp, l: g3(sp, 'Husband', 'Wife', 'Spouse') });
+      P().forEach(function (c) {
+        if (c.spouse != null && String(c.spouse) === uid && (!sp || String(c.id) !== String(sp.id)))
+          out.push({ v: c, l: g3(c, 'Husband', 'Wife', 'Spouse') });
+      });
+    }
     return out;
   }
   function findPath(A, B, useSp) {
-    var prev = {}, q = [A]; prev[A.id] = null;
+    var prev = Object.create(null), q = [A], start = String(A.id), target = String(B.id);
+    prev[start] = null;
     while (q.length) {
-      var u = q.shift(); if (u.id === B.id) break;
-      neighbours(u, useSp).forEach(function (n) { if (!(n.v.id in prev)) { prev[n.v.id] = { u: u, l: n.l }; q.push(n.v); } });
+      var u = q.shift(), key = String(u.id);
+      if (key === target) break;
+      neighbours(u, useSp).forEach(function (n) {
+        var nk = String(n.v.id);
+        if (!Object.prototype.hasOwnProperty.call(prev, nk)) { prev[nk] = { u: u, l: n.l }; q.push(n.v); }
+      });
     }
-    if (!(B.id in prev)) return null;
-    var steps = [], c = B; while (prev[c.id]) { steps.unshift({ from: prev[c.id].u, to: c, l: prev[c.id].l }); c = prev[c.id].u; }
+    if (!Object.prototype.hasOwnProperty.call(prev, target)) return null;
+    var steps = [], c = B;
+    while (prev[String(c.id)]) {
+      var edge = prev[String(c.id)];
+      steps.unshift({ from: edge.u, to: c, l: edge.l });
+      c = edge.u;
+    }
     return steps;
   }
   function stepsHtml(A, B) {
@@ -195,16 +218,19 @@
     function upd() {
       var A = personById(selectedA), B = personById(selectedB);
       details.innerHTML = (A ? memberCard(A, 'First member') : '') + (B ? memberCard(B, 'Second member') : '');
-      if (!A || !B) { out.innerHTML = ''; return; }
+      if (!out) { console.error('Relationship Finder result panel #xrOut is missing.'); return; }
+      out.style.cssText = 'display:block!important;visibility:visible!important;min-height:64px;padding:14px;margin-top:14px;border:1px solid #c9a24b;border-radius:12px;background:#fffdf5;color:#173d2c;';
+      if (!A || !B) {
+        out.innerHTML = '<div class="xm-sub">രണ്ട് അംഗങ്ങളെയും തിരഞ്ഞെടുത്താൽ ബന്ധം ഇവിടെ കാണിക്കും.</div>';
+        return;
+      }
       try {
         var r = relation(A, B);
-        out.innerHTML = r.raw ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-          : r.label === 'No Direct Link Found' || r.label === 'Same Person' ? '<div class="xm-big">' + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>'
-          : '<div class="xm-big">' + esc(nameOf(B)) + ' is ' + esc(nameOf(A)) + "'s " + esc(r.label) + '</div><div class="xm-sub">' + esc(r.note) + '</div>';
-        out.innerHTML += stepsHtml(A, B);
+        var headline = r.raw ? r.label : (r.label === 'No Direct Link Found' || r.label === 'Same Person' ? r.label : nameOf(B) + ' is ' + nameOf(A) + "'s " + r.label);
+        out.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#8a6b25;margin-bottom:6px">RELATIONSHIP RESULT</div><div class="xm-big" style="color:#0f4a37!important">' + esc(headline) + '</div><div class="xm-sub" style="color:#526357!important">' + esc(r.note || '') + '</div>' + stepsHtml(A, B);
       } catch (err) {
         console.error('Relationship Finder calculation error:', err);
-        out.innerHTML = '<div class="xr-search-empty">Relationship calculation error: ' + esc(err && err.message ? err.message : err) + '</div>';
+        out.innerHTML = '<div style="font-weight:700;color:#a32121">Relationship calculation error: ' + esc(err && err.message ? err.message : err) + '</div>';
       }
     }
     function bindSearch(prefix, setter) {
