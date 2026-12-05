@@ -259,66 +259,135 @@ function renderTree(){
  };
  const maxGen=Math.max(0,...[...generations.keys()]);
  let globalWidth=360;
- // Position each person under their own birth parents; spouse links do not affect grouping.
- for(let pass=0;pass<3;pass++){
+ 
+ // Arrange birth-family groups while pulling married families together.
+ // Each person remains in their own birth-parent group.
+ for(let pass=0;pass<12;pass++){
   for(let g=0;g<=maxGen;g++){
    const list=[...(generations.get(g)||[])],groups=new Map();
+
    for(const unit of list){
     const parentIds=unit.groupParentUnitIds||[];
     const key=parentIds.length?parentIds.slice().sort().join('|'):'root:'+String(unit.familyIndex);
     if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
     groups.get(key).units.push(unit);
    }
+
    const orderedGroups=[...groups.values()];
+
    for(const group of orderedGroups){
     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
     group.anchor=xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:null;
+
+    group.width=group.units.reduce(
+     (sum,unit)=>sum+(unitWidths.get(unit.id)||176),0
+    )+Math.max(0,group.units.length-1)*layoutGap;
    }
-   // Move a married member to the edge of their birth-sibling row facing the spouse's row.
-   // If the spouse's family row is to the right, place this member at the right edge;
-   // if it is to the left, place this member at the left edge. Keep all birth-parent
-   // grouping intact and preserve birth order among members with the same edge priority.
+
    const groupForPerson=new Map();
-   for(const group of orderedGroups)for(const unit of group.units)groupForPerson.set(unit.id,group);
    for(const group of orderedGroups){
-    const edgePriority=unit=>{
-     const spouseId=spouseMap.get(unit.id);if(!spouseId)return 0;
-     const spouseGroup=groupForPerson.get(spouseId);if(!spouseGroup||spouseGroup===group)return 0;
-     if(spouseGroup.anchor<group.anchor)return -1;
-     if(spouseGroup.anchor>group.anchor)return 1;
-     return 0;
-    };
-    group.units.sort((a,b)=>edgePriority(a)-edgePriority(b)||birthOrder(a,b));
-    group.width=group.units.reduce((sum,unit)=>sum+(unitWidths.get(unit.id)||176),0)+Math.max(0,group.units.length-1)*layoutGap;
+    for(const unit of group.units)groupForPerson.set(unit.id,group);
    }
+
+   // Give root families stable starting positions.
    const rooted=orderedGroups.filter(group=>group.anchor===null).sort((a,b)=>{
     const af=Math.min(...a.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
     const bf=Math.min(...b.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999));
     return af-bf||String(a.units[0]?.primary?.name||'').localeCompare(String(b.units[0]?.primary?.name||''));
    });
+
    let rootCursor=220;
-   for(const group of rooted){group.anchor=rootCursor+group.width/2;rootCursor+=group.width+layoutGap*2;}
-   orderedGroups.sort((a,b)=>a.anchor-b.anchor);
-   const centres=orderedGroups.map(group=>group.anchor);
+   for(const group of rooted){
+    group.anchor=rootCursor+group.width/2;
+    rootCursor+=group.width+layoutGap*2;
+   }
+
+   // Move a married person to the edge facing their spouse's family.
+   for(const group of orderedGroups){
+    const oldCenter=group.units.reduce(
+     (sum,u)=>sum+(unitX.get(u.id)||0),0
+    )/Math.max(1,group.units.length);
+
+    const edgePriority=unit=>{
+     const spouseId=spouseMap.get(unit.id);
+     if(!spouseId)return 0;
+     const spouseGroup=groupForPerson.get(spouseId);
+     if(!spouseGroup||spouseGroup===group)return 0;
+
+     const spouseX=unitX.get(spouseId);
+     const target=Number.isFinite(spouseX)?spouseX:spouseGroup.anchor;
+     if(target<oldCenter)return -1;
+     if(target>oldCenter)return 1;
+     return 0;
+    };
+
+    group.units.sort((a,b)=>
+     edgePriority(a)-edgePriority(b)||birthOrder(a,b)
+    );
+   }
+
+   // Pull spouse-linked family groups towards one another,
+   // while retaining a smaller influence from their birth-parent position.
+   for(const group of orderedGroups){
+    let spouseTargets=[];
+    for(const unit of group.units){
+     const spouseId=spouseMap.get(unit.id);
+     const spouseGroup=spouseId?groupForPerson.get(spouseId):null;
+     if(!spouseGroup||spouseGroup===group)continue;
+
+     const spouseX=unitX.get(spouseId);
+     if(Number.isFinite(spouseX))spouseTargets.push(spouseX);
+     else if(Number.isFinite(spouseGroup.anchor))spouseTargets.push(spouseGroup.anchor);
+    }
+
+    const spouseTarget=spouseTargets.length
+     ?spouseTargets.reduce((sum,x)=>sum+x,0)/spouseTargets.length
+     :null;
+
+    group.target=Number.isFinite(spouseTarget)
+     ?group.anchor*0.30+spouseTarget*0.70
+     :group.anchor;
+   }
+
+   orderedGroups.sort((a,b)=>
+    a.target-b.target||String(a.key).localeCompare(String(b.key))
+   );
+
+   const centres=orderedGroups.map(group=>group.target);
+
+   // Prevent family groups from overlapping.
    for(let i=1;i<centres.length;i++){
-    const min=centres[i-1]+orderedGroups[i-1].width/2+layoutGap+orderedGroups[i].width/2;
+    const min=centres[i-1]+orderedGroups[i-1].width/2+
+     layoutGap+orderedGroups[i].width/2;
     if(centres[i]<min)centres[i]=min;
    }
+
    if(centres.length){
-    const left=centres[0]-orderedGroups[0].width/2,shift=left<24?24-left:0;
+    const left=centres[0]-orderedGroups[0].width/2;
+    const shift=left<24?24-left:0;
     for(let i=0;i<centres.length;i++)centres[i]+=shift;
    }
+
    for(let i=0;i<orderedGroups.length;i++){
-    const group=orderedGroups[i];let cursor=centres[i]-group.width/2;
+    const group=orderedGroups[i];
+    let cursor=centres[i]-group.width/2;
+
     for(const unit of group.units){
      const width=unitWidths.get(unit.id)||176;
-     unitX.set(unit.id,cursor+width/2);cursor+=width+layoutGap;
+     unitX.set(unit.id,cursor+width/2);
+     cursor+=width+layoutGap;
     }
+
     globalWidth=Math.max(globalWidth,centres[i]+group.width/2+24);
    }
-   generationGroups.set(g,[{familyIndex:0,groups:orderedGroups.map(group=>group.units)}]);
+
+   generationGroups.set(g,[{
+    familyIndex:0,
+    groups:orderedGroups.map(group=>group.units)
+   }]);
   }
  }
+
  let out='';
  for(let g=0;g<=maxGen;g++){
   const lane=generationGroups.get(g)?.[0];if(!lane)continue;
