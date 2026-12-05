@@ -707,8 +707,7 @@ function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree"),stage=$("treeStage");
  if(!viewport||!tree||!stage)return;
  const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
- const card=findCard();
- if(!card){console.warn("Family search target is not present:",id);return;}
+ if(!findCard()){console.warn("Family search target is not present:",id);return;}
 
  fitTreeToFrame();
  const fittedZoom=treeZoom;
@@ -718,25 +717,28 @@ function zoomTreeToPerson(id,kind){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   const currentCard=findCard();if(!currentCard)return;
   const size=measureTree();
-  const padX=Math.ceil(viewport.clientWidth/2)+24;
-  const padY=Math.ceil(viewport.clientHeight/2)+24;
-  // Include the margins in the stage's border-box dimensions.
+  const padX=Math.ceil(viewport.clientWidth/2)+32;
+  const padY=Math.ceil(viewport.clientHeight/2)+32;
+  stage.classList.remove("centered");
   stage.style.margin="0";
   stage.style.padding=padY+"px "+padX+"px";
   stage.style.width=(size.w*treeZoom+padX*2)+"px";
   stage.style.height=(size.h*treeZoom+padY*2)+"px";
   requestAnimationFrame(()=>{
-   const rect=currentCard.getBoundingClientRect();
-   const vr=viewport.getBoundingClientRect();
-   const dx=(rect.left+rect.width/2)-(vr.left+viewport.clientWidth/2);
-   const dy=(rect.top+rect.height/2)-(vr.top+viewport.clientHeight/2);
-   viewport.scrollLeft+=dx;
-   viewport.scrollTop+=dy;
-   // Correct any residual offset after the browser applies scroll clamping.
+   // Use the card's position relative to the transformed tree, not the
+   // viewport's page coordinates. This avoids border/padding/scroll offsets.
+   const tr=tree.getBoundingClientRect();
+   const cr=currentCard.getBoundingClientRect();
+   const targetX=padX+(cr.left-tr.left)+cr.width/2;
+   const targetY=padY+(cr.top-tr.top)+cr.height/2;
+   viewport.scrollLeft=Math.max(0,targetX-viewport.clientWidth/2);
+   viewport.scrollTop=Math.max(0,targetY-viewport.clientHeight/2);
    requestAnimationFrame(()=>{
-    const rr=currentCard.getBoundingClientRect(),vv=viewport.getBoundingClientRect();
-    viewport.scrollLeft+=(rr.left+rr.width/2)-(vv.left+viewport.clientWidth/2);
-    viewport.scrollTop+=(rr.top+rr.height/2)-(vv.top+viewport.clientHeight/2);
+    const rr=currentCard.getBoundingClientRect(),tt=tree.getBoundingClientRect();
+    const actualX=padX+(rr.left-tt.left)+rr.width/2;
+    const actualY=padY+(rr.top-tt.top)+rr.height/2;
+    viewport.scrollLeft=Math.max(0,actualX-viewport.clientWidth/2);
+    viewport.scrollTop=Math.max(0,actualY-viewport.clientHeight/2);
    });
   });
   currentCard.classList.add("x-pulse");
