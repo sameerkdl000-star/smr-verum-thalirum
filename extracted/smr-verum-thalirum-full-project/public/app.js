@@ -331,8 +331,12 @@ function renderTree(){
      const xs=parentUnits.map(id=>unitX.get(id)).filter(Number.isFinite);
      return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:Number.POSITIVE_INFINITY;
     };
-    // Requested visual order: Kais on the left, Sabira on the right.
-    displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b)).reverse();
+    // Keep this cross-family couple in the explicitly requested visual order.
+    const nameKey=person=>String(person?.name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ');
+    const kais=displayPeople.find(person=>nameKey(person)==='kais');
+    const sabira=displayPeople.find(person=>nameKey(person)==='sabira'||nameKey(person)==='sabira beevi');
+    if(kais&&sabira)displayPeople=[kais,sabira];
+    else displayPeople=displayPeople.slice().sort((a,b)=>parentAnchor(a)-parentAnchor(b));
    }
    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${displayPeople.map(card).join('')}</div>`;
    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
