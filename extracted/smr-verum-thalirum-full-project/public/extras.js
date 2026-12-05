@@ -162,12 +162,12 @@
       out.innerHTML += stepsHtml(A, B);
     }
     function currentPeople() {
-      // Always read the app's public live-data bridge. The app is loaded dynamically
-      // by boot.js, so do not rely on its top-level lexical "people" binding here.
+      // Prefer the live app data when it contains members. If the bridge is
+      // temporarily empty, fall back to the shared P() data lookup.
       try {
         if (typeof window.FT_getPeople === 'function') {
           var live = window.FT_getPeople();
-          if (Array.isArray(live)) return live;
+          if (Array.isArray(live) && live.length) return live;
         }
       } catch (e) {}
       return P();
