@@ -229,6 +229,12 @@ async function loadManualTreeLayout(){
   if(typeof render==='function')render();
  }catch(e){/* Keep the local layout if the shared state is unavailable. */}
 }
+// The server boot script hydrates shared localStorage before app.js is loaded.
+// Read that shared layout immediately so every signed-in family device renders the
+// Admin's saved positions on its first tree render (not only after disconnecting cloud).
+manualTreeLayout=readManualTreeLayout();
+manualLayoutLoaded=true;
+
 function ensureManualArrangeControls(){
  const toolbar=document.getElementById('treeActionToolbar');
  if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
