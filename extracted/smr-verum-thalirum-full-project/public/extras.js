@@ -162,8 +162,14 @@
       out.innerHTML += stepsHtml(A, B);
     }
     function currentPeople() {
-      // Use the same live app array as Family Member Search in smart.js.
-      try { if (typeof people !== 'undefined' && Array.isArray(people)) return people; } catch (e) {}
+      // Always read the app's public live-data bridge. The app is loaded dynamically
+      // by boot.js, so do not rely on its top-level lexical "people" binding here.
+      try {
+        if (typeof window.FT_getPeople === 'function') {
+          var live = window.FT_getPeople();
+          if (Array.isArray(live)) return live;
+        }
+      } catch (e) {}
       return P();
     }
     function bindSearch(prefix, setter) {
