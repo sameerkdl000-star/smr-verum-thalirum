@@ -242,72 +242,73 @@ function renderTree(){
  }
  const generations=new Map();
  for(const unit of units){const levels=unit.personIds.map(id=>generationOfId(id));const g=Math.min(...levels);unit.generation=g;if(!generations.has(g))generations.set(g,[]);generations.get(g).push(unit)}
- // Keep each child in the same layout lane as the parent couple that raises them.
- // This aligns children directly beneath their parents, including cross-family couples.
- const unitsByGeneration=[...units].sort((a,b)=>a.generation-b.generation);
- for(const unit of unitsByGeneration){
-  const parentUnits=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==unit.id)))];
-  if(parentUnits.length===1){
-   const parentUnit=units.find(candidate=>candidate.id===parentUnits[0]);
-   if(parentUnit)unit.familyIndex=parentUnit.familyIndex;
-  }
- }
+ // Global layered layout: all family branches share one coordinate system.
+ // A married pair may have parents in two different birth families; both links
+ // are considered when placing the couple, instead of forcing it into one lane.
  function unitsAreSiblings(a,b){
   for(const aid of a.personIds){const ap=byId.get(aid);for(const bid of b.personIds){const bp=byId.get(bid);if(!ap||!bp)continue;if(siblingIdsOf(ap).includes(bid)||siblingIdsOf(bp).includes(aid)||shareParent(ap,bp))return true}}
   return false;
  }
- const generationGroups=new Map();
- const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
- for(const [g,list] of generations){
-  const lanes=new Map();
-  for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
-  const laneGroups=[];
-  for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>a[0]-b[0])){
-   const pending=new Set(lane),groups=[];
-   while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
-    group.sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});groups.push(group)
-   }
-   laneGroups.push({familyIndex,groups});
-  }
-  generationGroups.set(g,laneGroups);
- }
- // Build a real parent -> child layout for each birth-family lane. Each parent
- // couple owns a horizontal child group; the couple is centered over that group.
- const familyLaneWidths=new Map(),unitX=new Map(),unitWidths=new Map();
- const layoutGap=42;
+ const generationGroups=new Map(),unitX=new Map(),unitWidths=new Map(),parentUnitsByChild=new Map();
+ const layoutGap=58;
  for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
- const familyIndexes=[...new Set(units.map(u=>u.familyIndex))];
- for(const familyIndex of familyIndexes){
-  const laneUnits=units.filter(u=>u.familyIndex===familyIndex),laneIds=new Set(laneUnits.map(u=>u.id));
-  const childrenByParent=new Map(),hasLaneParent=new Set();
-  for(const childUnit of laneUnits){
-   const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
-   if(parentUnitIds.length===1){const pid=parentUnitIds[0];if(!childrenByParent.has(pid))childrenByParent.set(pid,[]);childrenByParent.get(pid).push(childUnit);hasLaneParent.add(childUnit.id)}
-  }
-  const sortedChildren=list=>[...list].sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});
-  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;return Math.max(unitWidths.get(unit.id)||176,total)};
-  const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
-  let cursor=0;
-  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+layoutGap}}};
-  for(const root of roots){const w=subtreeWidth(root);place(root,cursor);cursor+=w+layoutGap}
-  // Keep any disconnected or cross-family member visible without overlapping the main branch.
-  for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
-  familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
+ for(const unit of units){
+  const parentIds=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{})))];
+  const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unit.id))];
+  parentUnitsByChild.set(unit.id,parentUnitIds);
  }
- const maxGen=Math.max(0,...[...generations.keys()]);let out='';
+ const birthOrder=(a,b)=>{
+  const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);
+  if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;
+  return String(a.primary.name||'').localeCompare(String(b.primary.name||''));
+ };
+ const maxGen=Math.max(0,...[...generations.keys()]);
+ let globalWidth=360;
+ // Repeated barycentre ordering keeps children of the same couple together
+ // and places a cross-family married pair between its two parent branches.
+ for(let pass=0;pass<4;pass++){
+  for(let g=0;g<=maxGen;g++){
+   const list=[...(generations.get(g)||[])];
+   const groups=new Map();
+   for(const unit of list){
+    const parentIds=parentUnitsByChild.get(unit.id)||[];
+    const key=parentIds.length?parentIds.slice().sort().join('|'):'root:'+String(unit.familyIndex);
+    if(!groups.has(key))groups.set(key,{key,parentIds,units:[]});
+    groups.get(key).units.push(unit);
+   }
+   const orderedGroups=[...groups.values()];
+   orderedGroups.forEach(group=>group.units.sort(birthOrder));
+   orderedGroups.sort((a,b)=>{
+    const center=group=>{
+     const xs=group.parentIds.map(id=>unitX.get(id)).filter(Number.isFinite);
+     return xs.length?xs.reduce((sum,x)=>sum+x,0)/xs.length:
+      Math.min(...group.units.map(u=>Number.isFinite(u.familyIndex)?u.familyIndex:999))*100000+
+      String(group.units[0]?.primary?.name||'').charCodeAt(0);
+    };
+    return center(a)-center(b);
+   });
+   let cursor=24;
+   for(const group of orderedGroups){
+    for(const unit of group.units){
+     const width=unitWidths.get(unit.id)||176;
+     unitX.set(unit.id,cursor+width/2);
+     cursor+=width+layoutGap;
+    }
+   }
+   globalWidth=Math.max(globalWidth,cursor+24);
+   generationGroups.set(g,[{familyIndex:0,groups:orderedGroups.map(group=>group.units)}]);
+  }
+ }
+ let out='';
  for(let g=0;g<=maxGen;g++){
-  const lanes=generationGroups.get(g)||[];
-  const row=lanes.map(lane=>{
-   const cards=lane.groups.flat().map(unit=>{
-    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
-    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
-    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
-   }).join('');
-   // The same relationship-derived x positions are reused in every generation row.
-   const laneWidth=familyLaneWidths.get(lane.familyIndex)||360;
-   return `<div class="family-generation-lane" data-family-index="${lane.familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
+  const lane=generationGroups.get(g)?.[0];
+  if(!lane)continue;
+  const cards=lane.groups.flat().map(unit=>{
+   const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
+   const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
+   return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
   }).join('');
-  if(row)out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row">${row}</div></div>`;
+  out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row"><div class="family-generation-lane" data-family-index="0" style="width:${globalWidth}px;min-width:${globalWidth}px"><div class="family-lane-cards" style="width:${globalWidth}px">${cards}</div></div></div></div>`;
  }
  $('tree').innerHTML=people.length?out:`<div class="empty"><strong>Your family story starts here</strong>Add the first family member to begin building your tree.</div>`;
  $('total').textContent=people.length;$('gens').textContent=people.length?maxGen+1:0;
