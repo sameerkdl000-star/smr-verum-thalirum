@@ -212,7 +212,11 @@ function renderTree(){
     .sort((a,b)=>a.familyIndex-b.familyIndex||String(a.id).localeCompare(String(b.id)));
    const primary=ordered[0].person,partner=ordered[1].person;
    const pair=ordered.map(x=>x.id);
-   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex:998,crossMarriage:true};
+   // Put the couple in the midpoint lane between their two birth families.
+   // This leaves each spouse's siblings in their own family lane and prevents
+   // the married pair from being pushed to the far end of the tree.
+   const familyIndex=(ordered[0].familyIndex+ordered[1].familyIndex)/2;
+   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex,crossMarriage:true};
    units.push(unit);
    pair.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    crossMarriageLinks.push(pair);
@@ -222,7 +226,10 @@ function renderTree(){
   // Prefer the spouse with parent data as the unit anchor, otherwise retain entry order.
   let primary=p,partner=sp;if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
   const lineageIndexes=[...new Set(perPersonLineages.flat())];const familyIndex=lineageIndexes.length>1?998:(lineageIndexes[0]??999);
-  const unit={id:primary.id,primary,partner,personIds:ids,familyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
+  const arrangedFamilyIndex=lineageIndexes.length>1
+   ?lineageIndexes.reduce((sum,index)=>sum+index,0)/lineageIndexes.length
+   :familyIndex;
+  const unit={id:primary.id,primary,partner,personIds:ids,familyIndex:arrangedFamilyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
  }
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
