@@ -675,6 +675,7 @@ function applyTreeZoom(){
  const size=measureTree();
  tree.style.transform=`scale(${treeZoom})`;
  tree.style.transformOrigin="top left";
+ stage.style.padding="0px";
  stage.style.width=(size.w*treeZoom)+"px";
  stage.style.height=(size.h*treeZoom)+"px";
  stage.classList.toggle("centered",size.w*treeZoom<viewport.clientWidth-36);
@@ -705,39 +706,36 @@ function resetTreeZoom(){
 function zoomTreeToPerson(id,kind){
  const viewport=$("treeViewport"),tree=$("tree");
  if(!viewport||!tree)return;
-
- const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]"))
-  .find(el=>String(el.getAttribute("data-person"))===String(id));
-
+ const findCard=()=>Array.from(tree.querySelectorAll(".person[data-person]")).find(el=>String(el.getAttribute("data-person"))===String(id));
  const card=findCard();
- if(!card){
-  console.warn("Family search target is not present:",id);
-  return;
- }
+ if(!card){console.warn("Family search target is not present:",id);return;}
 
- // Measure the fitted tree, then enlarge it relative to its fitted size.
+ // Capture the selected card's natural position before fitting the tree.
+ tree.style.transform="none";
+ const tr=tree.getBoundingClientRect(),cr=card.getBoundingClientRect();
+ const targetX=cr.left-tr.left+cr.width/2,targetY=cr.top-tr.top+cr.height/2;
+
  fitTreeToFrame();
  const fittedZoom=treeZoom;
- treeZoom=Math.min(2.5,Math.max(0.65,fittedZoom*2.4));
+ treeZoom=Math.min(2.5,Math.max(.65,fittedZoom*2.4));
  applyTreeZoom();
 
- requestAnimationFrame(()=>{
-  requestAnimationFrame(()=>{
-   const currentCard=findCard();
-   if(!currentCard)return;
-
-   const cr=currentCard.getBoundingClientRect();
-   const vr=viewport.getBoundingClientRect();
-   const targetLeft=cr.left-vr.left+viewport.scrollLeft+cr.width/2-viewport.clientWidth/2;
-   const targetTop=cr.top-vr.top+viewport.scrollTop+cr.height/2-viewport.clientHeight/2;
-
-   viewport.scrollLeft=Math.max(0,targetLeft);
-   viewport.scrollTop=Math.max(0,targetTop);
-
-   currentCard.classList.add("x-pulse");
-   setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
-  });
- });
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const currentCard=findCard();if(!currentCard)return;
+  // Symmetric blank margins remove scroll-edge limits, allowing any
+  // selected member/branch—even at the far edges—to sit in the center.
+  const padX=Math.ceil(viewport.clientWidth/2),padY=Math.ceil(viewport.clientHeight/2);
+  const stage=$("treeStage"),size=measureTree();
+  if(stage){
+   stage.style.padding=padY+"px "+padX+"px";
+   stage.style.width=(size.w*treeZoom)+"px";
+   stage.style.height=(size.h*treeZoom)+"px";
+  }
+  viewport.scrollLeft=Math.max(0,targetX*treeZoom);
+  viewport.scrollTop=Math.max(0,targetY*treeZoom);
+  currentCard.classList.add("x-pulse");
+  setTimeout(()=>currentCard.classList.remove("x-pulse"),2200);
+ }));
 }
 window.zoomTreeToPerson=zoomTreeToPerson;
 
