@@ -122,3 +122,10 @@ main{min-width:0}
   color: #173d22 !important;
   background: #e6f1df !important;
 }
+
+/* Admin manual family-tree positioning */
+#tree.manual-arrange-active .generation-unit{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#tree.manual-arrange-active .generation-unit:active{cursor:grabbing}
+#manualArrangeToggle.gold{background:#d8b45c!important;color:#2e2615!important;border-color:#b58a2f!important}
+#treeActionToolbar #manualArrangeToggle,#treeActionToolbar #manualArrangeReset{white-space:nowrap}
+@media(max-width:650px){#treeActionToolbar .actions{flex-wrap:wrap}#treeActionToolbar #manualArrangeToggle,#treeActionToolbar #manualArrangeReset{font-size:11px;padding:7px 9px}}
