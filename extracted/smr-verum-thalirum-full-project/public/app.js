@@ -204,7 +204,10 @@ function renderTree(){
  const units=[],personToUnit=new Map(),used=new Set(),crossMarriageLinks=[];
  for(const p of people){if(used.has(p.id))continue;const sid=spouseMap.get(p.id),sp=sid?byId.get(sid):null;const ids=sp?[p.id,sp.id]:[p.id];
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
-  const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
+  const personParents=parentIdsOf(p),spouseParents=sp?parentIdsOf(sp):[];
+  // Detect cross-family marriage at every generation from the immediate parent
+  // groups, not only from the two original root-family lineages.
+  const isCrossMarriage=!!sp&&personParents.length>0&&spouseParents.length>0&&!personParents.some(id=>spouseParents.includes(id));
   if(isCrossMarriage){
    // Keep a cross-family married pair together in one visual couple unit.
    // Each spouse's own parent links remain attached to their birth family.
