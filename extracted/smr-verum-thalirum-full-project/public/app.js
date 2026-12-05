@@ -667,6 +667,35 @@ function measureTree(){const tree=$("tree");tree.style.transform="none";const r=
 function applyTreeZoom(){const tree=$("tree"),stage=$("treeStage"),viewport=$("treeViewport");const size=measureTree();tree.style.transform=`scale(${treeZoom})`;tree.style.transformOrigin="top left";stage.style.width=(size.w*treeZoom)+"px";stage.style.height=(size.h*treeZoom)+"px";stage.classList.toggle("centered",size.w*treeZoom<viewport.clientWidth-36);$("zoomLabel").textContent=Math.round(treeZoom*100)+"%";{const vh=Math.round(Math.min(Math.max(size.h*treeZoom+34,240),window.innerHeight*(document.fullscreenElement?.92:.72)));if(!document.fullscreenElement)viewport.style.height=vh+"px"}requestAnimationFrame(()=>{if(treeLinkState)drawTreeLinks(treeLinkState.generationGroups,treeLinkState.personToUnit,treeLinkState.byId,treeLinkState.crossMarriageLinks)});}
 function fitTreeToFrame(){const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;const size=measureTree();const availableW=Math.max(240,viewport.clientWidth-42),availableH=document.fullscreenElement?Math.max(300,window.innerHeight-210):Math.max(280,Math.min(window.innerHeight*.68,680));treeZoom=Math.min(1,availableW/size.w,availableH/size.h);treeZoom=Math.max(.03,treeZoom);applyTreeZoom();viewport.scrollLeft=0;}
 function resetTreeZoom(){treeZoom=1;applyTreeZoom();const viewport=$("treeViewport");viewport.scrollLeft=0;}
+function zoomTreeToPerson(id,kind){
+ const viewport=$("treeViewport"),tree=$("tree");if(!viewport||!tree)return;
+ const card=Array.from(tree.querySelectorAll('.person[data-person]')).find(el=>String(el.getAttribute('data-person'))===String(id));
+ if(!card){console.warn('Family search target is not present in the rendered tree:',id);return;}
+ const oldZoom=treeZoom||1,rect=card.getBoundingClientRect(),vp=viewport.getBoundingClientRect();
+ const contentX=(rect.left-vp.left+viewport.scrollLeft+rect.width/2)/oldZoom;
+ const contentY=(rect.top-vp.top+viewport.scrollTop+rect.height/2)/oldZoom;
+ const desired=kind==='branch'?Math.min(1.15,Math.max(.55,oldZoom*1.12)):Math.min(2.2,Math.max(.8,oldZoom*1.75));
+ treeZoom=desired;applyTreeZoom();
+ requestAnimationFrame(()=>{
+  viewport.scrollLeft=Math.max(0,contentX*treeZoom-viewport.clientWidth/2);
+  viewport.scrollTop=kind==='branch'?0:Math.max(0,contentY*treeZoom-viewport.clientHeight/2);
+  card.classList.add('x-pulse');setTimeout(()=>card.classList.remove('x-pulse'),2200);
+ });
+}
+window.showFamilySearchResult=function(kind,id){
+ if(!id)return;
+ const nav=document.querySelector('.navbtn[data-page="tree"]');
+ if(nav&&!nav.classList.contains('active'))nav.click();
+ if(kind==='branch'){
+  branchRootId=id;
+  const sel=$("branchMemberSelect");if(sel)sel.value=id;
+ }else{
+  branchRootId="";
+  const sel=$("branchMemberSelect");if(sel)sel.value="";
+ }
+ render();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>zoomTreeToPerson(id,kind==='branch'?'branch':'member')));
+};
 async function toggleTreeFullscreen(){
  const target=$("treeViewport");
  try{
