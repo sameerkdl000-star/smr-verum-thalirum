@@ -198,14 +198,14 @@ let manualArrangeEnabled=false;
 const MANUAL_LAYOUT_KEY='ourFamilyManualTreeLayout';
 function readManualTreeLayout(){try{return JSON.parse(localStorage.getItem(MANUAL_LAYOUT_KEY)||'{}')||{}}catch(e){return {}}}
 function ensureManualArrangeControls(){
- const toolbar=document.querySelector('#treeView .toolbar')||document.querySelector('#treeView .toolbar:first-child')||document.querySelector('#treeView .toolbar');
+ const toolbar=document.getElementById('treeActionToolbar');
  if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
- const fit=toolbar.querySelector('#fitIcon')||toolbar.querySelector('#treeFullscreen');
+ const actions=toolbar.querySelector('.actions')||toolbar;const fit=actions.querySelector('#fitIcon')||actions.querySelector('#treeFullscreen');
  const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
  toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';document.getElementById('tree').classList.toggle('manual-arrange-active',manualArrangeEnabled);};
  const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
- reset.onclick=()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;localStorage.removeItem(MANUAL_LAYOUT_KEY);manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();};
- if(fit&&fit.parentNode===toolbar){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else toolbar.append(toggle,reset);
+ reset.onclick=()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;localStorage.setItem(MANUAL_LAYOUT_KEY,'{}');manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();};
+ if(fit&&fit.parentNode===actions){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else actions.append(toggle,reset);
 }
 function enableManualTreeDragging(){
  const tree=document.getElementById('tree');if(!tree||tree.dataset.manualDragBound)return;tree.dataset.manualDragBound='1';
@@ -228,7 +228,7 @@ function enableManualTreeDragging(){
   const layout=readManualTreeLayout();layout[drag.id]=Math.max(0,parseFloat(drag.unit.style.left)||0);
   localStorage.setItem(MANUAL_LAYOUT_KEY,JSON.stringify(layout));
   drag=null;
-  if(window.treeLinkState)requestAnimationFrame(()=>{const z=window.__treeZoom||1;const evt=new Event('manual-layout-saved');tree.dispatchEvent(evt);});
+  if(window.treeLinkState)requestAnimationFrame(()=>drawTreeLinks(window.treeLinkState.generationGroups,window.treeLinkState.personToUnit,window.treeLinkState.byId,window.treeLinkState.crossMarriageLinks));
   const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Layout saved';
  };
  tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);
@@ -737,7 +737,7 @@ function measureTree(){
 function applyTreeZoom(){
  const tree=$("tree"),stage=$("treeStage"),viewport=$("treeViewport");
  if(!tree||!stage||!viewport)return;
- const size=measureTree();
+ const size=measureTree();window.__treeZoom=treeZoom;
  tree.style.transform=`scale(${treeZoom})`;
  tree.style.transformOrigin="top left";
  stage.style.padding="0px";
