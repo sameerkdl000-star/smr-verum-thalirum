@@ -192,6 +192,47 @@ function branchPeopleFrom(rootId){
  return people.filter(p=>included.has(p.id));
 }
 function refreshBranchSelector(){const sel=$("branchMemberSelect");if(!sel)return;const old=branchRootId;sel.innerHTML='<option value="">Select a member</option>'+peopleByName().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.nickname?` (${esc(p.nickname)})`:''}</option>`).join('');if(people.some(p=>p.id===old))sel.value=old;else if(old)branchRootId="";}
+
+// Admin-only manual tree layout. Saved positions sync through the shared server KV store.
+let manualArrangeEnabled=false;
+const MANUAL_LAYOUT_KEY='ourFamilyManualTreeLayout';
+function readManualTreeLayout(){try{return JSON.parse(localStorage.getItem(MANUAL_LAYOUT_KEY)||'{}')||{}}catch(e){return {}}}
+function ensureManualArrangeControls(){
+ const toolbar=document.querySelector('#treeView .toolbar')||document.querySelector('#treeView .toolbar:first-child')||document.querySelector('#treeView .toolbar');
+ if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
+ const fit=toolbar.querySelector('#fitIcon')||toolbar.querySelector('#treeFullscreen');
+ const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
+ toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';document.getElementById('tree').classList.toggle('manual-arrange-active',manualArrangeEnabled);};
+ const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
+ reset.onclick=()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;localStorage.removeItem(MANUAL_LAYOUT_KEY);manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();};
+ if(fit&&fit.parentNode===toolbar){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else toolbar.append(toggle,reset);
+}
+function enableManualTreeDragging(){
+ const tree=document.getElementById('tree');if(!tree||tree.dataset.manualDragBound)return;tree.dataset.manualDragBound='1';
+ let drag=null;
+ tree.addEventListener('pointerdown',e=>{
+  if(window.FT_ROLE!=='admin'||!manualArrangeEnabled)return;
+  const unit=e.target.closest('.generation-unit');if(!unit||e.target.closest('button,a,input,select,textarea'))return;
+  e.preventDefault();e.stopPropagation();
+  const r=unit.getBoundingClientRect();drag={unit,id:unit.dataset.unit,startX:e.clientX,left:parseFloat(unit.style.left)||0,pointerId:e.pointerId};
+  try{unit.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ tree.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  e.preventDefault();const dx=(e.clientX-drag.startX)/(window.__treeZoom||1);const next=Math.max(0,drag.left+dx);
+  drag.unit.style.left=next+'px';
+  const lane=drag.unit.closest('.family-generation-lane');if(lane){const cards=lane.querySelector('.family-lane-cards');if(cards)cards.style.width=Math.max(parseFloat(cards.style.width)||0,next+420)+'px';lane.style.width=Math.max(parseFloat(lane.style.width)||0,next+444)+'px';lane.style.minWidth=lane.style.width}
+ });
+ const finish=e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const layout=readManualTreeLayout();layout[drag.id]=Math.max(0,parseFloat(drag.unit.style.left)||0);
+  localStorage.setItem(MANUAL_LAYOUT_KEY,JSON.stringify(layout));
+  drag=null;
+  if(window.treeLinkState)requestAnimationFrame(()=>{const z=window.__treeZoom||1;const evt=new Event('manual-layout-saved');tree.dispatchEvent(evt);});
+  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Layout saved';
+ };
+ tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);
+}
 function renderTree(){
  const allPeople=people;
  if(branchRootId)people=branchPeopleFrom(branchRootId);
@@ -308,11 +349,13 @@ function renderTree(){
   const row=lanes.map(lane=>{
    const cards=lane.groups.flat().map(unit=>{
     const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
-    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2;
-    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${center-unitWidth/2}px;width:${unitWidth}px">${couple}</div>`;
+    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2,savedLayout=readManualTreeLayout(),left=Number.isFinite(savedLayout[unit.id])?savedLayout[unit.id]:center-unitWidth/2;
+    return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${left}px;width:${unitWidth}px">${couple}</div>`;
    }).join('');
    // The same relationship-derived x positions are reused in every generation row.
-   const laneWidth=familyLaneWidths.get(lane.familyIndex)||360;
+   const baseLaneWidth=familyLaneWidths.get(lane.familyIndex)||360;
+   const saved=readManualTreeLayout();const maxSavedRight=lane.groups.flat().reduce((m,u)=>Math.max(m,(Number.isFinite(saved[u.id])?saved[u.id]:(unitX.get(u.id)||0)-(unitWidths.get(u.id)||176)/2)+(unitWidths.get(u.id)||176)+24),0);
+   const laneWidth=Math.max(baseLaneWidth,maxSavedRight+24);
    return `<div class="family-generation-lane" data-family-index="${lane.familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
   }).join('');
   if(row)out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row">${row}</div></div>`;
@@ -321,6 +364,8 @@ function renderTree(){
  $('total').textContent=people.length;$('gens').textContent=people.length?maxGen+1:0;
  // Store the exact relationship graph; connectors are drawn after zoom/layout settles.
  treeLinkState={generationGroups,personToUnit,byId,crossMarriageLinks};
+ window.treeLinkState=treeLinkState;window.__treeZoom=treeZoom||1;
+ ensureManualArrangeControls();enableManualTreeDragging();
  people=allPeople;
 }
 function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[]){
