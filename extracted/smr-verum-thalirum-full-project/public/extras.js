@@ -148,11 +148,12 @@
     return null;
   }
   function openRelation() {
-    var m = modal('Relationship Finder', '<p class="xm-p">Search by name or nickname to choose two family members.</p>' +
+    var m = modal('Relationship Finder', '<p class="xm-p">Search by name or nickname to choose two family members.</p>' + '<div id="xrStatus" class="xr-search-empty">Relationship Finder ready. Loading family members...</div>' +
       '<div class="xr-search-grid"><div class="xr-search-box"><label for="xrAQuery">First Member</label><input id="xrAQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrAResults" class="xr-search-results" hidden></div><div id="xrAChosen" class="xr-chosen">No member selected</div></div>' +
       '<div class="xr-search-box"><label for="xrBQuery">Second Member</label><input id="xrBQuery" type="search" placeholder="Search name or nickname..." autocomplete="off"><div id="xrBResults" class="xr-search-results" hidden></div><div id="xrBChosen" class="xr-chosen">No member selected</div></div></div><div id="xrDetails" class="xr-details"></div><div id="xrOut" class="xm-res"></div>', true);
     var selectedA = '', selectedB = '', out = m.body.querySelector('#xrOut');
     var details = m.body.querySelector('#xrDetails');
+    var status = m.body.querySelector('#xrStatus');
 
     function currentPeople() {
       // Use the same live member source used by the other Extras features.
@@ -206,21 +207,30 @@
       var results = m.body.querySelector('#' + prefix + 'Results');
       var chosen = m.body.querySelector('#' + prefix + 'Chosen');
       function draw() {
-        var all = currentPeople();
-        var q = String(input.value || '').trim().toLocaleLowerCase();
-        var hits = all.filter(function(p) {
-          return [p.name, p.nickname].some(function(v) { return String(v || '').toLocaleLowerCase().indexOf(q) >= 0; });
-        }).sort(function(a,b) { return String(a.name || '').localeCompare(String(b.name || '')); }).slice(0,100);
-        results.innerHTML = hits.length ? hits.map(function(p) {
-          var father = personById(p.father), mother = personById(p.mother);
-          var meta = [p.nickname ? 'Nickname: ' + p.nickname : '', p.gender || '', living(p),
-            father ? 'Father: ' + nameOf(father) : '', mother ? 'Mother: ' + nameOf(mother) : ''].filter(Boolean).join(' · ');
-          return '<button type="button" class="xr-search-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(nameOf(p)) + '</strong><small>' + esc(meta) + '</small></button>';
-        }).join('') : '<div class="xr-search-empty">' + (all.length ? 'പേര് കണ്ടെത്താനായില്ല' : 'Family Members വിവരങ്ങൾ ലഭ്യമല്ല') + '</div>';
-        results.hidden = false;
+        try {
+          var all = currentPeople();
+          var q = String(input.value || '').trim().toLocaleLowerCase();
+          var hits = all.filter(function(p) {
+            return [p.name, p.nickname].some(function(v) { return String(v || '').toLocaleLowerCase().indexOf(q) >= 0; });
+          }).sort(function(a,b) { return String(a.name || '').localeCompare(String(b.name || '')); }).slice(0,100);
+          results.innerHTML = hits.length ? hits.map(function(p) {
+            var father = personById(p.father), mother = personById(p.mother);
+            var meta = [p.nickname ? 'Nickname: ' + p.nickname : '', p.gender || '', living(p),
+              father ? 'Father: ' + nameOf(father) : '', mother ? 'Mother: ' + nameOf(mother) : ''].filter(Boolean).join(' · ');
+            return '<button type="button" class="xr-search-item" data-person-id="' + esc(p.id) + '"><strong>' + esc(nameOf(p)) + '</strong><small>' + esc(meta) + '</small></button>';
+          }).join('') : '<div class="xr-search-empty">' + (all.length ? 'പേര് കണ്ടെത്താനായില്ല' : 'Family Members വിവരങ്ങൾ ലഭ്യമല്ല') + '</div>';
+          results.hidden = false;
+          if (status) status.textContent = 'Search active · ' + all.length + ' family members · ' + hits.length + ' matches';
+        } catch (err) {
+          results.innerHTML = '<div class="xr-search-empty">Search error: ' + esc(err && err.message ? err.message : err) + '</div>';
+          results.hidden = false;
+          if (status) status.textContent = 'Search could not complete. See message below.';
+          console.error('Relationship Finder search error:', err);
+        }
       }
       input.addEventListener('input', draw);
       input.addEventListener('focus', draw);
+      draw();
       results.addEventListener('click', function(e) {
         var item = e.target.closest('[data-person-id]');
         if (!item) return;
