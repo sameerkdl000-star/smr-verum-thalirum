@@ -240,7 +240,7 @@ function ensureManualArrangeControls(){
  if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
  const actions=toolbar.querySelector('.actions')||toolbar;const fit=actions.querySelector('#fitIcon')||actions.querySelector('#treeFullscreen');
  const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
- toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';document.getElementById('tree').classList.toggle('manual-arrange-active',manualArrangeEnabled);};
+ toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction=manualArrangeEnabled?'none':'';};
  const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
  reset.onclick=async()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;setManualTreeLayout({units:{},people:{}});manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();await saveManualTreeLayout();};
  if(fit&&fit.parentNode===actions){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else actions.append(toggle,reset);
@@ -252,6 +252,7 @@ function enableManualTreeDragging(){
   if(window.FT_ROLE!=='admin'||!manualArrangeEnabled)return;
   const person=e.target.closest('.person[data-person]');
   const unit=e.target.closest('.generation-unit');if(!unit||e.target.closest('button,a,input,select,textarea'))return;
+  if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();e.stopPropagation();
   if(person){
    const id=person.dataset.person,offset=Number(manualTreeLayout.people[id])||0;
@@ -259,7 +260,7 @@ function enableManualTreeDragging(){
   }else{
    drag={kind:'unit',element:unit,id:unit.dataset.unit,startX:e.clientX,left:parseFloat(unit.style.left)||0,pointerId:e.pointerId};
   }
-  try{(drag.element).setPointerCapture(e.pointerId)}catch(_){}
+  try{tree.setPointerCapture(e.pointerId)}catch(_){}
  });
  tree.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.pointerId)return;
@@ -282,7 +283,7 @@ function enableManualTreeDragging(){
   const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saving shared layout…';
   await saveManualTreeLayout();
  };
- tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);
+ tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);tree.addEventListener('lostpointercapture',finish);
 }
 function renderTree(){
  const allPeople=people;
