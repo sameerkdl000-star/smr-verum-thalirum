@@ -206,14 +206,15 @@ function renderTree(){
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
   const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
   if(isCrossMarriage){
-   // Place spouses from different birth families together as one couple unit
-   // in a shared marriage lane, while keeping each person's own parent links.
-   let primary=p,partner=sp;
-   if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
-   const pair=ids.slice();
-   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex:998,crossMarriage:true};
+   // Keep the cross-branch couple in a bridge lane between both birth families.
+   // Order the cards by their original family lane: left-side family first.
+   const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))
+    .sort((a,b)=>a.familyIndex-b.familyIndex||String(a.id).localeCompare(String(b.id)));
+   const primary=ordered[0].person,partner=ordered[1].person;
+   const pair=ordered.map(x=>x.id);
+   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex:998,crossMarriage:true};
    units.push(unit);
-   ids.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
+   pair.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    crossMarriageLinks.push(pair);
    continue;
   }
@@ -252,7 +253,10 @@ function renderTree(){
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
-  for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>a[0]-b[0])){
+  const crossFamilyIndexes=[...new Set(units.filter(u=>u.crossMarriage).flatMap(u=>u.personIds.flatMap(id=>rootFamilyIndexes(byId.get(id)))) )].sort((a,b)=>a-b);
+  const crossLanePosition=crossFamilyIndexes.length>1?(crossFamilyIndexes[0]+crossFamilyIndexes[crossFamilyIndexes.length-1])/2:998;
+  const laneOrder=index=>index===998?crossLanePosition:index;
+  for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>laneOrder(a[0])-laneOrder(b[0])||a[0]-b[0])){
    const pending=new Set(lane),groups=[];
    while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
     group.sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});groups.push(group)
