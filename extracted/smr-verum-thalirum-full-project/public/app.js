@@ -725,12 +725,8 @@ function zoomTreeToPerson(id,kind){
   // Symmetric blank margins remove scroll-edge limits, allowing any
   // selected member/branch—even at the far edges—to sit in the center.
   const padX=Math.ceil(viewport.clientWidth/2),padY=Math.ceil(viewport.clientHeight/2);
-  const stage=$("treeStage"),size=measureTree();
-  if(stage){
-   stage.style.padding=padY+"px "+padX+"px";
-   stage.style.width=(size.w*treeZoom)+"px";
-   stage.style.height=(size.h*treeZoom)+"px";
-  }
+  const stage=$("treeStage");
+  if(stage)stage.style.padding=padY+"px "+padX+"px";
   viewport.scrollLeft=Math.max(0,targetX*treeZoom);
   viewport.scrollTop=Math.max(0,targetY*treeZoom);
   currentCard.classList.add("x-pulse");
