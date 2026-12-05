@@ -715,7 +715,7 @@ function zoomTreeToPerson(id,kind){
  viewport.style.scrollBehavior="auto";
  fitTreeToFrame();
  const fittedZoom=treeZoom;
- treeZoom=Math.min(2.5,Math.max(.65,fittedZoom*2.4));
+ treeZoom=Math.min(1.15,Math.max(.03,fittedZoom*1.22));
  applyTreeZoom();
 
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
