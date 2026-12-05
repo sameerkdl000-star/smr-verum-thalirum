@@ -155,20 +155,14 @@
     var details = m.body.querySelector('#xrDetails');
 
     function currentPeople() {
+      // Use the same live member source used by the other Extras features.
       try {
-        if (typeof window.FT_getPeople === 'function') {
-          var live = window.FT_getPeople();
-          if (Array.isArray(live) && live.length) return live;
-        }
-      } catch (e) {}
-      try { if (typeof people !== 'undefined' && Array.isArray(people) && people.length) return people; } catch (e) {}
-      try { if (Array.isArray(window.people) && window.people.length) return window.people; } catch (e) {}
-      try {
-        var saved = localStorage.getItem('ourFamilyMembers');
-        var parsed = saved ? JSON.parse(saved) : [];
-        if (Array.isArray(parsed)) return parsed;
-      } catch (e) {}
-      return [];
+        var list = P();
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        console.error('Relationship Finder could not read family members:', e);
+        return [];
+      }
     }
     function personById(id) {
       var all = currentPeople();
