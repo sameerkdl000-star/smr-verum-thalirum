@@ -295,10 +295,10 @@ html body .page-wave{margin-bottom:92px}
 html body #branchTools:before{content:"";position:absolute;left:0;top:0;bottom:0;width:40px;background:url(img/pl.png) left 2px top 8px/34px auto no-repeat;pointer-events:none}
 /* v29 home order: branches row, then panel (toolbar + tree), events, wave */
 html body #treeView>#branchTools{order:0!important;background:transparent!important;border:0!important;box-shadow:none!important;justify-content:center!important;gap:10px!important;margin:6px 0 10px!important;padding:6px 36px!important;min-height:92px}
-html body #treeView>.toolbar:first-child{order:1!important;margin:0!important;padding:12px 12px 4px!important;background:#fffdf2!important;border:1.5px solid #e2bd5a!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;justify-content:flex-start!important}
-html[data-theme=dark] body #treeView>.toolbar:first-child{background:#10261b!important}
-html body #treeView>.toolbar:first-child h2,html body #treeView>.toolbar:first-child #status{display:none!important}
-html body #treeView>.toolbar:first-child .actions{display:flex;gap:8px;flex-wrap:wrap}
+html body #treeView>#treeActionToolbar{order:1!important;margin:0!important;padding:12px 12px 4px!important;background:#fffdf2!important;border:1.5px solid #e2bd5a!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;justify-content:flex-start!important}
+html[data-theme=dark] body #treeView>#treeActionToolbar{background:#10261b!important}
+html body #treeView>#treeActionToolbar h2,html body #treeView>#treeActionToolbar #status{display:none!important}
+html body #treeView>#treeActionToolbar .actions{display:flex;gap:8px;flex-wrap:wrap}
 html body #treeView>#treeViewport{order:2!important;margin-top:0!important;border-top:0!important;border-radius:0 0 22px 22px!important}
 html body #treeView>#tomorrowEventNotice{order:3!important}
 html body #treeView>#smTreeBar{order:4!important}
