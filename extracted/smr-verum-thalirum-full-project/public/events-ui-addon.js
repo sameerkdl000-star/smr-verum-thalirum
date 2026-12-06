@@ -11,9 +11,9 @@ function start(){
  const key=d=>{const x=new Date(d);return isNaN(x)?"":x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
  function cat(e){
   if(e.source==="member")return "Family";
+  if(e.isIslamic)return "Islamic";
   if(e.categoryOther)return e.categoryOther;
   if(e.category)return e.category;
-  if(e.isIslamic)return "Islamic";
   if(e.source==="custom"&&e.kind!=="celebration")return "Family";
   if(e.source==="celebration"||e.kind==="celebration")return "Festival";
   return "Other";
@@ -29,7 +29,7 @@ function start(){
  .ft-events-extra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid #dce6d6;border-radius:12px;background:#f8fbf5}
  .ft-events-extra select,.ft-events-extra button{padding:9px 11px;border:1px solid #cbd5c3;border-radius:9px;background:#fff;color:#244b31;font:inherit}
  .ft-events-extra button.active{background:#174d35;color:#fff;border-color:#174d35}
- .ft-ev-help{flex-basis:100%;color:#667568;font-size:12px}
+ .ft-ev-help{flex-basis:100%;color:#667568;font-size:12px}\n .ft-ev-filters{display:none!important}
  .ft-events-calendar{background:#fff;border:1px solid #dce6d6;border-radius:14px;padding:12px;margin:12px 0;color:#244b31}
  .ft-cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
  .ft-cal-head button,.ft-cal-day{border:1px solid #dce6d6;border-radius:9px;background:#f8fbf5;padding:8px;color:#244b31}
