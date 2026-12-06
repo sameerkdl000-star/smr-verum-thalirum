@@ -1355,6 +1355,7 @@
       var fileName = (slug || 'family-greeting') + '-card.png';
       // Include actual member portrait(s) in family-event greeting cards.
       var portraits = Array.isArray(ev.folks) ? ev.folks.filter(function (p) { return p && p.photo; }).slice(0, 2) : [];
+      var eventPhotoUrl = (kind === 'celebration' || kind === 'custom') ? (ev.imageUrl || (window.FTEventArtwork && window.FTEventArtwork.imageFor(ev)) || '') : '';
       var photoJobs = portraits.map(function (p) {
         return new Promise(function (done) {
           var im = new Image();
@@ -1364,8 +1365,11 @@
           im.src = p.photo;
         });
       });
-      Promise.all(photoJobs).then(function (loaded) {
+      var eventPhotoJob = eventPhotoUrl ? new Promise(function(done){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){done(im);};im.onerror=function(){done(null);};im.src=eventPhotoUrl;}) : Promise.resolve(null);
+      Promise.all([Promise.all(photoJobs),eventPhotoJob]).then(function (parts) {
+        var loaded=parts[0], eventPhoto=parts[1];
         var pics = loaded.filter(Boolean);
+        if(eventPhoto){ctx.save();ctx.beginPath();ctx.arc(w/2,medY,82,0,Math.PI*2);ctx.clip();var hs=Math.max(164/eventPhoto.width,164/eventPhoto.height),hw=eventPhoto.width*hs,hh=eventPhoto.height*hs;ctx.drawImage(eventPhoto,w/2-hw/2,medY-hh/2,hw,hh);ctx.restore();ctx.save();ctx.strokeStyle=palette.accent;ctx.lineWidth=8;ctx.beginPath();ctx.arc(w/2,medY,87,0,Math.PI*2);ctx.stroke();ctx.restore();}
         function drawPortrait(im, x, y, radius) {
           ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip();
           var scale = Math.max((radius * 2) / im.width, (radius * 2) / im.height);
@@ -1375,10 +1379,10 @@
           ctx.save(); ctx.strokeStyle = palette.accent; ctx.lineWidth = 8;
           ctx.beginPath(); ctx.arc(x, y, radius + 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
-        if (pics.length > 1) {
+        if (!eventPhoto && pics.length > 1) {
           drawPortrait(pics[0], w / 2 - 78, medY, 68);
           drawPortrait(pics[1], w / 2 + 78, medY, 68);
-        } else if (pics.length === 1) {
+        } else if (!eventPhoto && pics.length === 1) {
           drawPortrait(pics[0], w / 2, medY, 78);
         }
         canvas.toBlob(function (blob) {
