@@ -401,7 +401,7 @@
       getDateForYear: makeMappedDate({ 2025: [10, 20], 2026: [11, 8], 2027: [10, 29], 2028: [10, 17], 2029: [11, 5], 2030: [10, 26] }, 10, 29)
     },
     {
-      id: 'kerala_piravi', title: 'Kerala Piravi', shortTitle: 'Kerala Piravi', mlTitle: 'കേരളപ്പിറവി',
+      id: 'kerala_piravi', title: 'Kerala Piravi', shortTitle: 'Kerala Piravi', mlTitle: 'കേരളപ്പിറവി', category: 'Kerala',
       greeting: 'Happy Kerala Piravi! · ഏവർക്കും കേരളപ്പിറവി ആശംസകൾ!',
       emoji: '🌴', theme: 'onam', isLunar: false, isIslamic: false,
       description: 'Celebrating our shared Kerala heritage, language, and cultural roots.',
@@ -413,7 +413,7 @@
       getDateForYear: makeFixedDate(11, 1)
     },
     {
-      id: 'independence_day', title: 'Independence Day', shortTitle: 'Independence Day', mlTitle: 'സ്വാതന്ത്ര്യ ദിനം',
+      id: 'independence_day', title: 'Independence Day', shortTitle: 'Independence Day', mlTitle: 'സ്വാതന്ത്ര്യ ദിനം', category: 'India',
       greeting: 'Happy Independence Day! · ഏവർക്കും സ്വാതന്ത്ര്യദിനാശംസകൾ!',
       emoji: '🇮🇳', theme: 'patriotic', isLunar: false, isIslamic: false,
       description: 'Honoring freedom, unity, and our nation’s heritage together as a family.',
@@ -425,7 +425,7 @@
       getDateForYear: makeFixedDate(8, 15)
     },
     {
-      id: 'republic_day', title: 'Republic Day', shortTitle: 'Republic Day', mlTitle: 'റിപ്പബ്ലിക് ദിനം',
+      id: 'republic_day', title: 'Republic Day', shortTitle: 'Republic Day', mlTitle: 'റിപ്പബ്ലിക് ദിനം', category: 'India',
       greeting: 'Happy Republic Day! · ഏവർക്കും റിപ്പബ്ലിക് ദിനാശംസകൾ!',
       emoji: '🇮🇳', theme: 'patriotic', isLunar: false, isIslamic: false,
       description: 'Celebrating constitutional unity, harmony, and shared civic values.',
@@ -467,7 +467,6 @@
     ['math_day_india','National Mathematics Day','ദേശീയ ഗണിതശാസ്ത്ര ദിനം','➗',12,22,'India'],
     // Kerala
     ['mannam_jayanti','Mannam Jayanti','മന്നം ജയന്തി','🌴',1,2,'Kerala'],
-    ['kerala_formation_day','Kerala Formation Day','കേരളപ്പിറവി','🌴',11,1,'Kerala'],
     // International days and awareness observances (fixed Gregorian dates)
     ['braille_day','World Braille Day','ലോക ബ്രെയിൽ ദിനം','📖',1,4,'International'],
     ['education_day','International Day of Education','അന്താരാഷ്ട്ര വിദ്യാഭ്യാസ ദിനം','🎓',1,24,'International'],
