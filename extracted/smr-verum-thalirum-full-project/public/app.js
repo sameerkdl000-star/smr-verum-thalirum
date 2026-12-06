@@ -671,7 +671,8 @@ function renderUpcomingEvents(){
  const events=allUpcomingEvents().filter(e=>{
   if(range!=="all"&&e.days>Number(range))return false;
   if(eventTypeFilter==="family"&&!(e.source==="member"||(e.source==="custom"&&e.kind!=="celebration")))return false;
-  if(eventTypeFilter==="festivals"&&!(e.source==="celebration"||e.kind==="celebration"))return false;
+  if(eventTypeFilter==="festivals"&&(!(e.source==="celebration"||e.kind==="celebration")||["International","India","Kerala","Awareness"].includes(e.category)))return false;
+  if(eventTypeFilter==="special"&&!["International","India","Kerala","Awareness"].includes(e.category))return false;
   if(eventTypeFilter==="islamic"&&!e.isIslamic)return false;
   if(q&&![e.name,e.shortTitle,e.mlTitle,e.member,e.category,e.categoryOther,e.place,e.description,e.hijriLabel,e.celebrationGreeting].some(v=>String(v||"").toLocaleLowerCase().includes(q)))return false;
   return true;
