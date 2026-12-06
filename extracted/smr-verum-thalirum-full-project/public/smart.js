@@ -723,14 +723,40 @@
 
   }
 
+  function autoBranchFromParents() {
+    const list = Array.isArray(people) ? people : [];
+    const byId = new Map(list.map(person => [String(person.id), person]));
+    const fatherId = $('father') ? String($('father').value || '') : '';
+    const motherId = $('mother') ? String($('mother').value || '') : '';
+    const parent = byId.get(fatherId) || byId.get(motherId);
+    if (!parent) return '';
+    if (parent.branch && String(parent.branch).trim()) return String(parent.branch).trim();
+    let root = parent, current = parent, seen = new Set();
+    while (current && !seen.has(String(current.id))) {
+      seen.add(String(current.id));
+      const nextId = current.father || current.mother || '';
+      const next = byId.get(String(nextId));
+      if (!next) break;
+      root = next; current = next;
+    }
+    const rootName = String(root.name || parent.name || '').trim();
+    return rootName ? rootName + ' Family' : '';
+  }
+  function refreshAutoBranchName() {
+    const field = $('smBranch');
+    if (!field) return;
+    const derived = autoBranchFromParents();
+    if (derived) field.value = derived;
+  }
   async function fillFormExtras(p) {
     injectFormFields();
     const set = (id, v) => { if ($(id)) $(id).value = v || ''; };
     ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr', 'smPlaceId'].forEach((i) => set(i, ''));
     updateCoordUi(null, null);
     $('smPriv').checked = false; $('smWaSame').checked = false; $('smWa').removeAttribute('readonly');
-    if (!p) return;
+    if (!p) { refreshAutoBranchName(); return; }
     set('smBlood', p.bloodGroup); set('smBranch', p.branch); set('smEng', p.engagementDate);
+    refreshAutoBranchName();
     applyStructuredToForm(p, true);
     updateCoordUi(p.lat, p.lng);
     try {
@@ -750,6 +776,13 @@
   function hookMemberForm() {
     const origOpen = window.openModal;
     window.openModal = function (p) { const r = origOpen.apply(this, arguments); fillFormExtras(p || null); return r; };
+    ['father','mother'].forEach(id => {
+      const field = $(id);
+      if (field && !field.dataset.branchAutoBound) {
+        field.dataset.branchAutoBound = '1';
+        field.addEventListener('change', refreshAutoBranchName);
+      }
+    });
     $('memberForm').addEventListener('submit', async () => {
       if (!$('memberId').value) $('memberId').value = crypto.randomUUID();
       const id = $('memberId').value;
