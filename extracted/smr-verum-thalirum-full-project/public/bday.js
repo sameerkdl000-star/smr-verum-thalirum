@@ -4,6 +4,42 @@
   'use strict';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2;
+  // Keep the first and last glyphs fully visible in celebration headings on narrow phones.
+  const titleFixStyle = document.createElement('style');
+  titleFixStyle.id = 'ft-celebration-title-visibility-fix';
+  titleFixStyle.textContent = `
+    .bd-main .bd-title {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: .08em .16em !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: .16em .28em .22em !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      overflow: visible !important;
+      line-height: 1.24 !important;
+      text-align: center !important;
+      overflow-wrap: normal !important;
+    }
+    .bd-main .bd-title .bd-w {
+      display: inline-block !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+      padding: .04em .09em .08em !important;
+      margin: 0 !important;
+    }
+    .bd-main .bd-title .bd-w > span {
+      display: inline-block !important;
+      overflow: visible !important;
+      text-indent: 0 !important;
+    }
+  `;
+  if (!document.getElementById(titleFixStyle.id)) document.head.appendChild(titleFixStyle);
   const WK = 'ourFamilyBdayWishes';
   const wishesAll = () => { try { const a = JSON.parse(localStorage.getItem(WK) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
