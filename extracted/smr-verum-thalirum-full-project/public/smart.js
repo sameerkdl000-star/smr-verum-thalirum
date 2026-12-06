@@ -592,9 +592,10 @@
   async function renderAlerts(sec) {
     const j = await api('GET', '/notifications');
     sec.innerHTML = `<div class="sm-head"><h2>🔔 Notifications</h2><div class="sm-actions"><button class="secondary" id="smRead">Mark all read</button><button class="secondary" id="smPush">Enable phone alerts</button></div></div>
+    ${isAdmin() ? '<div class="sm-actions"><button class="secondary" id="smLogins">Login History</button><button class="secondary" id="smOnline">Online Now</button><button class="secondary" id="smAudit">Last 24 Hours Activity</button><button class="secondary" id="smFailed">Failed Logins</button></div>' : ''}
     ${isAdmin() ? '<form class="sm-card sm-form" id="smAnn"><h3>📣 Announcement to family</h3><label>Title<input name="title" required maxlength="120"></label><label>Message<input name="body" maxlength="600"></label><div class="sm-actions"><button>Send announcement</button></div></form>' : ''}
     <ul class="sm-notes">${j.notifications.length ? j.notifications.map((n) => `<li class="${n.read ? '' : 'new'}"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${new Date(n.createdAt).toLocaleString()}</small></li>`).join('') : '<li class="muted">No notifications yet</li>'}</ul>
-    ${isAdmin() ? '<div class="sm-actions"><button class="secondary" id="smLogins">Login History</button><button class="secondary" id="smOnline">Online Now</button><button class="secondary" id="smAudit">Last 24 Hours Activity</button><button class="secondary" id="smFailed">Failed Logins</button></div>' : ''}`;
+`;
     sec.querySelector('#smRead').onclick = async () => { await api('POST', '/notifications/read'); renderAlerts(sec); };
     sec.querySelector('#smPush').onclick = enablePush;
     refreshBadge(j.unread);
