@@ -875,11 +875,11 @@ module.exports = function mountSmart({ app, getPool, needAuth, settings, saveSet
   }));
 
   api.get('/activity', adminOnly, wrap(async (req, res) => {
-    const r = await q('SELECT id, ts, who, role, text, label FROM activity_log ORDER BY ts DESC LIMIT 100');
+    const r = await q('SELECT id, ts, who, role, text, label FROM activity_log WHERE ts > now() - interval '24 hours' ORDER BY ts DESC LIMIT 500');
     res.json({ entries: r.rows });
   }));
   api.get('/audit', adminOnly, wrap(async (req, res) => {
-    const r = await q('SELECT id, ts, role, action, entity, entity_id, detail FROM audit_log ORDER BY ts DESC LIMIT 200');
+    const r = await q('SELECT id, ts, role, action, entity, entity_id, detail FROM audit_log WHERE ts > now() - interval '24 hours' ORDER BY ts DESC LIMIT 500');
     res.json({ entries: r.rows });
   }));
   api.delete('/activity/:id', adminOnly, wrap(async (req, res) => { await q('DELETE FROM activity_log WHERE id=$1', [Number(req.params.id) || 0]); res.json({ ok: true }); }));
