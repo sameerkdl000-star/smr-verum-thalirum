@@ -1175,6 +1175,14 @@
     if (theme === 'patriotic') {
       return { bgStart: '#173E2A', bgEnd: '#0B1D14', accent: '#F4A236', accentSoft: 'rgba(244,162,54,0.18)', textPrimary: '#FFFDF8', textMuted: '#D5E5D8', badgeBg: 'rgba(244,162,54,0.22)', badgeText: '#FDE68A', motif: 'sparkles' };
     }
+    if (theme === 'sports') return { bgStart:'#123B65', bgEnd:'#07182D', accent:'#F4C95D', accentSoft:'rgba(244,201,93,.18)', textPrimary:'#F4FAFF', textMuted:'#BBD3E8', badgeBg:'rgba(244,201,93,.2)', badgeText:'#FFE7A3', motif:'sports' };
+    if (theme === 'environment') return { bgStart:'#145B3B', bgEnd:'#062719', accent:'#9EDB75', accentSoft:'rgba(158,219,117,.18)', textPrimary:'#F3FFF0', textMuted:'#C5E5C0', badgeBg:'rgba(158,219,117,.2)', badgeText:'#DFFFC8', motif:'leaf' };
+    if (theme === 'education' || theme === 'reading' || theme === 'startup') return { bgStart:'#263A72', bgEnd:'#101A3A', accent:'#F5CE70', accentSoft:'rgba(245,206,112,.18)', textPrimary:'#FFFDF4', textMuted:'#CBD4F1', badgeBg:'rgba(245,206,112,.2)', badgeText:'#FFE9A8', motif:'book' };
+    if (theme === 'music' || theme === 'photography') return { bgStart:'#4B236A', bgEnd:'#1B1030', accent:'#E9B7FF', accentSoft:'rgba(233,183,255,.18)', textPrimary:'#FFF8FF', textMuted:'#DCC7E8', badgeBg:'rgba(233,183,255,.2)', badgeText:'#F6DFFF', motif:'creative' };
+    if (theme === 'food') return { bgStart:'#71351D', bgEnd:'#2C160E', accent:'#FFC66D', accentSoft:'rgba(255,198,109,.18)', textPrimary:'#FFF8EC', textMuted:'#F0D1B2', badgeBg:'rgba(255,198,109,.2)', badgeText:'#FFE0A8', motif:'food' };
+    if (theme === 'heart' || theme === 'family') return { bgStart:'#702B48', bgEnd:'#2A1020', accent:'#FFB4C8', accentSoft:'rgba(255,180,200,.18)', textPrimary:'#FFF5F7', textMuted:'#F0C9D5', badgeBg:'rgba(255,180,200,.2)', badgeText:'#FFDCE5', motif:'heart' };
+    if (theme === 'kerala') return { bgStart:'#14543A', bgEnd:'#09251A', accent:'#F4D06F', accentSoft:'rgba(244,208,111,.18)', textPrimary:'#FFFDF3', textMuted:'#D1E7D6', badgeBg:'rgba(244,208,111,.2)', badgeText:'#FFE9A8', motif:'kerala' };
+    if (theme === 'national') return { bgStart:'#17442F', bgEnd:'#102A45', accent:'#F2B34B', accentSoft:'rgba(242,179,75,.18)', textPrimary:'#FFFDF8', textMuted:'#D5E5E1', badgeBg:'rgba(242,179,75,.2)', badgeText:'#FFE0A1', motif:'flag' };
     return { bgStart: '#124027', bgEnd: '#081D12', accent: '#DFB64D', accentSoft: 'rgba(223,182,77,0.16)', textPrimary: '#FAF7EA', textMuted: '#C3DBC8', badgeBg: 'rgba(223,182,77,0.22)', badgeText: '#FCE394', motif: 'sparkles' };
   }
 
@@ -1320,10 +1328,44 @@
 
       var slug = (mainTitle + '-' + (ev.member || 'family')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
       var fileName = (slug || 'family-greeting') + '-card.png';
-      canvas.toBlob(function (blob) {
-        if (!blob) return reject(new Error('PNG encoding failed.'));
-        resolve({ blob: blob, dataUrl: canvas.toDataURL('image/png'), fileName: fileName });
-      }, 'image/png');
+      // Include actual member portrait(s) in family-event greeting cards.
+      var portraits = Array.isArray(ev.folks) ? ev.folks.filter(function (p) { return p && p.photo; }).slice(0, 2) : [];
+      var photoJobs = portraits.map(function (p) {
+        return new Promise(function (done) {
+          var im = new Image();
+          if (/^https?:/i.test(String(p.photo))) im.crossOrigin = 'anonymous';
+          im.onload = function () { done(im); };
+          im.onerror = function () { done(null); };
+          im.src = p.photo;
+        });
+      });
+      Promise.all(photoJobs).then(function (loaded) {
+        var pics = loaded.filter(Boolean);
+        function drawPortrait(im, x, y, radius) {
+          ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip();
+          var scale = Math.max((radius * 2) / im.width, (radius * 2) / im.height);
+          var dw = im.width * scale, dh = im.height * scale;
+          ctx.drawImage(im, x - dw / 2, y - dh / 2, dw, dh);
+          ctx.restore();
+          ctx.save(); ctx.strokeStyle = palette.accent; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.arc(x, y, radius + 5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        if (pics.length > 1) {
+          drawPortrait(pics[0], w / 2 - 78, medY, 68);
+          drawPortrait(pics[1], w / 2 + 78, medY, 68);
+        } else if (pics.length === 1) {
+          drawPortrait(pics[0], w / 2, medY, 78);
+        }
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error('PNG encoding failed.'));
+          resolve({ blob: blob, dataUrl: canvas.toDataURL('image/png'), fileName: fileName });
+        }, 'image/png');
+      }).catch(function () {
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error('PNG encoding failed.'));
+          resolve({ blob: blob, dataUrl: canvas.toDataURL('image/png'), fileName: fileName });
+        }, 'image/png');
+      });
     });
   }
 
