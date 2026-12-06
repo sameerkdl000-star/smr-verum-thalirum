@@ -633,6 +633,3 @@ html body #treeView #xtraBar .xb-search-field input.mdir-search::placeholder{
   opacity:1!important;
 }
 
-
-/* Profile photos: preserve the complete uploaded image */
-html body .mdir-av{object-fit:contain!important;background:#eef3e4}
