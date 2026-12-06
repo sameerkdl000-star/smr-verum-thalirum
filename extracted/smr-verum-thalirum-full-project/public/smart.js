@@ -362,7 +362,7 @@
   async function renderHome(sec) {
     let d = await api('GET', '/dashboard');
     d = mergeTodayCelebrations(d);
-    let acts = []; try { acts = (await api('GET', '/activity')).entries; } catch (e) { acts = []; }
+    let acts = []; if (isAdmin()) { try { acts = (await api('GET', '/activity')).entries; } catch (e) { acts = []; } }
     const ppl = (typeof people !== 'undefined' && Array.isArray(people)) ? people : [];
     const avatarFor = (nm) => { const n = String(nm || '').trim().toLowerCase(); const p = n && ppl.find((x) => String(x.name || '').trim().toLowerCase() === n || (x.nickname && String(x.nickname).trim().toLowerCase() === n) || String(x.name || '').trim().toLowerCase().split(' ')[0] === n); if (p && p.photo) return `<img class="sm-av" src="${esc(p.photo)}" alt="">`; const ini = (String(nm || '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2) || '?').toUpperCase(); return `<span class="sm-av sm-av-i">${esc(ini)}</span>`; };
     const logHtml = acts.length ? acts.slice(0, 25).map((x) => `<li class="sm-log">${avatarFor(x.who)}<div><span><b>${esc(x.who)}</b> ${esc(x.text)}${x.label ? ': <i>' + esc(x.label) + '</i>' : ''}${isAdmin() && x.id ? ` <button class="secondary sm-del" data-k="activity" data-id="${esc(x.id)}" type="button" aria-label="Delete this log">🗑</button>` : ''}</span><small>${new Date(x.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })}</small></div></li>`).join('') : '<li class="muted">Nothing yet. New additions will show here.</li>';
@@ -399,7 +399,7 @@
       <div class="sm-card"><h3>📖 Recent stories</h3><ul>${stories.length ? stories.map((s) => `<li><span>${esc(s.title || 'Story')}</span></li>`).join('') : '<li class="muted">No stories yet</li>'}</ul></div>
       <div class="sm-card wide"><h3>🖼️ Recent album photos</h3><div class="sm-thumbs">${albums.length ? albums.map((a) => `<img loading="lazy" alt="" src="${esc(a.photo || '')}">`).join('') : '<span class="muted">No photos yet</span>'}</div></div>
     </div>
-    <div class="sm-card sm-logs"><h3>🕘 Recent Logs</h3><ul>${logHtml}</ul></div>`;
+    ${isAdmin() ? `<div class="sm-card sm-logs"><h3>🕘 Recent Logs</h3><ul>${logHtml}</ul></div>` : ''}`;
     sec.querySelector('#smTheme').onclick = () => { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); renderHome(sec); };
     const openHomePicker = (kind, anchor) => {
       const previous = document.getElementById('smHomeMemberPicker'); if (previous) previous.remove();
