@@ -49,6 +49,12 @@ function start(){
  .ft-cal-results{margin-top:12px;border-top:1px solid #e5ebdf;padding-top:10px}
  .ft-cal-event{padding:10px;border-radius:9px;background:#f5f8f1;margin:7px 0;font-size:14px}
  @media(max-width:480px){.ft-cal-day{min-height:45px;padding:4px;font-size:12px}.ft-events-extra>*{max-width:100%}.ft-events-extra select{flex:1;min-width:150px}.ft-cal-grid{gap:3px}}
+ /* High-contrast selected-date results */
+ .ft-events-calendar .ft-cal-results{background:#123d2b!important;color:#fff4d6!important;border-top:1px solid #d8b45a!important;border-radius:10px;padding:12px;margin-top:12px}
+ .ft-events-calendar .ft-cal-results b,.ft-events-calendar .ft-cal-results p{color:#fff4d6!important}
+ .ft-events-calendar .ft-cal-event{background:#205b3d!important;border:1px solid #d8b45a!important;color:#fff4d6!important}
+ .ft-events-calendar .ft-cal-event b,.ft-events-calendar .ft-cal-event div,.ft-events-calendar .ft-cal-event small{color:#fff4d6!important}
+ .ft-events-calendar .ft-cal-day.selected{background:#c99d43!important;color:#173d2b!important;outline:2px solid #fff0bd!important;font-weight:800}
  `;document.head.appendChild(style);
  function update(){
   const list=events(),sel=controls.querySelector("select"),cats=["Family","Festival","Sports","India","Kerala","International","Awareness","Islamic","Other"];
