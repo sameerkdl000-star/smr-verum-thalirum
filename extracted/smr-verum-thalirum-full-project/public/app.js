@@ -240,7 +240,7 @@ function ensureManualArrangeControls(){
  if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
  const actions=toolbar.querySelector('.actions')||toolbar;const fit=actions.querySelector('#fitIcon')||actions.querySelector('#treeFullscreen');
  const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
- toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction='';};
+ toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction='pan-y';tree?.querySelectorAll('.person[data-person]').forEach(card=>{card.style.touchAction=manualArrangeEnabled?'none':'';card.style.cursor=manualArrangeEnabled?'grab':'';});};
  const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
  reset.onclick=async()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;setManualTreeLayout({units:{},people:{}});manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();await saveManualTreeLayout();};
  if(fit&&fit.parentNode===actions){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else actions.append(toggle,reset);
@@ -251,7 +251,7 @@ function enableManualTreeDragging(){
  tree.addEventListener('pointerdown',e=>{
   if(window.FT_ROLE!=='admin'||!manualArrangeEnabled)return;
   const person=e.target.closest('.person[data-person]');
-  const unit=e.target.closest('.generation-unit');if(!unit||e.target.closest('button,a,input,select,textarea'))return;
+  const unit=e.target.closest('.generation-unit');if(!person&&!unit)return;if(e.target.closest('button,a,input,select,textarea'))return;
   if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();e.stopPropagation();
   if(person){
@@ -291,7 +291,8 @@ function enableManualTreeDragging(){
   if(window.FT_ROLE!=='admin'||!manualArrangeEnabled||e.touches.length!==1)return;
   const person=e.target.closest('.person[data-person]');
   const unit=e.target.closest('.generation-unit');
-  if(!unit||e.target.closest('button,a,input,select,textarea'))return;
+  if(!person&&!unit)return;
+  if(e.target.closest('button,a,input,select,textarea'))return;
   const t=e.touches[0];
   if(person)touchDrag={kind:'person',element:person,id:person.dataset.person,startX:t.clientX,startY:t.clientY,offset:Number(manualTreeLayout.people[person.dataset.person])||0};
   else touchDrag={kind:'unit',element:unit,id:unit.dataset.unit,startX:t.clientX,startY:t.clientY,left:parseFloat(unit.style.left)||0};
