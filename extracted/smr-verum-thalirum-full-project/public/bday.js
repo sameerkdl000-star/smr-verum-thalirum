@@ -311,7 +311,7 @@
       <div class="bd-wishes-txt"><p class="en">${esc(wishEn)}</p><p class="ml">${esc(wishMl)}</p></div>
       <section class="ft-card-studio">
         <h4>🎴 1080×1350 Greeting Card Studio</h4>
-        ${isCel && e.celebrationId ? '<div class="ft-wish-photo-editor" style="margin:10px 0;padding:12px;border:1px solid #c99d43;border-radius:12px"><b>🖼️ Wish Photo Edit</b><p style="margin:6px 0;font-size:13px">ഈ ആഘോഷത്തിനുള്ള ചിത്രം Gallery-യിൽ നിന്ന് മാറ്റാം. മാറ്റം ഈ ദിനത്തിന് മാത്രം ബാധകമാണ്.</p><input type="file" id="ftWishPhotoInput" accept="image/*" data-ft-write="1"><button type="button" class="secondary" id="ftWishPhotoReset" data-ft-write="1">↩ പഴയ ചിത്രം തിരികെ</button><small id="ftWishPhotoStatus" role="status"></small></div>' : ''}
+        ${isCel && e.celebrationId && window.FT_ROLE === 'admin' ? '<div class="ft-wish-photo-editor" style="margin:10px 0;padding:12px;border:1px solid #c99d43;border-radius:12px"><b>🖼️ Wish Photo Edit</b><p style="margin:6px 0;font-size:13px">ഈ ആഘോഷത്തിനുള്ള ചിത്രം Gallery-യിൽ നിന്ന് മാറ്റാം. മാറ്റം ഈ ദിനത്തിന് മാത്രം ബാധകമാണ്.</p><input type="file" id="ftWishPhotoInput" accept="image/*" data-ft-write="1"><button type="button" class="secondary" id="ftWishPhotoReset" data-ft-write="1">↩ പഴയ ചിത്രം തിരികെ</button><small id="ftWishPhotoStatus" role="status"></small></div>' : ''}
         <img id="ftCardPreviewImg" class="ft-card-preview" alt="Greeting Card Preview" style="display:none">
         <div class="ft-card-actions">
           <button type="button" class="secondary" id="ftCardPreviewBtn" data-ft-read="1">🖼️ Preview Card</button>
