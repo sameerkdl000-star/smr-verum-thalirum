@@ -36,7 +36,7 @@ function esc(value){
 }
 function card(p){
  const avatar=p.photo
-  ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:105px;object-fit:cover">`
+  ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:105px;object-fit:contain;background:#f4f6ef">`
   : (p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤");
  const relation=autoRelation(p);
  return `<article class="person${livingStatus(p)==="Deceased"?" deceased":""}" data-person="${esc(p.id)}" >
@@ -470,7 +470,7 @@ function showMemberProfile(id){
  const rel=(label,personId)=>{const q=getById(personId);return profileValue(label,q?`<button type="button" class="secondary" data-profile-related="${esc(q.id)}" style="padding:4px 8px">${esc(q.name)}${q.nickname?` (${esc(q.nickname)})`:''}</button>`:'')};
  const siblings=siblingIdsOf(p).map(getById).filter(Boolean);
  const children=people.filter(x=>parentIdsOf(x).includes(p.id));
- const photo=p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" style="width:112px;height:112px;object-fit:cover;border-radius:18px;border:2px solid #dce5d5">`:`<div style="width:112px;height:112px;border-radius:18px;background:#edf3e9;display:grid;place-items:center;font-size:48px">${p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤"}</div>`;
+ const photo=p.photo?`<img data-profile-photo="${esc(p.id)}" src="${esc(p.photo)}" alt="${esc(p.name)}" title="ഫോട്ടോ വലുതായി കാണാൻ ക്ലിക്ക് ചെയ്യുക" style="width:112px;height:112px;object-fit:contain;object-position:center;background:#f4f6ef;border-radius:18px;border:2px solid #dce5d5;cursor:zoom-in">`:`<div style="width:112px;height:112px;border-radius:18px;background:#edf3e9;display:grid;place-items:center;font-size:48px">${p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤"}</div>`;
  const relationButtons=(arr)=>arr.length?arr.map(x=>`<button type="button" class="secondary" data-profile-related="${esc(x.id)}" style="margin:3px;padding:5px 9px">${esc(x.name)}${x.nickname?` (${esc(x.nickname)})`:''}</button>`).join(''):'<span style="color:#9aa395">Not added</span>';
  $("profileContent").innerHTML=`
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${photo}<div><div style="font-size:20px;font-weight:800;color:var(--green)">${esc(p.name||'Unnamed')}</div>${p.nickname?`<div style="color:#66745f">${esc(p.nickname)}</div>`:''}<div style="margin-top:6px">${esc(autoRelation(p))} · ${esc(livingStatus(p))}</div></div></div>
@@ -952,6 +952,8 @@ async function deletePerson(id){if(!confirm("ഈ കുടുംബാംഗത�
  if(cloud){await deleteDoc(doc(db,"familyMembers",id))}
  else{people=people.filter(p=>p.id!==id);people.forEach(p=>{if(p.father===id)p.father="";if(p.mother===id)p.mother="";if(p.spouse===id)p.spouse="";p.siblings=(p.siblings||[]).filter(x=>x!==id)});render()}}
 document.addEventListener("click",e=>{
+ const profilePhoto=e.target.closest("[data-profile-photo]");
+ if(profilePhoto){const member=getById(profilePhoto.dataset.profilePhoto);if(member?.photo){albumModalMemberId=member.id;albumModalPhotoId="";$("albumLargePhoto").src=member.photo;$("albumLargeTitle").textContent=member.name||"Profile Photo";$("albumLargeInfo").textContent="Profile Photo";$("albumPhotoModal").classList.add("show");}return;}
  const related=e.target.closest("[data-profile-related]");
  if(related){showMemberProfile(related.dataset.profileRelated);return;}
  const personCard=e.target.closest(".person[data-person]");
