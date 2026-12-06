@@ -250,7 +250,7 @@
     const ws = wishesAll().filter((w) => w.key === wishKey);
 
     const frame = isCel
-      ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;padding:0"><img src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion">${esc(d.emoji)}</div>`)
+      ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;padding:0"><img data-ft-celebration-photo src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion">${esc(d.emoji)}</div>`)
       : (d.folks.length > 1
         ? `<div class="bd-pair">${d.folks.map((f) => `<div class="bd-frame small"><div class="bd-ring"></div>${face(f, 'bd-photo')}</div>`).join('<span class="bd-heart">♥</span>')}</div>`
         : `<div class="bd-frame"><div class="bd-ring"></div>${face(d.p, 'bd-photo')}<i class="bd-spark s1"></i><i class="bd-spark s2"></i><i class="bd-spark s3"></i></div>`);
@@ -291,7 +291,7 @@
 
     const introArt = isMemorial
       ? memorialSvg
-      : (isCel ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;width:140px;height:140px;padding:0"><img src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion" style="width:140px;height:140px;font-size:74px;">${esc(d.emoji)}</div>`) : cakeSvg(d.kind === 'birthday' && d.big ? Math.min(5, Math.max(1, Math.ceil(+d.big / 10))) : 3));
+      : (isCel ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;width:140px;height:140px;padding:0"><img data-ft-celebration-photo src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion" style="width:140px;height:140px;font-size:74px;">${esc(d.emoji)}</div>`) : cakeSvg(d.kind === 'birthday' && d.big ? Math.min(5, Math.max(1, Math.ceil(+d.big / 10))) : 3));
     const introHint = soon ? '' : (isMemorial ? 'Tap to light the lamp' : (isCel ? 'Tap to celebrate with the family' : 'Tap the cake to blow the candles'));
 
     const savedName = localStorage.getItem('ftWisherName') || '';
@@ -327,6 +327,14 @@
       ${list.length > 1 ? `<div class="bd-pager"><button type="button" data-d="-1" aria-label="Previous">‹</button><span>${idx + 1} / ${list.length}</span><button type="button" data-d="1" aria-label="Next">›</button></div>` : ''}
      </div>`;
 
+    if (isCel && window.FTEventArtwork && window.FTEventArtwork.resolveImageFor) {
+      const activeEvent = e;
+      window.FTEventArtwork.resolveImageFor(e).then(function(url) {
+        if (!url || !root || !root.isConnected || list[idx] !== activeEvent) return;
+        d.imageUrl = url; activeEvent.imageUrl = url;
+        stage.querySelectorAll('[data-ft-celebration-photo]').forEach(function(img) { img.src = url; });
+      }).catch(function(err) { console.warn('Celebration image lookup failed:', err); });
+    }
     const wishPhotoInput = stage.querySelector('#ftWishPhotoInput');
      const wishPhotoReset = stage.querySelector('#ftWishPhotoReset');
      const wishPhotoStatus = stage.querySelector('#ftWishPhotoStatus');
