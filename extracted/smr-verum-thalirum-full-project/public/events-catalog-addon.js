@@ -35,7 +35,7 @@
     if(/heart|health|wellness/.test(t))return 'heart';
     return 'creative';
   }
-  window.FTEventArtwork={imageFor:function(e){return PHOTO_BY_THEME[themeForEvent(e)]||PHOTO_BY_THEME.creative;},themeFor:themeForEvent};
+  window.FTEventArtwork={imageFor:function(e){var id=String(e&&(e.celebrationId||e.id)||'').replace(/^celebration:/,'');var prefs=window.FTCelebrations&&window.FTCelebrations.getPrefs?window.FTCelebrations.getPrefs():{};return (prefs.imageOverrides||{})[id]||PHOTO_BY_THEME[themeForEvent(e)]||PHOTO_BY_THEME.creative;},themeFor:themeForEvent};
   function themeFor(id, category) {
     if (/sport|olympic|football/.test(id)) return 'sports';
     if (/christmas|xmas/.test(id)) return 'christmas';
