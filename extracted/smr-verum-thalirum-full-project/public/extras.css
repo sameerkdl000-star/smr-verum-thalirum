@@ -611,3 +611,24 @@ html body #treeView #smFrontSearchHub .sm-search-card input::placeholder{
   -webkit-text-fill-color:#e8cf88!important;
   opacity:.9!important;
 }
+
+
+/* Final fix: green background and gold text inside the two front-page search inputs */
+html body #treeView #xtraBar .xb-search-field input#xbMemberQuery,
+html body #treeView #xtraBar .xb-search-field input#xbBranchQuery,
+html body #treeView #xtraBar .xb-search-field input.mdir-search{
+  background:#0b3b2c!important;
+  background-color:#0b3b2c!important;
+  color:#f6dc8a!important;
+  -webkit-text-fill-color:#f6dc8a!important;
+  border:1.5px solid #e6c66d!important;
+  caret-color:#f6dc8a!important;
+  color-scheme:dark;
+}
+html body #treeView #xtraBar .xb-search-field input#xbMemberQuery::placeholder,
+html body #treeView #xtraBar .xb-search-field input#xbBranchQuery::placeholder,
+html body #treeView #xtraBar .xb-search-field input.mdir-search::placeholder{
+  color:#e8cf88!important;
+  -webkit-text-fill-color:#e8cf88!important;
+  opacity:1!important;
+}
