@@ -594,7 +594,7 @@ module.exports = function mountSmart({ app, getPool, needAuth, settings, saveSet
     try { parsed = settings.celebration_prefs ? JSON.parse(settings.celebration_prefs) : null; } catch (e) { parsed = null; }
     res.json({ prefs: sanitizeCelebrationPrefs(parsed) });
   }));
-  api.put('/celebration-prefs', wrap(async (req, res) => {
+  api.put('/celebration-prefs', adminOnly, wrap(async (req, res) => {
     const clean = sanitizeCelebrationPrefs(req.body || {});
     const json = JSON.stringify(clean);
     settings.celebration_prefs = json;
@@ -874,7 +874,7 @@ module.exports = function mountSmart({ app, getPool, needAuth, settings, saveSet
       upcomingFunctions: fns.map((f) => ({ ...fnRow(f), pending: f.pending })), pendingInvitations: pend, unreadNotifications: unread });
   }));
 
-  api.get('/activity', wrap(async (req, res) => {
+  api.get('/activity', adminOnly, wrap(async (req, res) => {
     const r = await q('SELECT id, ts, who, role, text, label FROM activity_log ORDER BY ts DESC LIMIT 100');
     res.json({ entries: r.rows });
   }));
