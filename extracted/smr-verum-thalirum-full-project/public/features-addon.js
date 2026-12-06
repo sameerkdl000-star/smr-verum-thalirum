@@ -570,16 +570,18 @@
       : [];
     var customDates = {};
     if (raw.customDates && typeof raw.customDates === 'object' && !Array.isArray(raw.customDates)) {
-      Object.keys(raw.customDates).forEach(function (k) {
-        var v = raw.customDates[k];
-        if (typeof v === 'string' && parseIsoDateNoon(v)) {
-          customDates[k] = v.trim();
-        }
+      Object.keys(raw.customDates).forEach(function (k) { var v = raw.customDates[k]; if (typeof v === 'string' && parseIsoDateNoon(v)) customDates[k] = v.trim(); });
+    }
+    var imageOverrides = {};
+    if (raw.imageOverrides && typeof raw.imageOverrides === 'object' && !Array.isArray(raw.imageOverrides)) {
+      Object.keys(raw.imageOverrides).slice(0, 300).forEach(function (k) {
+        var v = raw.imageOverrides[k];
+        if (/^[a-z0-9_:-]{1,80}$/i.test(k) && typeof v === 'string' && (v.indexOf('data:image/') === 0 || /^https:\/\//i.test(v)) && v.length <= 5500000) imageOverrides[k] = v;
       });
     }
     var off = Number(raw.islamicOffsetDays || 0);
     var islamicOffsetDays = Number.isFinite(off) ? Math.max(-3, Math.min(3, Math.round(off))) : 0;
-    return { disabledIds: disabledIds, customDates: customDates, islamicOffsetDays: islamicOffsetDays };
+    return { disabledIds: disabledIds, customDates: customDates, islamicOffsetDays: islamicOffsetDays, imageOverrides: imageOverrides };
   }
 
   function readLocalPrefs() {
@@ -737,7 +739,7 @@
   window.FTCelebrations = {
     COMMON_CELEBRATIONS: COMMON_CELEBRATIONS,
     getPrefs: function () {
-      return { disabledIds: currentPrefs.disabledIds.slice(), customDates: Object.assign({}, currentPrefs.customDates), islamicOffsetDays: currentPrefs.islamicOffsetDays };
+      return { disabledIds: currentPrefs.disabledIds.slice(), customDates: Object.assign({}, currentPrefs.customDates), islamicOffsetDays: currentPrefs.islamicOffsetDays, imageOverrides: Object.assign({}, currentPrefs.imageOverrides || {}) };
     },
     applyPrefs: function (raw) { return persistPrefs(raw, false); },
     setCelebrationEnabled: function (id, enabled) {
@@ -750,6 +752,18 @@
       if (isoDate && parseIsoDateNoon(isoDate)) nextCustom[id] = isoDate.trim();
       else delete nextCustom[id];
       return persistPrefs(Object.assign({}, currentPrefs, { customDates: nextCustom }), false);
+    },
+    setCelebrationImage: function (id, imageData) {
+      id = String(id || '').replace(/^celebration:/, '');
+      if (!/^[a-z0-9_:-]{1,80}$/i.test(id)) return Promise.resolve(false);
+      var nextImages = Object.assign({}, currentPrefs.imageOverrides || {});
+      if (imageData) nextImages[id] = String(imageData); else delete nextImages[id];
+      persistPrefs(Object.assign({}, currentPrefs, { imageOverrides: nextImages }), true);
+      return savePrefsToServer().then(function (r) { return !!(r && r.ok); });
+    },
+    getCelebrationImage: function (id) {
+      id = String(id || '').replace(/^celebration:/, '');
+      return (currentPrefs.imageOverrides || {})[id] || '';
     },
     shiftCelebrationDateByDays: function (id, deltaDays) {
       var def = getCelebrationDefById(id);
