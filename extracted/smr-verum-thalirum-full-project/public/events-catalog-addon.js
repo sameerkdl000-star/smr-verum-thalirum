@@ -35,7 +35,40 @@
     if(/heart|health|wellness/.test(t))return 'heart';
     return 'creative';
   }
-  window.FTEventArtwork={imageFor:function(e){var id=String(e&&(e.celebrationId||e.id)||'').replace(/^celebration:/,'');var prefs=window.FTCelebrations&&window.FTCelebrations.getPrefs?window.FTCelebrations.getPrefs():{};return (prefs.imageOverrides||{})[id]||PHOTO_BY_THEME[themeForEvent(e)]||PHOTO_BY_THEME.creative;},themeFor:themeForEvent};
+  var autoImageCache = Object.create(null);
+  function imageOverride(e) {
+    var id=String(e&&(e.celebrationId||e.id)||'').replace(/^celebration:/,'');
+    var prefs=window.FTCelebrations&&window.FTCelebrations.getPrefs?window.FTCelebrations.getPrefs():{};
+    return (prefs.imageOverrides||{})[id] || '';
+  }
+  function imageFor(e) { return imageOverride(e) || PHOTO_BY_THEME[themeForEvent(e)] || PHOTO_BY_THEME.creative; }
+  function loadImage(url) { return new Promise(function(resolve){ var im=new Image(); im.onload=function(){resolve(true);}; im.onerror=function(){resolve(false);}; im.src=url; }); }
+  async function resolveImageFor(e) {
+    var manual=imageOverride(e); if(manual) return manual;
+    var id=String(e&&(e.celebrationId||e.id)||'');
+    var key=id || String(e&&(e.name||e.shortTitle)||'celebration');
+    if(autoImageCache[key]) return autoImageCache[key];
+    var fallback=imageFor(e);
+    var title=String(e&&(e.name||e.shortTitle||e.mlTitle)||'').replace(/[<>]/g,' ').trim();
+    if(!title) return fallback;
+    var promise=(async function(){
+      try {
+        var params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+title+'"',gsrnamespace:'6',gsrlimit:'10',prop:'imageinfo',iiprop:'url|mime|size',iiurlwidth:'1200',format:'json',origin:'*'});
+        var response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{method:'GET'});
+        if(!response.ok) return fallback;
+        var data=await response.json(), pages=Object.values((data.query&&data.query.pages)||{});
+        pages=pages.filter(function(p){var info=p.imageinfo&&p.imageinfo[0];return info&&/^image\/(jpeg|png|webp)$/i.test(info.mime||'')&&(info.width||0)>=600&&(info.thumburl||info.url);});
+        for(var i=0;i<Math.min(pages.length,5);i++){
+          var info=pages[i].imageinfo[0], url=info.thumburl||info.url;
+          if(url && await loadImage(url)) return url;
+        }
+      } catch(err) { console.warn('Celebration image search unavailable:',err&&err.message||err); }
+      return fallback;
+    })();
+    autoImageCache[key]=promise;
+    var result=await promise; autoImageCache[key]=result; return result;
+  }
+  window.FTEventArtwork={imageFor:imageFor,resolveImageFor:resolveImageFor,themeFor:themeForEvent};
   function themeFor(id, category) {
     if (/sport|olympic|football/.test(id)) return 'sports';
     if (/christmas|xmas/.test(id)) return 'christmas';
