@@ -60,6 +60,28 @@ function start(){
  .ft-events-calendar .ft-cal-event{background:#205b3d!important;border:1px solid #d8b45a!important;color:#fff4d6!important}
  .ft-events-calendar .ft-cal-event b,.ft-events-calendar .ft-cal-event div,.ft-events-calendar .ft-cal-event small{color:#fff4d6!important}
  .ft-events-calendar .ft-cal-day.selected{background:#c99d43!important;color:#173d2b!important;outline:2px solid #fff0bd!important;font-weight:800}
+
+ /* High-contrast event cards: retain green-and-gold theme */
+ #upcomingEventList .event-feature-card{
+   background:linear-gradient(135deg,#fff9e8,#f2e6c8)!important;
+   border:1px solid #c99d43!important;
+   color:#203b2b!important;
+   box-shadow:0 7px 20px #102b1c22!important;
+ }
+ #upcomingEventList .event-feature-card strong,
+ #upcomingEventList .event-feature-card div,
+ #upcomingEventList .event-feature-card p{color:#203b2b!important}
+ #upcomingEventList .event-feature-card small,
+ #upcomingEventList .event-feature-card small.muted{
+   color:#52634f!important;opacity:1!important
+ }
+ #upcomingEventList .event-feature-card .event-countdown{
+   background:#e5d39b!important;border:1px solid #b58a35!important;color:#263d2c!important
+ }
+ #upcomingEventList .event-feature-card button{
+   background:#174d35!important;border:1px solid #c99d43!important;color:#fff4d6!important
+ }
+ #upcomingEventList .event-feature-card button:hover{background:#246347!important}
  `;document.head.appendChild(style);
  function update(){
   const list=events(),sel=controls.querySelector("select"),cats=["Family","Festival","Sports","India","Kerala","International","Awareness","Islamic","Other"];
