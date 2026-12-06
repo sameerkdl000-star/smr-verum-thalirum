@@ -173,8 +173,8 @@
     if (kind === 'celebration') {
       const dt = e.date instanceof Date ? e.date : new Date();
       return {
-        folks: [],
-        p: {},
+        folks: Array.isArray(e.folks) ? e.folks.filter(Boolean) : [],
+        p: (Array.isArray(e.folks) && e.folks[0]) || {},
         kind: 'celebration',
         big: '',
         label: e.hijriLabel || fmtDate(dt) || 'Festival Celebration',
@@ -187,6 +187,7 @@
         name: e.name || 'Celebration',
         mlTitle: e.mlTitle || 'കുടുംബ ആഘോഷം',
         emoji: e.emoji || '🎉',
+        imageUrl: e.imageUrl || (window.FTEventArtwork && window.FTEventArtwork.imageFor(e)) || '',
         theme: e.theme || e.celebrationTheme || 'festive',
         greeting: e.celebrationGreeting || e.greeting || '',
         description: e.description || '',
@@ -249,7 +250,7 @@
     const ws = wishesAll().filter((w) => w.key === wishKey);
 
     const frame = isCel
-      ? `<div class="ft-cel-emoji-medallion">${esc(d.emoji)}</div>`
+      ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;padding:0"><img src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion">${esc(d.emoji)}</div>`)
       : (d.folks.length > 1
         ? `<div class="bd-pair">${d.folks.map((f) => `<div class="bd-frame small"><div class="bd-ring"></div>${face(f, 'bd-photo')}</div>`).join('<span class="bd-heart">♥</span>')}</div>`
         : `<div class="bd-frame"><div class="bd-ring"></div>${face(d.p, 'bd-photo')}<i class="bd-spark s1"></i><i class="bd-spark s2"></i><i class="bd-spark s3"></i></div>`);
@@ -290,7 +291,7 @@
 
     const introArt = isMemorial
       ? memorialSvg
-      : (isCel ? `<div class="ft-cel-emoji-medallion" style="width:140px;height:140px;font-size:74px;">${esc(d.emoji)}</div>` : cakeSvg(d.kind === 'birthday' && d.big ? Math.min(5, Math.max(1, Math.ceil(+d.big / 10))) : 3));
+      : (isCel ? (d.imageUrl ? `<div class="ft-cel-emoji-medallion" style="position:relative;overflow:hidden;width:140px;height:140px;padding:0"><img src="${esc(d.imageUrl)}" alt="${esc(d.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"><span style="position:absolute;right:6px;bottom:4px;font-size:26px">${esc(d.emoji)}</span></div>` : `<div class="ft-cel-emoji-medallion" style="width:140px;height:140px;font-size:74px;">${esc(d.emoji)}</div>`) : cakeSvg(d.kind === 'birthday' && d.big ? Math.min(5, Math.max(1, Math.ceil(+d.big / 10))) : 3));
     const introHint = soon ? '' : (isMemorial ? 'Tap to light the lamp' : (isCel ? 'Tap to celebrate with the family' : 'Tap the cake to blow the candles'));
 
     const savedName = localStorage.getItem('ftWisherName') || '';
