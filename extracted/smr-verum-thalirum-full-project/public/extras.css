@@ -580,3 +580,34 @@ html body .xm-ov .xm-b{flex:1 1 auto!important;min-height:0!important;overflow-y
 html body .xm-ov #xrOut{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;min-height:64px!important;margin:12px 0!important;padding:14px!important;border:1px solid #c9a24b!important;border-radius:12px!important;background:#fffdf5!important;color:#173d2c!important;box-sizing:border-box!important}
 html body .xm-ov #xrOut .xm-big{display:block!important;visibility:visible!important;color:#0f4a37!important}
 html body .xm-ov #xrDetails{margin-top:10px!important}
+
+
+/* Final override: front-page Family Member / Family Branch search cards */
+html body #treeView #smFrontSearchHub.sm-search-popover .sm-search-card,
+html body #treeView #smFrontSearchHub .sm-search-card{
+  background:linear-gradient(145deg,#17624a,#0e4634)!important;
+  background-color:#0e4634!important;
+  border:1px solid #e6c66d!important;
+  color:#f6dc8a!important;
+  box-shadow:0 10px 28px rgba(14,70,52,.28)!important;
+}
+html body #treeView #smFrontSearchHub .sm-search-card h3,
+html body #treeView #smFrontSearchHub .sm-search-card p,
+html body #treeView #smFrontSearchHub .sm-search-card .sm-home-results,
+html body #treeView #smFrontSearchHub .sm-search-card .sm-home-results *{
+  color:#f6dc8a!important;
+}
+html body #treeView #smFrontSearchHub .sm-search-card input,
+html body #treeView #smFrontSearchHub .sm-search-card input[type="search"]{
+  background:#0b3b2c!important;
+  background-color:#0b3b2c!important;
+  color:#f6dc8a!important;
+  -webkit-text-fill-color:#f6dc8a!important;
+  border:1px solid #e6c66d!important;
+  caret-color:#f6dc8a!important;
+}
+html body #treeView #smFrontSearchHub .sm-search-card input::placeholder{
+  color:#e8cf88!important;
+  -webkit-text-fill-color:#e8cf88!important;
+  opacity:.9!important;
+}
