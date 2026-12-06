@@ -187,7 +187,7 @@
         name: e.name || 'Celebration',
         mlTitle: e.mlTitle || 'കുടുംബ ആഘോഷം',
         emoji: e.emoji || '🎉',
-        imageUrl: e.imageUrl || (window.FTEventArtwork && window.FTEventArtwork.imageFor(e)) || '',
+        imageUrl: (window.FTCelebrations && window.FTCelebrations.getCelebrationImage && window.FTCelebrations.getCelebrationImage(e.celebrationId || e.id)) || e.imageUrl || (window.FTEventArtwork && window.FTEventArtwork.imageFor(e)) || '',
         theme: e.theme || e.celebrationTheme || 'festive',
         greeting: e.celebrationGreeting || e.greeting || '',
         description: e.description || '',
@@ -311,6 +311,7 @@
       <div class="bd-wishes-txt"><p class="en">${esc(wishEn)}</p><p class="ml">${esc(wishMl)}</p></div>
       <section class="ft-card-studio">
         <h4>🎴 1080×1350 Greeting Card Studio</h4>
+        ${isCel && e.celebrationId ? '<div class="ft-wish-photo-editor" style="margin:10px 0;padding:12px;border:1px solid #c99d43;border-radius:12px"><b>🖼️ Wish Photo Edit</b><p style="margin:6px 0;font-size:13px">ഈ ആഘോഷത്തിനുള്ള ചിത്രം Gallery-യിൽ നിന്ന് മാറ്റാം. മാറ്റം ഈ ദിനത്തിന് മാത്രം ബാധകമാണ്.</p><input type="file" id="ftWishPhotoInput" accept="image/*" data-ft-write="1"><button type="button" class="secondary" id="ftWishPhotoReset" data-ft-write="1">↩ പഴയ ചിത്രം തിരികെ</button><small id="ftWishPhotoStatus" role="status"></small></div>' : ''}
         <img id="ftCardPreviewImg" class="ft-card-preview" alt="Greeting Card Preview" style="display:none">
         <div class="ft-card-actions">
           <button type="button" class="secondary" id="ftCardPreviewBtn" data-ft-read="1">🖼️ Preview Card</button>
@@ -326,7 +327,44 @@
       ${list.length > 1 ? `<div class="bd-pager"><button type="button" data-d="-1" aria-label="Previous">‹</button><span>${idx + 1} / ${list.length}</span><button type="button" data-d="1" aria-label="Next">›</button></div>` : ''}
      </div>`;
 
-    const bi = stage.querySelector('.bd-intro');
+    const wishPhotoInput = stage.querySelector('#ftWishPhotoInput');
+     const wishPhotoReset = stage.querySelector('#ftWishPhotoReset');
+     const wishPhotoStatus = stage.querySelector('#ftWishPhotoStatus');
+     async function saveWishPhoto(data) {
+       if (!window.FTCelebrations || !e.celebrationId) return;
+       if (wishPhotoStatus) wishPhotoStatus.textContent = 'ചിത്രം സേവ് ചെയ്യുന്നു…';
+       try {
+         const ok = await window.FTCelebrations.setCelebrationImage(e.celebrationId, data || '');
+         if (!ok) throw new Error('save failed');
+         d.imageUrl = data || (window.FTEventArtwork && window.FTEventArtwork.imageFor(e)) || '';
+         e.imageUrl = d.imageUrl;
+         render();
+       } catch (err) {
+         if (wishPhotoStatus) wishPhotoStatus.textContent = 'സേവ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.';
+       }
+     }
+     if (wishPhotoInput) wishPhotoInput.addEventListener('change', function () {
+       const file = wishPhotoInput.files && wishPhotoInput.files[0];
+       if (!file) return;
+       if (!/^image\\//i.test(file.type)) { if (wishPhotoStatus) wishPhotoStatus.textContent = 'Image file മാത്രം തിരഞ്ഞെടുക്കുക.'; return; }
+       if (file.size > 15 * 1024 * 1024) { if (wishPhotoStatus) wishPhotoStatus.textContent = '15 MB-ൽ താഴെയുള്ള ചിത്രം തിരഞ്ഞെടുക്കുക.'; return; }
+       const reader = new FileReader();
+       reader.onload = function () {
+         const img = new Image();
+         img.onload = function () {
+           const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+           const canvas = document.createElement('canvas');
+           canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+           saveWishPhoto(canvas.toDataURL('image/jpeg', 0.84));
+         };
+         img.onerror = function () { if (wishPhotoStatus) wishPhotoStatus.textContent = 'ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല.'; };
+         img.src = reader.result;
+       };
+       reader.readAsDataURL(file);
+     });
+     if (wishPhotoReset) wishPhotoReset.addEventListener('click', function () { if (confirm('ഈ Wish-ന്റെ പഴയ default ചിത്രം തിരികെ വെക്കട്ടേ?')) saveWishPhoto(''); });
+     const bi = stage.querySelector('.bd-intro');
     root.classList.remove('lit', 'revealed');
     stage.scrollTop = 0;
     const reveal = () => {
