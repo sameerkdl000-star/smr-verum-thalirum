@@ -630,19 +630,6 @@
       country: ($('smCountry') && $('smCountry').value || '').trim()
     };
   }
-  function updateCoordUi(lat, lng) {
-    const latNum = lat !== '' && lat != null && isFinite(Number(lat)) ? Number(lat) : null;
-    const lngNum = lng !== '' && lng != null && isFinite(Number(lng)) ? Number(lng) : null;
-    if ($('smLat')) $('smLat').value = latNum != null ? String(latNum) : '';
-    if ($('smLng')) $('smLng').value = lngNum != null ? String(lngNum) : '';
-    const pill = $('smCoordPill'), clr = $('smClearPinBtn');
-    if (pill) {
-      pill.textContent = (latNum != null && lngNum != null)
-        ? `📍 Pinned: ${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
-        : '📍 No GPS pin saved';
-    }
-    if (clr) clr.style.display = (latNum != null && lngNum != null) ? '' : 'none';
-  }
   function applyStructuredToForm(data, overwriteExisting) {
     const map = [
       ['smHouseName', data.houseName],
@@ -663,7 +650,6 @@
     if ($('smAddr') && (composed || data.address)) {
       if (overwriteExisting || !$('smAddr').value.trim()) $('smAddr').value = composed || data.address || '';
     }
-    if (data.lat != null && data.lng != null) updateCoordUi(data.lat, data.lng);
   }
 
   function injectFormFields() {
@@ -694,11 +680,7 @@
           <div class="field"><label>Country</label><input id="smCountry" maxlength="100" placeholder="India"></div>
           <div class="field full"><label>Full Address Preview / Custom Address</label><textarea id="smAddr" maxlength="400" rows="2" placeholder="Auto-filled from fields above or type full address"></textarea></div>
         </div>
-        <div class="ft-coord-row">
-          <span class="ft-coord-pill" id="smCoordPill">📍 No GPS pin saved</span>
-          <button type="button" class="secondary" id="smClearPinBtn" style="padding:3px 8px;font-size:11px;display:none">Clear pin</button>
-        </div>
-        <input type="hidden" id="smLat"><input type="hidden" id="smLng"><input type="hidden" id="smPlaceId">
+
       </div>
       <div class="field full"><label class="sm-inl"><input type="checkbox" id="smPriv"> Hide contact details from the family login (admin only)</label><small class="hint">Contacts are stored separately on the server. Leave empty if not known; nothing is guessed.</small></div></div>`;
     grid.insertBefore(html, notes);
@@ -751,14 +733,12 @@
   async function fillFormExtras(p) {
     injectFormFields();
     const set = (id, v) => { if ($(id)) $(id).value = v || ''; };
-    ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr', 'smPlaceId'].forEach((i) => set(i, ''));
-    updateCoordUi(null, null);
+    ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr'].forEach((i) => set(i, ''));
     $('smPriv').checked = false; $('smWaSame').checked = false; $('smWa').removeAttribute('readonly');
     if (!p) { refreshAutoBranchName(); return; }
     set('smBlood', p.bloodGroup); set('smBranch', p.branch); set('smEng', p.engagementDate);
     refreshAutoBranchName();
     applyStructuredToForm(p, true);
-    updateCoordUi(p.lat, p.lng);
     try {
       const m = await api('GET', '/members/' + encodeURIComponent(p.id));
       if (m.member) set('smGen', m.member.generation);
@@ -767,7 +747,6 @@
         set('smMobile', c.mobile); set('smMobile2', c.mobile2); set('smWa', c.whatsapp); set('smEmail', c.email); set('smFb', c.facebook); set('smIg', c.instagram);
         $('smPriv').checked = !!c.private;
         applyStructuredToForm(c, true);
-        if (c.lat != null && c.lng != null) updateCoordUi(c.lat, c.lng);
         if (c.mobile && c.whatsapp && c.mobile === c.whatsapp) { $('smWaSame').checked = true; $('smWa').setAttribute('readonly', ''); }
       }
     } catch (e) { console.warn('Contact details not loaded:', e.message); }
@@ -788,14 +767,9 @@
       const id = $('memberId').value;
       const extras = { bloodGroup: $('smBlood').value, branch: $('smBranch').value.trim(), engagementDate: $('smEng').value.trim() };
       const parts = readFormAddressParts();
-      const latRaw = $('smLat') ? $('smLat').value.trim() : '';
-      const lngRaw = $('smLng') ? $('smLng').value.trim() : '';
-      const lat = latRaw && isFinite(Number(latRaw)) ? Number(latRaw) : null;
-      const lng = lngRaw && isFinite(Number(lngRaw)) ? Number(lngRaw) : null;
-      const placeId = $('smPlaceId') ? $('smPlaceId').value.trim() : '';
       const composed = window.FTAddresses ? window.FTAddresses.composeFullAddress(parts) : '';
       const addrText = ($('smAddr') && $('smAddr').value.trim()) || composed;
-      const addrFields = Object.assign({}, parts, { address: addrText, placeId, lat, lng });
+      const addrFields = Object.assign({}, parts, { address: addrText });
       const contact = Object.assign({
         mobile: $('smMobile').value.trim(),
         mobile2: $('smMobile2').value.trim(),
@@ -852,8 +826,6 @@
         } else {
           const src = c || p || {};
           const addrText = window.FTAddresses ? window.FTAddresses.getMemberAddressText(p, c) : (src.address || '');
-          const lat = typeof src.lat === 'number' ? src.lat : (p && typeof p.lat === 'number' ? p.lat : null);
-          const lng = typeof src.lng === 'number' ? src.lng : (p && typeof p.lng === 'number' ? p.lng : null);
           const igSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1" fill="currentColor" stroke="none"/></svg>';
           const btns = [
             c && c.telLink ? `<a class="sm-btn call" href="${esc(c.telLink)}">📞 Call</a>` : '',
@@ -870,7 +842,6 @@
           if (addrText) h += `<p>🏠 ${esc(addrText)}</p>`;
           const locParts = [src.houseName || (p && p.houseName), src.landmark || (p && p.landmark), src.district || (p && p.district), src.state || (p && p.state), src.pincode || (p && p.pincode)].filter(Boolean);
           if (locParts.length) h += `<p><small class="muted">${esc(locParts.join(' · '))}</small></p>`;
-          if (lat != null && lng != null) h += `<p><span class="ft-coord-pill">📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}</span></p>`;
         }
         box.innerHTML = h;
         if (h) host.appendChild(box);
