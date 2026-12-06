@@ -4,6 +4,38 @@
   function fixedDate(month, day) {
     return function (year) { return new Date(year, month - 1, day, 12); };
   }
+  var PHOTO_BY_THEME = {
+    sports:'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200&auto=format&fit=crop&q=85',
+    environment:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&auto=format&fit=crop&q=85',
+    national:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=1200&auto=format&fit=crop&q=85',
+    christmas:'https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=1200&auto=format&fit=crop&q=85',
+    eid:'https://images.unsplash.com/photo-1564121211835-e88c852648ab?w=1200&auto=format&fit=crop&q=85',
+    family:'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=1200&auto=format&fit=crop&q=85',
+    education:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&auto=format&fit=crop&q=85',
+    music:'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop&q=85',
+    food:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&auto=format&fit=crop&q=85',
+    kerala:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1200&auto=format&fit=crop&q=85',
+    photography:'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1200&auto=format&fit=crop&q=85',
+    heart:'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1200&auto=format&fit=crop&q=85',
+    creative:'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop&q=85'
+  };
+  function themeForEvent(e) {
+    var t=[e&&e.id,e&&e.celebrationId,e&&e.name,e&&e.shortTitle,e&&e.category,e&&e.theme,e&&e.celebrationTheme].join(' ').toLowerCase();
+    if(/eid|ramadan|iftar|islam/.test(t))return 'eid';
+    if(/christmas|xmas|nativity/.test(t))return 'christmas';
+    if(/sport|olympic|football|athletic/.test(t))return 'sports';
+    if(/environment|earth|nature|forest|wildlife|tree/.test(t))return 'environment';
+    if(/independence|republic|national|india|flag/.test(t))return 'national';
+    if(/kerala|onam|vishu/.test(t))return 'kerala';
+    if(/family|father|mother|parent|grandparent/.test(t))return 'family';
+    if(/student|education|reading|book|teacher|literacy/.test(t))return 'education';
+    if(/music|song|dance/.test(t))return 'music';
+    if(/food|nutrition|chef/.test(t))return 'food';
+    if(/photo|camera/.test(t))return 'photography';
+    if(/heart|health|wellness/.test(t))return 'heart';
+    return 'creative';
+  }
+  window.FTEventArtwork={imageFor:function(e){return PHOTO_BY_THEME[themeForEvent(e)]||PHOTO_BY_THEME.creative;},themeFor:themeForEvent};
   function themeFor(id, category) {
     if (/sport|olympic|football/.test(id)) return 'sports';
     if (/environment/.test(id)) return 'environment';
@@ -48,7 +80,7 @@
   function item(id, title, ml, emoji, month, day, category, description) {
     return {
       id: id, title: title, shortTitle: title, mlTitle: ml || title,
-      greeting: greetingFor(id, title), emoji: emoji || '🌍', theme: themeFor(id, category),
+      greeting: greetingFor(id, title), emoji: emoji || '🌍', theme: themeFor(id, category), imageUrl: PHOTO_BY_THEME[themeFor(id, category)] || PHOTO_BY_THEME.creative,
       isLunar: false, isIslamic: false, category: category || 'International',
       description: description || greetingMlFor(id),
       wishesTemplates: [title + ' · Best wishes to everyone.'],
@@ -76,6 +108,7 @@
       ['world_heart_day','World Heart Day','ലോക ഹൃദയദിനം','❤️',9,29,'Awareness'],
       ['world_food_day_extra','World Food Day','ലോക ഭക്ഷ്യദിനം','🍎',10,16,'Awareness']
     ];
+    api.COMMON_CELEBRATIONS.forEach(function (def) { if(def&&!def.imageUrl) def.imageUrl=PHOTO_BY_THEME[themeForEvent(def)]||PHOTO_BY_THEME.creative; });
     var known = new Set(api.COMMON_CELEBRATIONS.map(function (x) { return x.id; }));
     list.forEach(function (x) {
       if (!known.has(x[0])) api.COMMON_CELEBRATIONS.push(item.apply(null, x));
