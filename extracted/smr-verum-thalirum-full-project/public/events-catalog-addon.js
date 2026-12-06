@@ -1,0 +1,51 @@
+/* Additive event catalogue extension. Keeps existing family events and preferences intact. */
+(function () {
+  'use strict';
+  function fixedDate(month, day) {
+    return function (year) { return new Date(year, month - 1, day, 12); };
+  }
+  function item(id, title, ml, emoji, month, day, category, description) {
+    return {
+      id: id, title: title, shortTitle: title, mlTitle: ml || title,
+      greeting: title, emoji: emoji || '🌍', theme: 'festive',
+      isLunar: false, isIslamic: false, category: category || 'International',
+      description: description || (title + ' — a day to learn, remember, and share awareness.'),
+      wishesTemplates: [title + ' · Best wishes to everyone.'],
+      getDateForYear: fixedDate(month, day)
+    };
+  }
+  function add() {
+    var api = window.FTCelebrations;
+    if (!api || !Array.isArray(api.COMMON_CELEBRATIONS)) return false;
+    var list = [
+      ['international_sport_day','International Day of Sport for Development and Peace','കായികത്തിലൂടെ വികസനത്തിനും സമാധാനത്തിനുമുള്ള അന്താരാഷ്ട്ര ദിനം','🏃',4,6,'Sports'],
+      ['olympic_day','Olympic Day','ഒളിമ്പിക് ദിനം','🏅',6,23,'Sports'],
+      ['world_football_day','World Football Day','ലോക ഫുട്ബോൾ ദിനം','⚽',5,25,'Sports'],
+      ['international_music_day','International Music Day','അന്താരാഷ്ട്ര സംഗീത ദിനം','🎵',10,1,'International'],
+      ['world_photography_day','World Photography Day','ലോക ഫോട്ടോഗ്രാഫി ദിനം','📷',8,19,'International'],
+      ['world_students_day','World Students’ Day','ലോക വിദ്യാർത്ഥി ദിനം','🎓',10,15,'International'],
+      ['fathers_day','Father’s Day','പിതൃദിനം','👨‍👧‍👦',6,21,'Family'],
+      ['grandparents_day','Grandparents’ Day','മുത്തശ്ശൻ-മുത്തശ്ശി ദിനം','👵',9,13,'Family'],
+      ['international_day_of_families_extra','International Day of Families','അന്താരാഷ്ട്ര കുടുംബദിനം','👨‍👩‍👧‍👦',5,15,'Family'],
+      ['world_environment_education_day','World Environmental Education Day','ലോക പരിസ്ഥിതി വിദ്യാഭ്യാസ ദിനം','🌱',1,26,'Awareness'],
+      ['kerala_formation_day_extra','Kerala Formation Day','കേരളപ്പിറവി ദിനം','🌴',11,1,'Kerala'],
+      ['national_startup_day','National Startup Day (India)','ദേശീയ സ്റ്റാർട്ടപ്പ് ദിനം','💡',1,16,'India'],
+      ['national_reading_day','National Reading Day (India)','ദേശീയ വായനാദിനം','📚',6,19,'India'],
+      ['national_handwriting_day','National Handwriting Day','ദേശീയ കൈയക്ഷര ദിനം','✍️',1,23,'International'],
+      ['world_heart_day','World Heart Day','ലോക ഹൃദയദിനം','❤️',9,29,'Awareness'],
+      ['world_food_day_extra','World Food Day','ലോക ഭക്ഷ്യദിനം','🍎',10,16,'Awareness']
+    ];
+    var known = new Set(api.COMMON_CELEBRATIONS.map(function (x) { return x.id; }));
+    list.forEach(function (x) {
+      if (!known.has(x[0])) api.COMMON_CELEBRATIONS.push(item.apply(null, x));
+    });
+    if (typeof window.renderUpcomingEvents === 'function') window.renderUpcomingEvents();
+    return true;
+  }
+  if (!add()) {
+    var tries = 0, timer = setInterval(function () {
+      tries++;
+      if (add() || tries > 30) clearInterval(timer);
+    }, 150);
+  }
+})();
