@@ -26,8 +26,9 @@ function start(){
  @media(max-width:480px){.ft-cal-day{min-height:45px;padding:4px;font-size:12px}.ft-events-extra>*{flex:1}.ft-cal-grid{gap:3px}}
  `;document.head.appendChild(style);
  const controls=document.createElement("div");controls.className="ft-events-extra";controls.innerHTML='<label for="ftEventCategory"><b>Category:</b></label><select id="ftEventCategory"><option value="all">All categories</option></select><button type="button" id="ftEventList" class="active">☷ List</button><button type="button" id="ftEventCalendar">▦ Calendar</button>';
- const eventControls=()=>document.getElementById("ftEventsControlsHost")||host.parentNode;
- eventControls().appendChild(controls);
+ const searchField=document.getElementById("eventSearch")?.closest(".field");
+ if(searchField)searchField.insertAdjacentElement("afterend",controls);
+ else host.parentNode.insertBefore(controls,host);
  function getEvents(){return Array.isArray(window.__ftRenderedUpcomingEvents)?window.__ftRenderedUpcomingEvents:[]}
  function update(){
   const events=getEvents(),sel=controls.querySelector("select"),cats=[...new Set(events.map(e=>String(e.category||e.categoryOther|| (e.source==="member"?"Family":"Other")).trim()).filter(Boolean))].sort();
