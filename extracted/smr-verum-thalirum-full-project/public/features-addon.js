@@ -438,6 +438,109 @@
     }
   ];
 
+
+  // Fixed-date India, Kerala and international observances. Movable lunar festivals
+  // remain separately calculated above; these observances use the Gregorian calendar.
+  function makeObservance(id, title, mlTitle, emoji, month, day, category) {
+    return {
+      id: id, title: title, shortTitle: title, mlTitle: mlTitle || title,
+      greeting: title, emoji: emoji || '🌍', theme: 'festive',
+      isLunar: false, isIslamic: false, category: category,
+      description: title + ' — a day to learn, remember, and share awareness.',
+      wishesTemplates: [title + ' · Best wishes to everyone.'],
+      getDateForYear: makeFixedDate(month, day)
+    };
+  }
+  COMMON_CELEBRATIONS.push.apply(COMMON_CELEBRATIONS, [
+    // India
+    ['national_youth_day','National Youth Day','ദേശീയ യുവജനദിനം','🇮🇳',1,12,'India'],
+    ['army_day','Indian Army Day','കരസേനാ ദിനം','🇮🇳',1,15,'India'],
+    ['national_voters_day','National Voters’ Day','ദേശീയ വോട്ടേഴ്‌സ് ദിനം','🇮🇳',1,25,'India'],
+    ['national_science_day','National Science Day','ദേശീയ ശാസ്ത്രദിനം','🔬',2,28,'India'],
+    ['ambedkar_jayanti','Ambedkar Jayanti','അംബേദ്കർ ജയന്തി','🇮🇳',4,14,'India'],
+    ['labour_day','International Workers’ Day','തൊഴിലാളി ദിനം','🧑‍🏭',5,1,'India'],
+    ['doctors_day_india','National Doctors’ Day (India)','ദേശീയ ഡോക്ടേഴ്‌സ് ദിനം','🩺',7,1,'India'],
+    ['teachers_day_india','Teachers’ Day (India)','അധ്യാപക ദിനം','📚',9,5,'India'],
+    ['gandhi_jayanti','Gandhi Jayanti','ഗാന്ധിജയന്തി','🇮🇳',10,2,'India'],
+    ['childrens_day_india','Children’s Day (India)','ശിശുദിനം','🧒',11,14,'India'],
+    ['constitution_day','Constitution Day (India)','ഭരണഘടനാ ദിനം','📜',11,26,'India'],
+    ['math_day_india','National Mathematics Day','ദേശീയ ഗണിതശാസ്ത്ര ദിനം','➗',12,22,'India'],
+    // Kerala
+    ['mannam_jayanti','Mannam Jayanti','മന്നം ജയന്തി','🌴',1,2,'Kerala'],
+    ['kerala_formation_day','Kerala Formation Day','കേരളപ്പിറവി','🌴',11,1,'Kerala'],
+    // International days and awareness observances (fixed Gregorian dates)
+    ['braille_day','World Braille Day','ലോക ബ്രെയിൽ ദിനം','📖',1,4,'International'],
+    ['education_day','International Day of Education','അന്താരാഷ്ട്ര വിദ്യാഭ്യാസ ദിനം','🎓',1,24,'International'],
+    ['clean_energy_day','International Day of Clean Energy','ശുദ്ധ ഊർജ്ജ ദിനം','☀️',1,26,'International'],
+    ['wetlands_day','World Wetlands Day','ലോക തണ്ണീർത്തട ദിനം','🦆',2,2,'International'],
+    ['cancer_day','World Cancer Day','ലോക കാൻസർ ദിനം','🎗️',2,4,'Awareness'],
+    ['women_girls_science','International Day of Women and Girls in Science','ശാസ്ത്രത്തിലെ വനിതകൾക്കും പെൺകുട്ടികൾക്കുമുള്ള ദിനം','🔬',2,11,'International'],
+    ['radio_day','World Radio Day','ലോക റേഡിയോ ദിനം','📻',2,13,'International'],
+    ['social_justice_day','World Day of Social Justice','ലോക സാമൂഹ്യനീതി ദിനം','⚖️',2,20,'International'],
+    ['mother_language_day','International Mother Language Day','അന്താരാഷ്ട്ര മാതൃഭാഷാ ദിനം','🗣️',2,21,'International'],
+    ['wildlife_day','World Wildlife Day','ലോക വന്യജീവി ദിനം','🐘',3,3,'Awareness'],
+    ['womens_day','International Women’s Day','അന്താരാഷ്ട്ര വനിതാദിനം','🌷',3,8,'International'],
+    ['happiness_day','International Day of Happiness','അന്താരാഷ്ട്ര സന്തോഷ ദിനം','😊',3,20,'International'],
+    ['forests_day','International Day of Forests','അന്താരാഷ്ട്ര വനദിനം','🌳',3,21,'Awareness'],
+    ['poetry_day','World Poetry Day','ലോക കവിതാദിനം','✍️',3,21,'International'],
+    ['water_day','World Water Day','ലോക ജലദിനം','💧',3,22,'Awareness'],
+    ['meteorological_day','World Meteorological Day','ലോക കാലാവസ്ഥാ ദിനം','🌦️',3,23,'International'],
+    ['tuberculosis_day','World Tuberculosis Day','ലോക ക്ഷയരോഗ ദിനം','🩺',3,24,'Awareness'],
+    ['autism_day','World Autism Awareness Day','ലോക ഓട്ടിസം ബോധവൽക്കരണ ദിനം','🧩',4,2,'Awareness'],
+    ['health_day','World Health Day','ലോക ആരോഗ്യദിനം','❤️',4,7,'Awareness'],
+    ['earth_day','International Mother Earth Day','ഭൗമദിനം','🌎',4,22,'Awareness'],
+    ['book_day','World Book and Copyright Day','ലോക പുസ്തകദിനം','📚',4,23,'International'],
+    ['malaria_day','World Malaria Day','ലോക മലേറിയ ദിനം','🦟',4,25,'Awareness'],
+    ['jazz_day','International Jazz Day','അന്താരാഷ്ട്ര ജാസ് ദിനം','🎷',4,30,'International'],
+    ['press_freedom_day','World Press Freedom Day','ലോക മാധ്യമസ്വാതന്ത്ര്യ ദിനം','📰',5,3,'International'],
+    ['midwives_day','International Day of the Midwife','അന്താരാഷ്ട്ര മിഡ്‌വൈഫ് ദിനം','🩺',5,5,'Awareness'],
+    ['families_day','International Day of Families','അന്താരാഷ്ട്ര കുടുംബദിനം','👨‍👩‍👧',5,15,'International'],
+    ['bee_day','World Bee Day','ലോക തേനീച്ച ദിനം','🐝',5,20,'Awareness'],
+    ['biodiversity_day','International Day for Biological Diversity','ജൈവവൈവിധ്യ ദിനം','🦋',5,22,'Awareness'],
+    ['no_tobacco_day','World No Tobacco Day','ലോക പുകയില വിരുദ്ധ ദിനം','🚭',5,31,'Awareness'],
+    ['parents_day','Global Day of Parents','ആഗോള മാതാപിതാക്കൾ ദിനം','👪',6,1,'International'],
+    ['bicycle_day','World Bicycle Day','ലോക സൈക്കിൾ ദിനം','🚲',6,3,'International'],
+    ['environment_day','World Environment Day','ലോക പരിസ്ഥിതി ദിനം','🌱',6,5,'Awareness'],
+    ['food_safety_day','World Food Safety Day','ലോക ഭക്ഷ്യസുരക്ഷാ ദിനം','🥗',6,7,'Awareness'],
+    ['oceans_day','World Oceans Day','ലോക സമുദ്രദിനം','🌊',6,8,'Awareness'],
+    ['child_labour_day','World Day Against Child Labour','ബാലവേല വിരുദ്ധ ദിനം','🧒',6,12,'Awareness'],
+    ['blood_donor_day','World Blood Donor Day','ലോക രക്തദാതാക്കളുടെ ദിനം','🩸',6,14,'Awareness'],
+    ['desertification_day','World Day to Combat Desertification and Drought','മരുഭൂവൽക്കരണ വിരുദ്ധ ദിനം','🏜️',6,17,'Awareness'],
+    ['refugee_day','World Refugee Day','ലോക അഭയാർത്ഥി ദിനം','🕊️',6,20,'International'],
+    ['yoga_day','International Day of Yoga','അന്താരാഷ്ട്ര യോഗ ദിനം','🧘',6,21,'International'],
+    ['friendship_day_un','International Day of Friendship','അന്താരാഷ്ട്ര സൗഹൃദ ദിനം','🤝',7,30,'International'],
+    ['hepatitis_day','World Hepatitis Day','ലോക ഹെപ്പറ്റൈറ്റിസ് ദിനം','🩺',7,28,'Awareness'],
+    ['indigenous_day','International Day of the World’s Indigenous Peoples','ലോക തദ്ദേശീയ ജനവിഭാഗങ്ങളുടെ ദിനം','🌏',8,9,'International'],
+    ['literacy_day','International Literacy Day','അന്താരാഷ്ട്ര സാക്ഷരതാ ദിനം','📚',9,8,'International'],
+    ['democracy_day','International Day of Democracy','അന്താരാഷ്ട്ര ജനാധിപത്യ ദിനം','🗳️',9,15,'International'],
+    ['ozone_day','World Ozone Day','ലോക ഓസോൺ ദിനം','🌤️',9,16,'Awareness'],
+    ['peace_day','International Day of Peace','അന്താരാഷ്ട്ര സമാധാന ദിനം','🕊️',9,21,'International'],
+    ['tourism_day','World Tourism Day','ലോക വിനോദസഞ്ചാര ദിനം','🧳',9,27,'International'],
+    ['older_persons_day','International Day of Older Persons','അന്താരാഷ്ട്ര വയോജന ദിനം','👵',10,1,'International'],
+    ['nonviolence_day','International Day of Non-Violence','അഹിംസാ ദിനം','🕊️',10,2,'International'],
+    ['animal_day','World Animal Day','ലോക മൃഗദിനം','🐾',10,4,'Awareness'],
+    ['teachers_day_world','World Teachers’ Day','ലോക അധ്യാപക ദിനം','🍎',10,5,'International'],
+    ['mental_health_day','World Mental Health Day','ലോക മാനസികാരോഗ്യ ദിനം','💚',10,10,'Awareness'],
+    ['girl_child_day','International Day of the Girl Child','അന്താരാഷ്ട്ര ബാലികാദിനം','👧',10,11,'International'],
+    ['food_day','World Food Day','ലോക ഭക്ഷ്യദിനം','🍎',10,16,'Awareness'],
+    ['poverty_day','International Day for the Eradication of Poverty','ദാരിദ്ര്യ നിർമാർജന ദിനം','🤝',10,17,'International'],
+    ['un_day','United Nations Day','ഐക്യരാഷ്ട്ര ദിനം','🌐',10,24,'International'],
+    ['diabetes_day','World Diabetes Day','ലോക പ്രമേഹ ദിനം','🩺',11,14,'Awareness'],
+    ['tolerance_day','International Day for Tolerance','അന്താരാഷ്ട്ര സഹിഷ്ണുതാ ദിനം','🤝',11,16,'International'],
+    ['road_victims_day','World Day of Remembrance for Road Traffic Victims','റോഡ് അപകട ഇരകളുടെ സ്മരണാദിനം','🚦',11,15,'Awareness'],
+    ['childrens_day_world','World Children’s Day','ലോക ശിശുദിനം','🧒',11,20,'International'],
+    ['television_day','World Television Day','ലോക ടെലിവിഷൻ ദിനം','📺',11,21,'International'],
+    ['violence_women_day','International Day for the Elimination of Violence against Women','സ്ത്രീകൾക്കെതിരായ അതിക്രമ നിർമാർജന ദിനം','🧡',11,25,'Awareness'],
+    ['aids_day','World AIDS Day','ലോക എയ്ഡ്സ് ദിനം','🎗️',12,1,'Awareness'],
+    ['disability_day','International Day of Persons with Disabilities','ഭിന്നശേഷിക്കാരുടെ അന്താരാഷ്ട്ര ദിനം','♿',12,3,'International'],
+    ['volunteer_day','International Volunteer Day','അന്താരാഷ്ട്ര സന്നദ്ധസേവക ദിനം','🙌',12,5,'International'],
+    ['soil_day','World Soil Day','ലോക മണ്ണ് ദിനം','🌱',12,5,'Awareness'],
+    ['human_rights_day','Human Rights Day','മനുഷ്യാവകാശ ദിനം','⚖️',12,10,'International'],
+    ['mountain_day','International Mountain Day','അന്താരാഷ്ട്ര പർവത ദിനം','⛰️',12,11,'International'],
+    ['migrants_day','International Migrants Day','അന്താരാഷ്ട്ര കുടിയേറ്റ ദിനം','🌍',12,18,'International'],
+    ['solidarity_day','International Human Solidarity Day','അന്താരാഷ്ട്ര ഐക്യദാർഢ്യ ദിനം','🤝',12,20,'International']
+  ].map(function (x) { return makeObservance.apply(null, x); }));
+
   function sanitizePrefs(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       return { disabledIds: [], customDates: {}, islamicOffsetDays: 0 };
