@@ -18,6 +18,27 @@ function start(){
   if(e.source==="celebration"||e.kind==="celebration")return "Festival";
   return "Other";
  }
+ function eventSymbol(e){
+  const n=String(e.name||"").toLowerCase(),m=String(e.mlTitle||"").toLowerCase(),catName=String(e.categoryOther||e.category||"").toLowerCase();
+  if(e.kind==="birthday"||n.includes("birthday"))return "🎂";
+  if(e.kind==="wedding"||n.includes("anniversary")||n.includes("wedding"))return "💍";
+  if(e.kind==="death"||n.includes("death anniversary"))return "🕯️";
+  if(e.isIslamic||/eid|ramadan|bakrid|ബലി പെരുന്നാൾ|ചെറിയ പെരുന്നാൾ/.test(n+" "+m))return "🌙";
+  if(/christmas|ക്രിസ്മസ്/.test(n+" "+m))return "🎄";
+  if(/onam|ഓണം/.test(n+" "+m))return "🌼";
+  if(/vishu|വിഷു/.test(n+" "+m))return "🌸";
+  if(/independence|republic|flag day|ഗാന്ധി ജയന്തി|സ്വാതന്ത്ര്യ|റിപ്പബ്ലിക്/.test(n+" "+m))return "🇮🇳";
+  if(/sports|കായിക/.test(n+" "+m+" "+catName))return "🏆";
+  if(/environment|പരിസ്ഥിതി|earth day/.test(n+" "+m))return "🌍";
+  if(/children|കുട്ടികളുടെ/.test(n+" "+m))return "🧒";
+  if(/women|വനിത/.test(n+" "+m))return "👩";
+  if(/teachers|അധ്യാപക/.test(n+" "+m))return "📚";
+  if(/health|ആരോഗ്യ|aids|cancer/.test(n+" "+m))return "❤️";
+  if(/festival|celebration|ആഘോഷ/.test(n+" "+m+" "+catName)||e.kind==="celebration")return "🎉";
+  if(/awareness|ബോധവൽക്കരണ/.test(n+" "+m+" "+catName))return "💡";
+  if(/family/.test(catName)||e.source==="member")return "👨‍👩‍👧‍👦";
+  return "📌";
+ }
  function events(){return Array.isArray(window.__ftRenderedUpcomingEvents)?window.__ftRenderedUpcomingEvents:[]}
  const panel=document.createElement("section");panel.id="ftEventsCalendarPanel";panel.className="ft-events-calendar";panel.hidden=true;
  const controls=document.createElement("div");controls.className="ft-events-extra";
@@ -46,6 +67,13 @@ function start(){
  .ft-cal-results{border-top:1px solid #c99d43}
  .ft-cal-event{background:#205b3d;border:1px solid #c99d43;color:#f1cf72}
  .ft-cal-dot{background:#f1cf72}
+ .ft-cal-day{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px}
+ .ft-cal-date{font-weight:700;line-height:1.1}
+ .ft-cal-symbols{display:flex;flex-wrap:wrap;gap:2px;align-items:center;max-width:100%;font-style:normal}
+ .ft-cal-symbols i{font-style:normal;font-size:13px;line-height:1.15}
+ .ft-cal-more{font-size:10px;line-height:1;color:inherit;opacity:.9}
+ .ft-cal-day.selected .ft-cal-symbols i{filter:none}
+
  .ft-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
  .ft-cal-week{font-size:12px;text-align:center;font-weight:700;padding:5px 0;color:#667568}
  .ft-cal-day{min-height:54px;text-align:left;position:relative;padding:6px;font-size:13px}
@@ -112,7 +140,7 @@ function start(){
   if(selected){const d=new Date(selected+"T12:00:00");month=new Date(d.getFullYear(),d.getMonth(),1)}
   const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1),start=first.getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
   let html='<div class="ft-cal-head"><button type="button" data-prev aria-label="Previous month">‹ Previous</button><strong>'+month.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</strong><button type="button" data-next aria-label="Next month">Next ›</button></div><div class="ft-cal-grid">'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>'<div class="ft-cal-week">'+d+'</div>').join("");
-  for(let i=0;i<42;i++){let n=i-start+1,d,muted=false;if(n<1){d=new Date(y,m-1,prevCount+n);muted=true}else if(n>count){d=new Date(y,m+1,n-count);muted=true}else d=new Date(y,m,n);const k=key(d);html+='<button type="button" class="ft-cal-day'+(muted?' muted':'')+(selected===k?' selected':'')+'" data-date="'+k+'">'+d.getDate()+(by[k]?'<span class="ft-cal-dot"></span>':'')+'</button>'}
+  for(let i=0;i<42;i++){let n=i-start+1,d,muted=false;if(n<1){d=new Date(y,m-1,prevCount+n);muted=true}else if(n>count){d=new Date(y,m+1,n-count);muted=true}else d=new Date(y,m,n);const k=key(d),dayEvents=by[k]||[],symbols=[...new Set(dayEvents.map(eventSymbol))].slice(0,3);html+='<button type="button" class="ft-cal-day'+(muted?' muted':'')+(selected===k?' selected':'')+'" data-date="'+k+'"><span class="ft-cal-date">'+d.getDate()+'</span>'+(symbols.length?'<span class="ft-cal-symbols">'+symbols.map(s=>'<i>'+s+'</i>').join('')+'</span>':'')+(dayEvents.length>3?'<span class="ft-cal-more">+'+(dayEvents.length-3)+'</span>':'')+'</button>'}
   html+='</div><div class="ft-cal-results"><b>'+new Date(selected+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</b>';
   const day=by[selected]||[];
   html+=day.length?day.map(e=>{
