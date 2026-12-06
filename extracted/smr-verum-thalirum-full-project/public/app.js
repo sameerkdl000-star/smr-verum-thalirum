@@ -240,7 +240,7 @@ function ensureManualArrangeControls(){
  if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
  const actions=toolbar.querySelector('.actions')||toolbar;const fit=actions.querySelector('#fitIcon')||actions.querySelector('#treeFullscreen');
  const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
- toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction=manualArrangeEnabled?'none':'';};
+ toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction='';};
  const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
  reset.onclick=async()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;setManualTreeLayout({units:{},people:{}});manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();await saveManualTreeLayout();};
  if(fit&&fit.parentNode===actions){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else actions.append(toggle,reset);
@@ -284,6 +284,43 @@ function enableManualTreeDragging(){
   await saveManualTreeLayout();
  };
  tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);tree.addEventListener('lostpointercapture',finish);
+ // Android touch fallback: only a member card starts a drag. Touches on empty
+ // tree space remain normal browser scroll gestures.
+ let touchDrag=null;
+ tree.addEventListener('touchstart',e=>{
+  if(window.FT_ROLE!=='admin'||!manualArrangeEnabled||e.touches.length!==1)return;
+  const person=e.target.closest('.person[data-person]');
+  const unit=e.target.closest('.generation-unit');
+  if(!unit||e.target.closest('button,a,input,select,textarea'))return;
+  const t=e.touches[0];
+  if(person)touchDrag={kind:'person',element:person,id:person.dataset.person,startX:t.clientX,startY:t.clientY,offset:Number(manualTreeLayout.people[person.dataset.person])||0};
+  else touchDrag={kind:'unit',element:unit,id:unit.dataset.unit,startX:t.clientX,startY:t.clientY,left:parseFloat(unit.style.left)||0};
+ },{passive:true});
+ tree.addEventListener('touchmove',e=>{
+  if(!touchDrag||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-touchDrag.startX,dy=t.clientY-touchDrag.startY;
+  if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+  // Only take over the gesture once it is clearly a horizontal move.
+  if(Math.abs(dx)<=Math.abs(dy))return;
+  e.preventDefault();
+  const scaled=dx/(window.__treeZoom||1);
+  if(touchDrag.kind==='person')touchDrag.element.style.transform='translateX('+(touchDrag.offset+scaled)+'px)';
+  else touchDrag.element.style.left=Math.max(0,touchDrag.left+scaled)+'px';
+ },{passive:false});
+ const finishTouch=async()=>{
+  if(!touchDrag)return;
+  const d=touchDrag;touchDrag=null;
+  const matrix=new DOMMatrixReadOnly(getComputedStyle(d.element).transform);
+  const moved=d.kind==='person'?matrix.m41:parseFloat(d.element.style.left)||0;
+  if(d.kind==='person')manualTreeLayout.people[d.id]=Math.round(moved);
+  else manualTreeLayout.units[d.id]=Math.max(0,moved);
+  setManualTreeLayout(manualTreeLayout);
+  if(window.treeLinkState)requestAnimationFrame(()=>drawTreeLinks(window.treeLinkState.generationGroups,window.treeLinkState.personToUnit,window.treeLinkState.byId,window.treeLinkState.crossMarriageLinks));
+  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saving shared layout…';
+  await saveManualTreeLayout();
+ };
+ tree.addEventListener('touchend',finishTouch,{passive:true});
+ tree.addEventListener('touchcancel',()=>{touchDrag=null},{passive:true});
 }
 function renderTree(){
  const allPeople=people;
