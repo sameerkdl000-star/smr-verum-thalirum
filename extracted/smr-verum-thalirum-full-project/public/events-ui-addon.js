@@ -47,7 +47,7 @@ function start(){
  if(search)search.insertAdjacentElement("afterend",controls);else host.parentNode.insertBefore(controls,host);
  controls.insertAdjacentElement("afterend",panel);
  const style=document.createElement("style");style.textContent=`
- .ft-event-profile-faces{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-right:8px}
+ #upcomingEventList[hidden],#ftEventsCalendarPanel[hidden]{display:none!important}\n .ft-event-profile-faces{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-right:8px}
  .ft-event-profile-faces img{width:54px;height:54px;object-fit:cover;border-radius:50%;border:2px solid #c99d43;box-shadow:0 2px 8px #0003}
  .ft-cal-event{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .ft-cal-faces{display:flex;gap:5px;align-items:center}
