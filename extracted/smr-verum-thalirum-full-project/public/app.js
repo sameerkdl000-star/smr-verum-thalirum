@@ -653,7 +653,7 @@ function renderEventsFilterAndSettings(host){
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
    ${hijriToday?`<span class="ft-hijri-pill">🌙 Hijri: ${esc(hijriToday)}</span>`:""}
-   ${window.FTCelebrations?`<button type="button" class="secondary" id="ftToggleCelSettings" data-ft-read="1">⚙️ Festival &amp; Islamic Dates</button>`:""}
+   ${window.FTCelebrations?`<button type="button" class="secondary" id="ftToggleCelSettings" data-ft-read="1">⚙️ Special Days &amp; Festival Dates</button>`:""}
   </div>
  </div>${panelHtml}`;
  ch.querySelectorAll("[data-ev-type]").forEach(b=>b.onclick=()=>{eventTypeFilter=b.dataset.evType;renderUpcomingEvents();});
