@@ -1251,6 +1251,31 @@
         ctx.globalAlpha = 0.25; ctx.fillStyle = palette.accent; ctx.beginPath(); ctx.arc(w - 135, 145, 42, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = palette.bgStart; ctx.beginPath(); ctx.arc(w - 118, 136, 36, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+      } else if (palette.motif === 'leaf' || palette.motif === 'kerala') {
+        ctx.save(); ctx.globalAlpha = .22; ctx.strokeStyle = palette.accent; ctx.lineWidth = 10;
+        for (var li=0; li<4; li++) { ctx.beginPath(); ctx.moveTo(80+li*20, 300+li*15); ctx.quadraticCurveTo(170+li*12, 160+li*10, 260+li*18, 235+li*12); ctx.stroke(); }
+        ctx.restore();
+      } else if (palette.motif === 'sports') {
+        ctx.save(); ctx.globalAlpha=.20; ctx.strokeStyle=palette.accent; ctx.lineWidth=9;
+        ctx.beginPath(); ctx.arc(w-155, 230, 76, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(w-155, 230, 24, 0, Math.PI*2); ctx.stroke();
+        for(var si=0;si<5;si++){var sa=si*Math.PI*2/5;ctx.beginPath();ctx.moveTo(w-155,230);ctx.lineTo(w-155+Math.cos(sa)*72,230+Math.sin(sa)*72);ctx.stroke();}
+        ctx.restore();
+      } else if (palette.motif === 'book') {
+        ctx.save(); ctx.globalAlpha=.20; ctx.strokeStyle=palette.accent; ctx.lineWidth=10; ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(w-255,185);ctx.quadraticCurveTo(w-160,145,w-155,250);ctx.quadraticCurveTo(w-150,145,w-55,185);ctx.lineTo(w-55,280);ctx.quadraticCurveTo(w-155,245,w-155,310);ctx.quadraticCurveTo(w-160,245,w-255,280);ctx.closePath();ctx.stroke();ctx.restore();
+      } else if (palette.motif === 'heart') {
+        ctx.save();ctx.globalAlpha=.20;ctx.strokeStyle=palette.accent;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(w-155,300);ctx.bezierCurveTo(w-310,205,w-245,100,w-155,190);ctx.bezierCurveTo(w-65,100,w,205,w-155,300);ctx.stroke();ctx.restore();
+      } else if (palette.motif === 'creative') {
+        ctx.save();ctx.globalAlpha=.20;ctx.strokeStyle=palette.accent;ctx.lineWidth=9;
+        ctx.beginPath();ctx.arc(w-155,225,62,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(w-155,225,27,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(w-250,315);ctx.lineTo(w-60,315);ctx.stroke();ctx.restore();
+      } else if (palette.motif === 'food') {
+        ctx.save();ctx.globalAlpha=.20;ctx.strokeStyle=palette.accent;ctx.lineWidth=10;
+        ctx.beginPath();ctx.arc(w-155,230,65,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(w-155,165);ctx.quadraticCurveTo(w-130,110,w-95,135);ctx.stroke();ctx.restore();
+      } else if (palette.motif === 'flag') {
+        ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#F28C28';ctx.fillRect(w-270,165,180,34);ctx.fillStyle='#FFFFFF';ctx.fillRect(w-270,199,180,34);ctx.fillStyle='#138808';ctx.fillRect(w-270,233,180,34);
+        ctx.strokeStyle=palette.accent;ctx.lineWidth=4;ctx.beginPath();ctx.arc(w-180,216,13,0,Math.PI*2);ctx.stroke();ctx.restore();
       }
 
       ctx.textAlign = 'center';
