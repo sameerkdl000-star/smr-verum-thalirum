@@ -5,9 +5,9 @@
     return function (year) { return new Date(year, month - 1, day, 12); };
   }
   var PHOTO_BY_THEME = {
-    sports:'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200&auto=format&fit=crop&q=85',
-    environment:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&auto=format&fit=crop&q=85',
-    national:'https://images.unsplash.com/photo-1598439210625-5067c578f3f6?w=1200&auto=format&fit=crop&q=85',
+    sports:'https://www.bluemountainsschool.com/images/extra-curricular/sportsday-2025/sportsday-at-blue-mountain-school-39.jpg',
+    environment:'https://sustainability.asianpaints.com/sustainability/images/environment/sustainability-community/6.jpg',
+    national:'https://images.pexels.com/photos/5253034/pexels-photo-5253034.jpeg?auto=compress&dpr=1&h=750&w=1260',
     christmas:'https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=1200&auto=format&fit=crop&q=85',
     eid:'https://images.unsplash.com/photo-1564121211835-e88c852648ab?w=1200&auto=format&fit=crop&q=85',
     family:'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=1200&auto=format&fit=crop&q=85',
@@ -38,13 +38,16 @@
   window.FTEventArtwork={imageFor:function(e){return PHOTO_BY_THEME[themeForEvent(e)]||PHOTO_BY_THEME.creative;},themeFor:themeForEvent};
   function themeFor(id, category) {
     if (/sport|olympic|football/.test(id)) return 'sports';
+    if (/christmas|xmas/.test(id)) return 'christmas';
+    if (/eid|ramadan/.test(id)) return 'eid';
     if (/environment/.test(id)) return 'environment';
     if (/students|reading|handwriting/.test(id)) return 'education';
-    if (/music|photography/.test(id)) return 'music';
+    if (/photography/.test(id)) return 'photography';
+    if (/music/.test(id)) return 'music';
     if (/food/.test(id)) return 'food';
     if (/heart/.test(id)) return 'heart';
     if (/kerala/.test(id)) return 'kerala';
-    if (/startup/.test(id)) return 'startup';
+    if (/startup/.test(id)) return 'creative';
     if (/famil|father|grandparent/.test(id)) return 'family';
     if (category === 'India') return 'national';
     return 'creative';
