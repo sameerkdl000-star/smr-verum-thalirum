@@ -26,6 +26,11 @@ function start(){
  if(search)search.insertAdjacentElement("afterend",controls);else host.parentNode.insertBefore(controls,host);
  controls.insertAdjacentElement("afterend",panel);
  const style=document.createElement("style");style.textContent=`
+ .ft-event-profile-faces{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-right:8px}
+ .ft-event-profile-faces img{width:54px;height:54px;object-fit:cover;border-radius:50%;border:2px solid #c99d43;box-shadow:0 2px 8px #0003}
+ .ft-cal-event{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .ft-cal-faces{display:flex;gap:5px;align-items:center}
+ .ft-cal-faces img{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #d8b45a}
  .ft-events-extra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid #b58a35;border-radius:12px;background:#174d35;color:#f1cf72}
  .ft-events-extra label,.ft-events-extra b{color:#f1cf72}
  .ft-events-extra select,.ft-events-extra button{padding:9px 11px;border:1px solid #c99d43;border-radius:9px;background:#174d35;color:#f1cf72;font:inherit}
@@ -63,6 +68,15 @@ function start(){
   sel.innerHTML='<option value="all">All categories / എല്ലാ വിഭാഗങ്ങളും</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
   category=cats.includes(prev)||prev==="all"?prev:"all";sel.value=category;
   const cards=[...host.querySelectorAll(".event-feature-card")];
+  cards.forEach((card,i)=>{
+   const e=list[i]; if(!e)return;
+   const folks=Array.isArray(e.folks)?e.folks.filter(p=>p&&p.photo).slice(0,2):[];
+   let face=card.querySelector(".ft-event-profile-faces");
+   if(folks.length){
+    if(!face){face=document.createElement("div");face.className="ft-event-profile-faces";card.insertBefore(face,card.firstChild);}
+    face.innerHTML=folks.map(p=>'<img src="'+esc(p.photo)+'" alt="'+esc(p.name||"Family member")+'" title="'+esc(p.name||"")+'">').join("");
+   } else if(face) face.remove();
+  });
   cards.forEach((card,i)=>{const e=list[i];card.hidden=!!(category!=="all"&&e&&cat(e)!==category)});
   controls.querySelector("#ftEventList").classList.toggle("active",mode==="list");
   controls.querySelector("#ftEventCalendar").classList.toggle("active",mode==="calendar");
@@ -79,13 +93,17 @@ function start(){
   for(let i=0;i<42;i++){let n=i-start+1,d,muted=false;if(n<1){d=new Date(y,m-1,prevCount+n);muted=true}else if(n>count){d=new Date(y,m+1,n-count);muted=true}else d=new Date(y,m,n);const k=key(d);html+='<button type="button" class="ft-cal-day'+(muted?' muted':'')+(selected===k?' selected':'')+'" data-date="'+k+'">'+d.getDate()+(by[k]?'<span class="ft-cal-dot"></span>':'')+'</button>'}
   html+='</div><div class="ft-cal-results"><b>'+new Date(selected+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</b>';
   const day=by[selected]||[];
-  html+=day.length?day.map(e=>'<div class="ft-cal-event">'+esc(e.emoji||"📌")+' <b>'+esc(e.name||"Event")+'</b><div>'+esc(e.member||e.mlTitle||cat(e))+'</div><small>'+esc(cat(e))+'</small></div>').join(""):'<p class="hint">ഈ തീയതിയിൽ event ഇല്ല. ● അടയാളമുള്ള തീയതി തിരഞ്ഞെടുക്കുക.</p>';
+  html+=day.length?day.map(e=>{
+   const faces=Array.isArray(e.folks)?e.folks.filter(p=>p&&p.photo).slice(0,2):[];
+   const faceHtml=faces.length?'<div class="ft-cal-faces">'+faces.map(p=>'<img src="'+esc(p.photo)+'" alt="'+esc(p.name||"Family member")+'">').join("")+'</div>':'';
+   return '<div class="ft-cal-event">'+faceHtml+'<span>'+esc(e.emoji||"📌")+'</span><div><b>'+esc(e.name||"Event")+'</b><div>'+esc(e.member||e.mlTitle||cat(e))+'</div><small>'+esc(cat(e))+'</small></div><button type="button" class="secondary ft-cal-celebrate" data-celebrate-id="'+esc(e.id||"")+'">🎉 Celebrate &amp; Card</button></div>';
+  }).join(""):'<p class="hint">ഈ തീയതിയിൽ event ഇല്ല. ● അടയാളമുള്ള തീയതി തിരഞ്ഞെടുക്കുക.</p>';
   html+='</div>';panel.innerHTML=html;
  }
  controls.querySelector("#ftEventCategory").addEventListener("change",e=>{category=e.target.value;update()});
  controls.querySelector("#ftEventList").onclick=()=>{mode="list";update()};
  controls.querySelector("#ftEventCalendar").onclick=()=>{mode="calendar";selected="";update()};
- panel.addEventListener("click",e=>{if(e.target.closest("[data-prev]")){month=new Date(month.getFullYear(),month.getMonth()-1,1);selected="";update()}else if(e.target.closest("[data-next]")){month=new Date(month.getFullYear(),month.getMonth()+1,1);selected="";update()}else{const b=e.target.closest("[data-date]");if(b){selected=b.dataset.date;update()}}});
+ panel.addEventListener("click",e=>{const cb=e.target.closest("[data-celebrate-id]");if(cb){const evs=events();const ix=evs.findIndex(x=>String(x.id||"")===cb.dataset.celebrateId);if(ix>=0&&window.FTCelebrate)window.FTCelebrate.open(evs,ix);return;}if(e.target.closest("[data-prev]")){month=new Date(month.getFullYear(),month.getMonth()-1,1);selected="";update()}else if(e.target.closest("[data-next]")){month=new Date(month.getFullYear(),month.getMonth()+1,1);selected="";update()}else{const b=e.target.closest("[data-date]");if(b){selected=b.dataset.date;update()}}});
  const original=window.renderUpcomingEvents;
  window.renderUpcomingEvents=function(){const result=original.apply(this,arguments);update();return result};
  update();return true;
