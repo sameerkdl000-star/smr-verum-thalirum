@@ -129,3 +129,42 @@ main{min-width:0}
 #manualArrangeToggle.gold{background:#d8b45c!important;color:#2e2615!important;border-color:#b58a2f!important}
 #treeActionToolbar #manualArrangeToggle,#treeActionToolbar #manualArrangeReset{white-space:nowrap}
 @media(max-width:650px){#treeActionToolbar .actions{flex-wrap:wrap}#treeActionToolbar #manualArrangeToggle,#treeActionToolbar #manualArrangeReset{font-size:11px;padding:7px 9px}}
+
+
+/* Member form: keep the sibling search readable in the dark-green theme */
+#memberModal .member-search-wrap .member-search-menu{
+  background:#102d1b!important;
+  border:1px solid #c6a95c!important;
+  box-shadow:0 10px 28px #0008!important;
+}
+#memberModal .member-search-wrap .member-search{
+  background:#173b26!important;
+  color:#fff4cf!important;
+  -webkit-text-fill-color:#fff4cf!important;
+  caret-color:#f4d77d!important;
+  border:1px solid #d7c17a!important;
+  outline:none!important;
+}
+#memberModal .member-search-wrap .member-search::placeholder{
+  color:#c6cdbf!important;
+  -webkit-text-fill-color:#c6cdbf!important;
+  opacity:1!important;
+}
+#memberModal .member-search-wrap .member-search-option{
+  background:#102d1b!important;
+  color:#fff0bd!important;
+  -webkit-text-fill-color:#fff0bd!important;
+}
+#memberModal .member-search-wrap .member-search-option:hover,
+#memberModal .member-search-wrap .member-search-option:focus{
+  background:#28583a!important;
+  color:#fff7dc!important;
+  -webkit-text-fill-color:#fff7dc!important;
+}
+#memberModal .member-search-wrap .member-search-empty{
+  color:#e5d7ad!important;
+}
+#memberModal #smBranch{
+  color:#fff0bd!important;
+  -webkit-text-fill-color:#fff0bd!important;
+}
