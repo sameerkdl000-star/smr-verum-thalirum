@@ -17,6 +17,20 @@
     if (category === 'India') return 'national';
     return 'creative';
   }
+  function greetingMlFor(id) {
+    var lines = {
+      international_sport_day: 'കായികമനോഭാവവും കൂട്ടായ്മയും സമാധാനവും വളരട്ടെ. ആശംസകൾ!',
+      olympic_day: 'മികവിന്റെയും സൗഹൃദത്തിന്റെയും കായികമനോഭാവത്തിന്റെയും ദിനാശംസകൾ.',
+      world_football_day: 'കളിയിലും ജീവിതത്തിലും ടീം സ്പിരിറ്റും സന്തോഷവും നിറയട്ടെ.',
+      world_environment_education_day: 'പ്രകൃതിയെ അറിയാനും സ്നേഹിക്കാനും സംരക്ഷിക്കാനും നമുക്ക് ഒരുമിക്കാം.',
+      kerala_formation_day_extra: 'കേരളത്തിന്റെ ഭാഷയ്ക്കും സംസ്കാരത്തിനും പൈതൃകത്തിനും ഹൃദയം നിറഞ്ഞ ആശംസകൾ.',
+      national_reading_day: 'വായനയിലൂടെ അറിവിന്റെയും ചിന്തയുടെയും പുതിയ ലോകങ്ങൾ തുറക്കട്ടെ.',
+      world_heart_day: 'ആരോഗ്യവും കരുതലും നിറഞ്ഞ ജീവിതം എല്ലാവർക്കും ആശംസിക്കുന്നു.',
+      world_food_day_extra: 'എല്ലാവർക്കും പോഷകസമൃദ്ധമായ ആഹാരം ലഭിക്കുന്ന നല്ല ലോകം ഉണ്ടാകട്ടെ.',
+      international_day_of_families_extra: 'കുടുംബബന്ധങ്ങളിലെ സ്നേഹവും കരുതലും എന്നും നിലനിൽക്കട്ടെ.'
+    };
+    return lines[id] || 'ഈ പ്രത്യേക ദിനം സന്തോഷവും അറിവും ഐക്യവും നിറഞ്ഞതാകട്ടെ. ഹൃദയം നിറഞ്ഞ ആശംസകൾ!';
+  }
   function greetingFor(id, title) {
     var greetings = {
       international_sport_day: 'Let sport bring people together through teamwork, respect and peace.',
@@ -36,7 +50,7 @@
       id: id, title: title, shortTitle: title, mlTitle: ml || title,
       greeting: greetingFor(id, title), emoji: emoji || '🌍', theme: themeFor(id, category),
       isLunar: false, isIslamic: false, category: category || 'International',
-      description: description || (title + ' — a day to learn, remember, and share awareness.'),
+      description: description || greetingMlFor(id),
       wishesTemplates: [title + ' · Best wishes to everyone.'],
       getDateForYear: fixedDate(month, day)
     };
