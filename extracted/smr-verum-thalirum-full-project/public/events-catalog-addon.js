@@ -4,10 +4,37 @@
   function fixedDate(month, day) {
     return function (year) { return new Date(year, month - 1, day, 12); };
   }
+  function themeFor(id, category) {
+    if (/sport|olympic|football/.test(id)) return 'sports';
+    if (/environment/.test(id)) return 'environment';
+    if (/students|reading|handwriting/.test(id)) return 'education';
+    if (/music|photography/.test(id)) return 'music';
+    if (/food/.test(id)) return 'food';
+    if (/heart/.test(id)) return 'heart';
+    if (/kerala/.test(id)) return 'kerala';
+    if (/startup/.test(id)) return 'startup';
+    if (/famil|father|grandparent/.test(id)) return 'family';
+    if (category === 'India') return 'national';
+    return 'creative';
+  }
+  function greetingFor(id, title) {
+    var greetings = {
+      international_sport_day: 'Let sport bring people together through teamwork, respect and peace.',
+      olympic_day: 'Celebrating the spirit of excellence, friendship and respect.',
+      world_football_day: 'Wishing everyone teamwork, joy and a love of the beautiful game.',
+      world_environment_education_day: 'Let us learn, care for nature and protect our shared home.',
+      kerala_formation_day_extra: 'Celebrating Kerala’s heritage, language, culture and people.',
+      national_reading_day: 'May every book open a new door to knowledge and imagination.',
+      world_heart_day: 'Wishing everyone a healthy heart and a caring community.',
+      world_food_day_extra: 'May everyone have access to safe, healthy and nourishing food.',
+      international_day_of_families_extra: 'Celebrating the love, care and strength that families share.'
+    };
+    return greetings[id] || ('Warm wishes on ' + title + '. May this day bring learning, joy and togetherness.');
+  }
   function item(id, title, ml, emoji, month, day, category, description) {
     return {
       id: id, title: title, shortTitle: title, mlTitle: ml || title,
-      greeting: title, emoji: emoji || '🌍', theme: 'festive',
+      greeting: greetingFor(id, title), emoji: emoji || '🌍', theme: themeFor(id, category),
       isLunar: false, isIslamic: false, category: category || 'International',
       description: description || (title + ' — a day to learn, remember, and share awareness.'),
       wishesTemplates: [title + ' · Best wishes to everyone.'],
