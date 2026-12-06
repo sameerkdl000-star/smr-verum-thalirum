@@ -119,7 +119,8 @@ app.get('/healthz', (req, res) => res.send('ok'));
 let loginTable = false;
 async function logLogin(role, name, ip, ua) {
   try {
-    if (!loginTable) { await pool.query('CREATE TABLE IF NOT EXISTS login_log(id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), role text NOT NULL, name text NOT NULL, ip text, ua text)'); loginTable = true; }
+    if (!loginTable) { await pool.query('CREATE TABLE IF NOT EXISTS login_log(id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), role text NOT NULL, name text NOT NULL, ip text, ua text)');
+     await pool.query('ALTER TABLE login_log ADD COLUMN IF NOT EXISTS ended_at timestamptz'); loginTable = true; }
     await pool.query('INSERT INTO login_log(role,name,ip,ua) VALUES($1,$2,$3,$4)', [role, name, ip, ua]);
     await pool.query("DELETE FROM login_log WHERE ts < now() - interval '180 days'");
   } catch (e) { console.error('login log', e.message); }
@@ -128,7 +129,7 @@ app.get('/api/admin/logins', needAuth, async (req, res) => {
   if (req.role !== 'admin') return res.status(403).json({ error: 'admin only' });
   try {
     await pool.query('CREATE TABLE IF NOT EXISTS login_log(id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), role text NOT NULL, name text NOT NULL, ip text, ua text)');
-    const r = await pool.query('SELECT id, ts, role, name, ip, ua FROM login_log ORDER BY ts DESC LIMIT 200');
+    const r = await pool.query('SELECT id, ts, ended_at, role, name, ip, ua FROM login_log ORDER BY ts DESC LIMIT 200');
     res.json({ logins: r.rows });
   } catch (e) { res.status(500).json({ error: 'Could not read log' }); }
 });
@@ -140,6 +141,24 @@ app.delete('/api/admin/logins', needAuth, async (req, res) => {
   if (req.role !== 'admin') return res.status(403).json({ error: 'admin only' });
   try { await pool.query('DELETE FROM login_log'); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Could not delete' }); }
 });
+app.get('/api/admin/online', needAuth, async (req, res) => {
+  if (req.role !== 'admin') return res.status(403).json({ error: 'admin only' });
+  try { const r = await pool.query("SELECT name, role, started_at, last_seen FROM active_sessions WHERE ended_at IS NULL AND last_seen > now() - interval '90 seconds' ORDER BY last_seen DESC"); res.json({ online: r.rows }); }
+  catch (e) { res.status(500).json({ error: 'Could not read online members' }); }
+});
+app.get('/api/admin/failed-logins', needAuth, async (req, res) => {
+  if (req.role !== 'admin') return res.status(403).json({ error: 'admin only' });
+  try { const r = await pool.query("SELECT ts, attempted_name, ip, ua FROM login_attempt_log WHERE ts > now() - interval '24 hours' ORDER BY ts DESC LIMIT 100"); res.json({ attempts: r.rows }); }
+  catch (e) { res.status(500).json({ error: 'Could not read failed login attempts' }); }
+});
+app.post('/api/presence/heartbeat', needAuth, async (req, res) => {
+  try { const raw = (req.headers.cookie || '').split(';').map((x) => x.trim()).find((x) => x.startsWith(COOKIE + '=')); const token = raw ? decodeURIComponent(raw.slice(COOKIE.length + 1)) : '';
+    if (!token) return res.status(401).json({ error: 'login required' });
+    const sid = crypto.createHash('sha256').update(token).digest('hex');
+    await pool.query('INSERT INTO active_sessions(session_id, role, name, started_at, last_seen) VALUES($1,$2,$3,now(),now()) ON CONFLICT(session_id) DO UPDATE SET last_seen=now(), ended_at=NULL', [sid, req.role, req.who]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: 'Presence update failed' }); }
+});
 app.post('/api/login', (req, res) => {
   const ip = req.ip;
   if (throttled(ip)) return res.status(429).json({ error: 'Too many tries. Wait 15 minutes.' });
@@ -149,15 +168,26 @@ app.post('/api/login', (req, res) => {
   else if (pwMatches('family', pw)) role = 'family';
   if (!role) {
     tries.get(ip).push(Date.now());
+    const attemptedName = String((req.body && req.body.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    pool.query('INSERT INTO login_attempt_log(attempted_name, ip, ua) VALUES($1,$2,$3)', [attemptedName, ip, String(req.headers['user-agent'] || '').slice(0,160)]).catch((e) => console.error('failed login log', e.message));
     return res.status(401).json({ error: 'Wrong password' });
   }
   const who = String((req.body && req.body.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (who.length < 2) return res.status(400).json({ error: 'Please enter your name' });
-  res.set('Set-Cookie', `${COOKIE}=${encodeURIComponent(makeToken(role, who))}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`);
+  const token = makeToken(role, who);
+  res.set('Set-Cookie', `${COOKIE}=${encodeURIComponent(token)}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`);
   logLogin(role, who, ip, String(req.headers['user-agent'] || '').slice(0, 160));
+  const sid = crypto.createHash('sha256').update(token).digest('hex');
+  pool.query('INSERT INTO active_sessions(session_id, role, name, started_at, last_seen) VALUES($1,$2,$3,now(),now()) ON CONFLICT(session_id) DO UPDATE SET last_seen=now(), ended_at=NULL', [sid, role, who]).catch((e) => console.error('presence login', e.message));
   res.json({ role });
 });
 app.post('/api/logout', (req, res) => {
+  const raw = (req.headers.cookie || '').split(';').map((x) => x.trim()).find((x) => x.startsWith(COOKIE + '='));
+  const token = raw ? decodeURIComponent(raw.slice(COOKIE.length + 1)) : '';
+  if (token) { const sid = crypto.createHash('sha256').update(token).digest('hex');
+    pool.query('UPDATE active_sessions SET ended_at=now(), last_seen=now() WHERE session_id=$1', [sid]).catch((e) => console.error('presence logout', e.message));
+    const au = readAuth(req); if (au) pool.query('UPDATE login_log SET ended_at=now() WHERE id=(SELECT id FROM login_log WHERE role=$1 AND name=$2 AND ended_at IS NULL ORDER BY ts DESC LIMIT 1)', [au.role, au.who]).catch((e) => console.error('login logout', e.message));
+  }
   res.set('Set-Cookie', `${COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`);
   res.json({ ok: true });
 });
@@ -301,6 +331,13 @@ async function init() {
   await pool.query(`CREATE TABLE IF NOT EXISTS kv(key text PRIMARY KEY, value text NOT NULL, version int NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now(), updated_by text)`);
   await pool.query(`CREATE TABLE IF NOT EXISTS kv_daily(day date NOT NULL, key text NOT NULL, value text NOT NULL, PRIMARY KEY(day,key))`);
   await pool.query(`CREATE TABLE IF NOT EXISTS settings(key text PRIMARY KEY, value text NOT NULL)`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS active_sessions(session_id text PRIMARY KEY, role text NOT NULL, name text NOT NULL, started_at timestamptz NOT NULL DEFAULT now(), last_seen timestamptz NOT NULL DEFAULT now(), ended_at timestamptz)`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS active_sessions_seen_idx ON active_sessions(last_seen DESC)`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS login_attempt_log(id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), attempted_name text NOT NULL DEFAULT '', ip text, ua text)`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS login_attempt_ts_idx ON login_attempt_log(ts DESC)`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS login_log(id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), role text NOT NULL, name text NOT NULL, ip text, ua text, ended_at timestamptz)`);
+  await pool.query('ALTER TABLE login_log ADD COLUMN IF NOT EXISTS ended_at timestamptz');
+  await pool.query("DELETE FROM active_sessions WHERE last_seen < now() - interval '7 days'");
   for (const r of (await pool.query('SELECT key, value FROM settings')).rows) settings[r.key] = r.value;
   await smart.start();
   // one-time clean-up: remove the log rows left by the assistant's own sign-ins
