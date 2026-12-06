@@ -583,7 +583,7 @@ function allUpcomingEvents(){
     memberId:"",folks:[],source:"celebration",kind:"celebration",
     hijriLabel:c.hijriLabel,isIslamic:c.isIslamic,isLunar:c.isLunar,isCustomDate:c.isCustomDate,
     celebrationTheme:c.theme,theme:c.theme,celebrationGreeting:c.greeting,greeting:c.greeting,
-    description:c.description,wishesTemplates:c.wishesTemplates
+    description:c.description,category:c.category||"Festival",wishesTemplates:c.wishesTemplates
    });
   }
  }
