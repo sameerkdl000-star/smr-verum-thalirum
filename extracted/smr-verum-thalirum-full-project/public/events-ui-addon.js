@@ -24,15 +24,23 @@ function start(){
  controls.innerHTML='<label for="ftEventCategory"><b>Category / വിഭാഗം</b></label><select id="ftEventCategory" aria-label="Filter events by category"><option value="all">All categories / എല്ലാ വിഭാഗങ്ങളും</option></select><button type="button" id="ftEventList" class="active">☷ List View</button><button type="button" id="ftEventCalendar">▦ Calendar View</button><small class="ft-ev-help">Category തിരഞ്ഞെടുക്കുമ്പോൾ ആ വിഭാഗത്തിലെ events മാത്രം കാണാം. Calendar-ൽ ● അടയാളമുള്ള തീയതിയിൽ അമർത്തുക.</small>';
  const search=document.getElementById("eventSearch")?.closest(".field");
  if(search)search.insertAdjacentElement("afterend",controls);else host.parentNode.insertBefore(controls,host);
- host.insertAdjacentElement("afterend",panel);
+ controls.insertAdjacentElement("afterend",panel);
  const style=document.createElement("style");style.textContent=`
- .ft-events-extra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid #dce6d6;border-radius:12px;background:#f8fbf5}
- .ft-events-extra select,.ft-events-extra button{padding:9px 11px;border:1px solid #cbd5c3;border-radius:9px;background:#fff;color:#244b31;font:inherit}
- .ft-events-extra button.active{background:#174d35;color:#fff;border-color:#174d35}
- .ft-ev-help{flex-basis:100%;color:#667568;font-size:12px}\n .ft-ev-filters{display:none!important}
- .ft-events-calendar{background:#fff;border:1px solid #dce6d6;border-radius:14px;padding:12px;margin:12px 0;color:#244b31}
- .ft-cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
- .ft-cal-head button,.ft-cal-day{border:1px solid #dce6d6;border-radius:9px;background:#f8fbf5;padding:8px;color:#244b31}
+ .ft-events-extra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid #b58a35;border-radius:12px;background:#174d35;color:#f1cf72}
+ .ft-events-extra label,.ft-events-extra b{color:#f1cf72}
+ .ft-events-extra select,.ft-events-extra button{padding:9px 11px;border:1px solid #c99d43;border-radius:9px;background:#174d35;color:#f1cf72;font:inherit}
+ .ft-events-extra button.active{background:#c99d43;color:#173d2b;border-color:#f1cf72;font-weight:700}
+ .ft-ev-help{flex-basis:100%;color:#f1cf72;font-size:12px}
+ .ft-ev-filters{display:none!important}
+ .ft-events-calendar{background:#174d35;border:1px solid #c99d43;border-radius:14px;padding:12px;margin:8px 0 12px;color:#f1cf72}
+ .ft-cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;color:#f1cf72}
+ .ft-cal-head button,.ft-cal-day{border:1px solid #c99d43;border-radius:9px;background:#205b3d;padding:8px;color:#f1cf72}
+ .ft-cal-day.selected{outline:2px solid #f1cf72;background:#c99d43;color:#173d2b}
+ .ft-cal-day.muted{opacity:.5}
+ .ft-cal-week{color:#f1cf72}
+ .ft-cal-results{border-top:1px solid #c99d43}
+ .ft-cal-event{background:#205b3d;border:1px solid #c99d43;color:#f1cf72}
+ .ft-cal-dot{background:#f1cf72}
  .ft-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
  .ft-cal-week{font-size:12px;text-align:center;font-weight:700;padding:5px 0;color:#667568}
  .ft-cal-day{min-height:54px;text-align:left;position:relative;padding:6px;font-size:13px}
