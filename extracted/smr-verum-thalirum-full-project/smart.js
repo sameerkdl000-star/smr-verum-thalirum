@@ -104,9 +104,16 @@ function sanitizeCelebrationPrefs(raw) {
       }
     }
   }
+  const imageOverrides = {};
+  if (raw.imageOverrides && typeof raw.imageOverrides === 'object' && !Array.isArray(raw.imageOverrides)) {
+    for (const [k, v] of Object.entries(raw.imageOverrides).slice(0, 300)) {
+      const ck = str(k, 80);
+      if (/^[a-z0-9_:-]{1,80}$/i.test(ck) && typeof v === 'string' && (v.startsWith('data:image/') || /^https:\/\//i.test(v)) && v.length <= 5500000) imageOverrides[ck] = v;
+    }
+  }
   const off = Number(raw.islamicOffsetDays || 0);
   const islamicOffsetDays = Number.isFinite(off) ? Math.max(-3, Math.min(3, Math.round(off))) : 0;
-  return { disabledIds, customDates, islamicOffsetDays };
+  return { disabledIds, customDates, islamicOffsetDays, imageOverrides };
 }
 
 // ---------- member graph ----------
