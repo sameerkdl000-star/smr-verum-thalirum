@@ -108,7 +108,7 @@ function start(){
  function draw(list){
   const by={};list.forEach(e=>{const k=key(e.date);if(k)(by[k]||(by[k]=[])).push(e)});
   const available=Object.keys(by).sort();
-  if(!selected||!by[selected])selected=available.find(k=>k.slice(0,7)===key(month).slice(0,7))||available[0]||key(new Date());
+  if(!selected||!by[selected])selected=available.find(k=>k.slice(0,7)===key(month).slice(0,7))||key(new Date(month.getFullYear(),month.getMonth(),1));
   if(selected){const d=new Date(selected+"T12:00:00");month=new Date(d.getFullYear(),d.getMonth(),1)}
   const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1),start=first.getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
   let html='<div class="ft-cal-head"><button type="button" data-prev aria-label="Previous month">‹ Previous</button><strong>'+month.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</strong><button type="button" data-next aria-label="Next month">Next ›</button></div><div class="ft-cal-grid">'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>'<div class="ft-cal-week">'+d+'</div>').join("");
