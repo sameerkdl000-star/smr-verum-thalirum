@@ -470,7 +470,7 @@ function showMemberProfile(id){
  const rel=(label,personId)=>{const q=getById(personId);return profileValue(label,q?`<button type="button" class="secondary" data-profile-related="${esc(q.id)}" style="padding:4px 8px">${esc(q.name)}${q.nickname?` (${esc(q.nickname)})`:''}</button>`:'')};
  const siblings=siblingIdsOf(p).map(getById).filter(Boolean);
  const children=people.filter(x=>parentIdsOf(x).includes(p.id));
- const photo=p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" style="width:112px;height:112px;object-fit:cover;border-radius:18px;border:2px solid #dce5d5">`:`<div style="width:112px;height:112px;border-radius:18px;background:#edf3e9;display:grid;place-items:center;font-size:48px">${p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤"}</div>`;
+ const photo=p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" data-profile-photo-open="1" title="View larger photo" style="width:112px;height:112px;object-fit:cover;border-radius:18px;border:2px solid #dce5d5;cursor:zoom-in">`:`<div style="width:112px;height:112px;border-radius:18px;background:#edf3e9;display:grid;place-items:center;font-size:48px">${p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤"}</div>`;
  const relationButtons=(arr)=>arr.length?arr.map(x=>`<button type="button" class="secondary" data-profile-related="${esc(x.id)}" style="margin:3px;padding:5px 9px">${esc(x.name)}${x.nickname?` (${esc(x.nickname)})`:''}</button>`).join(''):'<span style="color:#9aa395">Not added</span>';
  $("profileContent").innerHTML=`
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${photo}<div><div style="font-size:20px;font-weight:800;color:var(--green)">${esc(p.name||'Unnamed')}</div>${p.nickname?`<div style="color:#66745f">${esc(p.nickname)}</div>`:''}<div style="margin-top:6px">${esc(autoRelation(p))} · ${esc(livingStatus(p))}</div></div></div>
@@ -952,6 +952,20 @@ async function deletePerson(id){if(!confirm("ഈ കുടുംബാംഗത�
  if(cloud){await deleteDoc(doc(db,"familyMembers",id))}
  else{people=people.filter(p=>p.id!==id);people.forEach(p=>{if(p.father===id)p.father="";if(p.mother===id)p.mother="";if(p.spouse===id)p.spouse="";p.siblings=(p.siblings||[]).filter(x=>x!==id)});render()}}
 document.addEventListener("click",e=>{
+ const profilePhoto=e.target.closest("[data-profile-photo-open]");
+ if(profilePhoto){
+  let viewer=document.getElementById("profilePhotoViewer");
+  if(!viewer){
+   viewer=document.createElement("div");viewer.id="profilePhotoViewer";
+   viewer.setAttribute("role","dialog");viewer.setAttribute("aria-modal","true");viewer.setAttribute("aria-label","Enlarged profile photo");
+   viewer.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out";
+   viewer.innerHTML='<button type="button" aria-label="Close enlarged photo" style="position:absolute;top:16px;right:18px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:28px;cursor:pointer">×</button><img alt="" style="display:block;max-width:96vw;max-height:90vh;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.45);cursor:default">';
+   viewer.addEventListener("click",ev=>{if(ev.target===viewer||ev.target.tagName==="BUTTON")viewer.remove()});
+   document.body.appendChild(viewer);
+  }
+  const enlarged=viewer.querySelector("img");enlarged.src=profilePhoto.currentSrc||profilePhoto.src;enlarged.alt=profilePhoto.alt||"Profile photo";
+  return;
+ }
  const related=e.target.closest("[data-profile-related]");
  if(related){showMemberProfile(related.dataset.profileRelated);return;}
  const personCard=e.target.closest(".person[data-person]");
