@@ -34,12 +34,12 @@ function livingStatus(p){return p?.livingStatus || (p?.death ? "Deceased" : "Liv
 function esc(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function card(p,manualOffset=0){
+function card(p){
  const avatar=p.photo
   ? `<img src="${esc(p.photo)}" alt="" style="width:100%;height:105px;object-fit:cover">`
   : (p.gender==="Female"?"👩":p.gender==="Male"?"👨":"👤");
  const relation=autoRelation(p);
- return `<article class="person${livingStatus(p)==="Deceased"?" deceased":""}" data-person="${esc(p.id)}" style="transform:translateX(${Number(manualOffset)||0}px)">
+ return `<article class="person${livingStatus(p)==="Deceased"?" deceased":""}" data-person="${esc(p.id)}" >
   ${livingStatus(p)==="Deceased"?`<span class="memorial-mark" title="Deceased" aria-label="Deceased">🕊️</span>`:""}
   <div class="avatar">${avatar}</div>
   <div class="pname">${esc(p.name||"Unnamed")}</div>
@@ -193,136 +193,6 @@ function branchPeopleFrom(rootId){
 }
 function refreshBranchSelector(){const sel=$("branchMemberSelect");if(!sel)return;const old=branchRootId;sel.innerHTML='<option value="">Select a member</option>'+peopleByName().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.nickname?` (${esc(p.nickname)})`:''}</option>`).join('');if(people.some(p=>p.id===old))sel.value=old;else if(old)branchRootId="";}
 
-// Admin-only manual tree layout. Shared through the authenticated server KV store.
-let manualArrangeEnabled=false;
-const MANUAL_LAYOUT_KEY='ourFamilyManualTreeLayout';
-let manualTreeLayout={units:{},people:{}};
-let manualLayoutLoaded=false;
-function readManualTreeLayout(){
- try{
-  const raw=JSON.parse(localStorage.getItem(MANUAL_LAYOUT_KEY)||'{}')||{};
-  return {units:{...(raw.units||{})},people:{...(raw.people||{})},...(!raw.units?{units:Object.fromEntries(Object.entries(raw).filter(([k,v])=>typeof v==='number'))}:{})};
- }catch(e){return {units:{},people:{}}}
-}
-function setManualTreeLayout(next){
- manualTreeLayout={units:{...(next.units||{})},people:{...(next.people||{})}};
- localStorage.setItem(MANUAL_LAYOUT_KEY,JSON.stringify(manualTreeLayout));
-}
-async function saveManualTreeLayout(){
- const value=JSON.stringify(manualTreeLayout);
- localStorage.setItem(MANUAL_LAYOUT_KEY,value);
- try{
-  const response=await fetch('/api/kv/'+MANUAL_LAYOUT_KEY,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({value,base:0})});
-  if(!response.ok)throw new Error(response.status===401?'Admin session expired. Please sign in again.':response.status===403?'Only Admin can save tree positions.':'Server save failed ('+response.status+').');
-  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saved · Shared with family';
- }catch(err){
-  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saved on this device only · '+err.message;
- }
-}
-async function loadManualTreeLayout(){
- try{
-  const response=await fetch('/api/state',{credentials:'same-origin'});
-  if(!response.ok)return;
-  const state=await response.json(),raw=state.items?.[MANUAL_LAYOUT_KEY];
-  if(raw){const parsed=JSON.parse(raw);setManualTreeLayout(parsed);}
-  manualLayoutLoaded=true;
-  if(typeof render==='function')render();
- }catch(e){/* Keep the local layout if the shared state is unavailable. */}
-}
-// The server boot script hydrates shared localStorage before app.js is loaded.
-// Read that shared layout immediately so every signed-in family device renders the
-// Admin's saved positions on its first tree render (not only after disconnecting cloud).
-manualTreeLayout=readManualTreeLayout();
-manualLayoutLoaded=true;
-
-function ensureManualArrangeControls(){
- const toolbar=document.getElementById('treeActionToolbar');
- if(!toolbar||window.FT_ROLE!=='admin'||toolbar.querySelector('#manualArrangeToggle'))return;
- const actions=toolbar.querySelector('.actions')||toolbar;const fit=actions.querySelector('#fitIcon')||actions.querySelector('#treeFullscreen');
- const toggle=document.createElement('button');toggle.id='manualArrangeToggle';toggle.type='button';toggle.className='secondary';toggle.textContent='✥ Manual Arrange';
- toggle.onclick=()=>{manualArrangeEnabled=!manualArrangeEnabled;toggle.classList.toggle('gold',manualArrangeEnabled);toggle.textContent=manualArrangeEnabled?'✓ Arrange Mode ON':'✥ Manual Arrange';const tree=document.getElementById('tree');tree.classList.toggle('manual-arrange-active',manualArrangeEnabled);if(tree)tree.style.touchAction='pan-y';tree?.querySelectorAll('.person[data-person]').forEach(card=>{card.style.touchAction=manualArrangeEnabled?'none':'';card.style.cursor=manualArrangeEnabled?'grab':'';});};
- const reset=document.createElement('button');reset.id='manualArrangeReset';reset.type='button';reset.className='secondary';reset.textContent='↺ Auto Arrange';reset.title='Clear saved positions and restore automatic layout';
- reset.onclick=async()=>{if(!confirm('Clear manual positions and restore Auto Arrange?'))return;setManualTreeLayout({units:{},people:{}});manualArrangeEnabled=false;toggle.classList.remove('gold');toggle.textContent='✥ Manual Arrange';document.getElementById('tree').classList.remove('manual-arrange-active');render();await saveManualTreeLayout();};
- if(fit&&fit.parentNode===actions){fit.insertAdjacentElement('afterend',toggle);toggle.insertAdjacentElement('afterend',reset)}else actions.append(toggle,reset);
-}
-function enableManualTreeDragging(){
- const tree=document.getElementById('tree');if(!tree||tree.dataset.manualDragBound)return;tree.dataset.manualDragBound='1';
- let drag=null;
- tree.addEventListener('pointerdown',e=>{
-  if(window.FT_ROLE!=='admin'||!manualArrangeEnabled)return;
-  const person=e.target.closest('.person[data-person]');
-  const unit=e.target.closest('.generation-unit');if(!person&&!unit)return;if(e.target.closest('button,a,input,select,textarea'))return;
-  if(e.button!==undefined&&e.button!==0)return;
-  e.preventDefault();e.stopPropagation();
-  if(person){
-   const id=person.dataset.person,offset=Number(manualTreeLayout.people[id])||0;
-   drag={kind:'person',element:person,id,startX:e.clientX,offset,pointerId:e.pointerId};
-  }else{
-   drag={kind:'unit',element:unit,id:unit.dataset.unit,startX:e.clientX,left:parseFloat(unit.style.left)||0,pointerId:e.pointerId};
-  }
-  try{tree.setPointerCapture(e.pointerId)}catch(_){}
- });
- tree.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.pointerId)return;
-  e.preventDefault();const dx=(e.clientX-drag.startX)/(window.__treeZoom||1);
-  if(drag.kind==='person'){
-   const next=drag.offset+dx;drag.element.style.transform='translateX('+next+'px)';
-  }else{
-   const next=Math.max(0,drag.left+dx);drag.element.style.left=next+'px';
-   const lane=drag.element.closest('.family-generation-lane');if(lane){const cards=lane.querySelector('.family-lane-cards');if(cards)cards.style.width=Math.max(parseFloat(cards.style.width)||0,next+420)+'px';lane.style.width=Math.max(parseFloat(lane.style.width)||0,next+444)+'px';lane.style.minWidth=lane.style.width}
-  }
- });
- const finish=async e=>{
-  if(!drag||e.pointerId!==drag.pointerId)return;
-  const dx=(e.clientX-drag.startX)/(window.__treeZoom||1);
-  if(drag.kind==='person'){
-   manualTreeLayout.people[drag.id]=Math.round(drag.offset+dx);
-  }else manualTreeLayout.units[drag.id]=Math.max(0,parseFloat(drag.element.style.left)||0);
-  drag=null;setManualTreeLayout(manualTreeLayout);
-  if(window.treeLinkState)requestAnimationFrame(()=>drawTreeLinks(window.treeLinkState.generationGroups,window.treeLinkState.personToUnit,window.treeLinkState.byId,window.treeLinkState.crossMarriageLinks));
-  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saving shared layout…';
-  await saveManualTreeLayout();
- };
- tree.addEventListener('pointerup',finish);tree.addEventListener('pointercancel',finish);tree.addEventListener('lostpointercapture',finish);
- // Android touch fallback: only a member card starts a drag. Touches on empty
- // tree space remain normal browser scroll gestures.
- let touchDrag=null;
- tree.addEventListener('touchstart',e=>{
-  if(window.FT_ROLE!=='admin'||!manualArrangeEnabled||e.touches.length!==1)return;
-  const person=e.target.closest('.person[data-person]');
-  const unit=e.target.closest('.generation-unit');
-  if(!person&&!unit)return;
-  if(e.target.closest('button,a,input,select,textarea'))return;
-  const t=e.touches[0];
-  if(person)touchDrag={kind:'person',element:person,id:person.dataset.person,startX:t.clientX,startY:t.clientY,offset:Number(manualTreeLayout.people[person.dataset.person])||0};
-  else touchDrag={kind:'unit',element:unit,id:unit.dataset.unit,startX:t.clientX,startY:t.clientY,left:parseFloat(unit.style.left)||0};
- },{passive:true});
- tree.addEventListener('touchmove',e=>{
-  if(!touchDrag||e.touches.length!==1)return;
-  const t=e.touches[0],dx=t.clientX-touchDrag.startX,dy=t.clientY-touchDrag.startY;
-  if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
-  // Only take over the gesture once it is clearly a horizontal move.
-  if(Math.abs(dx)<=Math.abs(dy))return;
-  e.preventDefault();
-  const scaled=dx/(window.__treeZoom||1);
-  if(touchDrag.kind==='person')touchDrag.element.style.transform='translateX('+(touchDrag.offset+scaled)+'px)';
-  else touchDrag.element.style.left=Math.max(0,touchDrag.left+scaled)+'px';
- },{passive:false});
- const finishTouch=async()=>{
-  if(!touchDrag)return;
-  const d=touchDrag;touchDrag=null;
-  const matrix=new DOMMatrixReadOnly(getComputedStyle(d.element).transform);
-  const moved=d.kind==='person'?matrix.m41:parseFloat(d.element.style.left)||0;
-  if(d.kind==='person')manualTreeLayout.people[d.id]=Math.round(moved);
-  else manualTreeLayout.units[d.id]=Math.max(0,moved);
-  setManualTreeLayout(manualTreeLayout);
-  if(window.treeLinkState)requestAnimationFrame(()=>drawTreeLinks(window.treeLinkState.generationGroups,window.treeLinkState.personToUnit,window.treeLinkState.byId,window.treeLinkState.crossMarriageLinks));
-  const note=document.getElementById('manualArrangeStatus');if(note)note.textContent='Saving shared layout…';
-  await saveManualTreeLayout();
- };
- tree.addEventListener('touchend',finishTouch,{passive:true});
- tree.addEventListener('touchcancel',()=>{touchDrag=null},{passive:true});
-}
 function renderTree(){
  const allPeople=people;
  if(branchRootId)people=branchPeopleFrom(branchRootId);
@@ -438,14 +308,12 @@ function renderTree(){
   const lanes=generationGroups.get(g)||[];
   const row=lanes.map(lane=>{
    const cards=lane.groups.flat().map(unit=>{
-    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary,manualTreeLayout.people[unit.primary.id]||0)}${unit.partner?card(unit.partner,manualTreeLayout.people[unit.partner.id]||0):''}</div>`;
-    const unitWidth=unitWidths.get(unit.id)||176,center=unitX.get(unit.id)||unitWidth/2,savedLayout=manualTreeLayout,left=Number.isFinite(savedLayout.units[unit.id])?savedLayout.units[unit.id]:(Number.isFinite(savedLayout[unit.id])?savedLayout[unit.id]:center-unitWidth/2);
+    const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
+    const unitWidth=unitWidths.get(unit.id)||176,left=(unitX.get(unit.id)||unitWidth/2)-unitWidth/2;
     return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${left}px;width:${unitWidth}px">${couple}</div>`;
    }).join('');
    // The same relationship-derived x positions are reused in every generation row.
-   const baseLaneWidth=familyLaneWidths.get(lane.familyIndex)||360;
-   const saved=manualTreeLayout;const maxSavedRight=lane.groups.flat().reduce((m,u)=>Math.max(m,(Number.isFinite(saved.units[u.id])?saved.units[u.id]:(Number.isFinite(saved[u.id])?saved[u.id]:(unitX.get(u.id)||0)-(unitWidths.get(u.id)||176)/2))+(unitWidths.get(u.id)||176)+24),0);
-   const laneWidth=Math.max(baseLaneWidth,maxSavedRight+24);
+   const laneWidth=familyLaneWidths.get(lane.familyIndex)||360;
    return `<div class="family-generation-lane" data-family-index="${lane.familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
   }).join('');
   if(row)out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row">${row}</div></div>`;
@@ -455,7 +323,7 @@ function renderTree(){
  // Store the exact relationship graph; connectors are drawn after zoom/layout settles.
  treeLinkState={generationGroups,personToUnit,byId,crossMarriageLinks};
  window.treeLinkState=treeLinkState;window.__treeZoom=treeZoom||1;
- ensureManualArrangeControls();enableManualTreeDragging();
+ 
  people=allPeople;
 }
 function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[]){
@@ -1416,7 +1284,7 @@ $("connectBtn").onclick=async()=>{let c=config();if(!c.apiKey||!c.projectId||!c.
 $("signInBtn").onclick=async()=>{if(!auth){msg("Connect Firebase first.");return}try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);msg("Signed in.")}catch(e){msg(e.message)}};
 $("signUpBtn").onclick=async()=>{if(!auth){msg("Connect Firebase first.");return}try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);msg("Account created. You can now use the shared family tree.")}catch(e){msg(e.message)}};
 $("signOutBtn").onclick=async()=>{if(auth)await signOut(auth);};
-$("disconnectBtn").onclick=()=>{if(unsubscribe)unsubscribe();cloud=false;db=null;auth=null;user=null;people=normalizeFamilyData(JSON.parse(localStorage.getItem("ourFamilyMembers")||"null")||demo);manualTreeLayout=readManualTreeLayout();render();applyTreeZoom();loadManualTreeLayout();$("status").textContent="● Shared with family";msg("Cloud disconnected. Local mode active.")};
+$("disconnectBtn").onclick=()=>{if(unsubscribe)unsubscribe();cloud=false;db=null;auth=null;user=null;people=normalizeFamilyData(JSON.parse(localStorage.getItem("ourFamilyMembers")||"null")||demo);render();applyTreeZoom();$("status").textContent="● Shared with family";msg("Cloud disconnected. Local mode active.")};
 people=normalizeFamilyData(JSON.parse(localStorage.getItem("ourFamilyMembers")||"null")||demo);render();applyTreeZoom();
 
 // Unified date field: type manually in one field, or tap the calendar icon.
