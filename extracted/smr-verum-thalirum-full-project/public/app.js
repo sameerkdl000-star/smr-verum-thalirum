@@ -571,7 +571,7 @@ function allUpcomingEvents(){
    member:linked.map(p=>p.name).join(", ")||"Family",memberId:linked[0]?.id||ev.memberId,memberIds:linkedIds,folks:linked.slice(0,2),
    source:"custom",kind:celMeta.isCelebration?"celebration":"custom",days:daysUntil(d,now),
    category:ev.category,categoryOther:ev.categoryOther,place:ev.place,description:ev.description,
-   celebrationTheme:celMeta.theme||"",mlTitle:def?.mlTitle||"",hijriLabel:def?.hijriLabel||"",
+   celebrationTheme:celMeta.theme||"",imageUrl:def?.imageUrl||(window.FTEventArtwork&&window.FTEventArtwork.imageFor({id:ev.id,name:ev.name,category:ev.category,theme:celMeta.theme}))||'',mlTitle:def?.mlTitle||"",hijriLabel:def?.hijriLabel||"",
    celebrationGreeting:def?.greeting||"",wishesTemplates:def?.wishesTemplates||null,isIslamic:!!def?.isIslamic
   });
  }
@@ -582,7 +582,7 @@ function allUpcomingEvents(){
     emoji:c.emoji,date:c.date,days:c.days,member:c.mlTitle||c.shortTitle||c.name,
     memberId:"",folks:[],source:"celebration",kind:"celebration",
     hijriLabel:c.hijriLabel,isIslamic:c.isIslamic,isLunar:c.isLunar,isCustomDate:c.isCustomDate,
-    celebrationTheme:c.theme,theme:c.theme,celebrationGreeting:c.greeting,greeting:c.greeting,
+    celebrationTheme:c.theme,theme:c.theme,imageUrl:c.imageUrl||(window.FTEventArtwork&&window.FTEventArtwork.imageFor(c))||'',celebrationGreeting:c.greeting,greeting:c.greeting,
     description:c.description,category:c.category||"Festival",wishesTemplates:c.wishesTemplates
    });
   }
