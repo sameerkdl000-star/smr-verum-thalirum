@@ -406,7 +406,21 @@ function renderTree(){
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
   familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
  }
- const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>laneOrder(a)-laneOrder(b)||a-b);
+ // Place lanes containing requested Generation 2 branches at the right.
+ // Rank 0 (Aysha Beevi) is the rightmost branch; descendants remain in that lane.
+ const familyLaneBranchRank=new Map();
+ for(const familyIndex of familyLaneWidths.keys()){
+  const ranks=units.filter(unit=>unit.familyIndex===familyIndex&&unit.generation===1)
+   .map(generationTwoUnitRank).filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
+  if(ranks.length)familyLaneBranchRank.set(familyIndex,Math.min(...ranks));
+ }
+ const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>{
+  const ar=familyLaneBranchRank.get(a),br=familyLaneBranchRank.get(b);
+  const ak=ar!==undefined,bk=br!==undefined;
+  if(ak!==bk)return ak?1:-1;
+  if(ak&&bk&&ar!==br)return br-ar;
+  return laneOrder(a)-laneOrder(b)||a-b;
+ });
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
