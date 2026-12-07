@@ -323,12 +323,32 @@ function renderTree(){
    const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
    if(parentUnitIds.length===1){const pid=parentUnitIds[0];if(!childrenByParent.has(pid))childrenByParent.set(pid,[]);childrenByParent.get(pid).push(childUnit);hasLaneParent.add(childUnit.id)}
   }
-  // Preserve relationship/member order; DOB is not used for layout.
-  const sortedChildren=list=>[...list];
-  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;return Math.max(unitWidths.get(unit.id)||176,total)};
+  // Cluster siblings by their actual parent/sibling links, preserving the
+  // original order inside each sibling group and keeping unrelated branches apart.
+  const sortedChildren=list=>{
+   const pending=new Set(list),ordered=[];
+   while(pending.size){
+    const first=pending.values().next().value;pending.delete(first);
+    const group=[first],queue=[first];
+    while(queue.length){
+     const current=queue.shift();
+     for(const candidate of [...pending]){
+      if(unitsAreSiblings(current,candidate)){
+       pending.delete(candidate);group.push(candidate);queue.push(candidate);
+      }
+     }
+    }
+    ordered.push(...group);
+   }
+   return ordered;
+  };
+  // Wider sibling groups need more room. The resulting subtree width propagates
+  // upward, so parents and every earlier generation move apart automatically.
+  const gapForChildren=kids=>layoutGap+Math.max(0,kids.length-2)*14;
+  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
-  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+layoutGap}}};
+  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const gap=gapForChildren(kids),total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+gap}}};
   for(const root of roots){const w=subtreeWidth(root);place(root,cursor);cursor+=w+layoutGap}
   // Keep any disconnected or cross-family member visible without overlapping the main branch.
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
