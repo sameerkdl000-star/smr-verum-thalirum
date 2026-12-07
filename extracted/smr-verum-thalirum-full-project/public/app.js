@@ -300,6 +300,7 @@ function renderTree(){
   return false;
  }
  const generationGroups=new Map();
+ const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
   // First cluster sibling units across the entire generation, not inside
@@ -325,7 +326,6 @@ function renderTree(){
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex!==999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
-  const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
   for(const [familyIndex,lane] of [...lanes.entries()].sort((x,y)=>laneOrder(x[0])-laneOrder(y[0])||x[0]-y[0])){
    const pending=new Set(lane),groups=[];
    while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
@@ -380,18 +380,22 @@ function renderTree(){
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
   familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
  }
+ const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>laneOrder(a)-laneOrder(b)||a-b);
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
-  const row=lanes.map(lane=>{
-   const cards=lane.groups.flat().map(unit=>{
+  const lanesByFamily=new Map(lanes.map(lane=>[lane.familyIndex,lane]));
+  // Render every family lane in every generation, including empty placeholders.
+  // This keeps all generations on the same horizontal family columns.
+  const row=orderedFamilyIndexes.map(familyIndex=>{
+   const lane=lanesByFamily.get(familyIndex);
+   const laneWidth=familyLaneWidths.get(familyIndex)||360;
+   const cards=lane?lane.groups.flat().map(unit=>{
     const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
     const unitWidth=unitWidths.get(unit.id)||176,left=(unitX.get(unit.id)??unitWidth/2)-unitWidth/2;
     return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${left}px;width:${unitWidth}px">${couple}</div>`;
-   }).join('');
-   // The same relationship-derived x positions are reused in every generation row.
-   const laneWidth=familyLaneWidths.get(lane.familyIndex)||360;
-   return `<div class="family-generation-lane" data-family-index="${lane.familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
+   }).join(''):'';
+   return `<div class="family-generation-lane" data-family-index="${familyIndex}" style="width:${laneWidth}px;min-width:${laneWidth}px"><div class="family-lane-cards" style="width:${laneWidth-24}px">${cards}</div></div>`;
   }).join('');
   if(row)out+=`<div class="global-generation" data-generation="${g}"><div class="tree-level">Generation ${g+1}</div><div class="global-generation-row">${row}</div></div>`;
  }
