@@ -745,61 +745,135 @@
 
   /* chart layout: same placement rules as the family file (units packed per generation, parents centred over children) */
   function layoutChart() {
-    var tree = $('tree'); if (!tree || typeof treeLinkState === 'undefined' || !treeLinkState) return;
-    var gens = tree.querySelectorAll('.global-generation'); if (!gens.length) return;
-    var byId = treeLinkState.byId, GAP = 42, units = [], byPerson = {}, byGen = {};
+    var tree = $('tree');
+    if (!tree || typeof treeLinkState === 'undefined' || !treeLinkState) return;
+    var gens = Array.prototype.slice.call(tree.querySelectorAll('.global-generation'));
+    if (!gens.length) return;
+
+    var byId = treeLinkState.byId, GAP = 44, ROW_GAP = 42;
+    var units = [], byPerson = Object.create(null), byGen = Object.create(null);
     gens.forEach(function (g) {
-      var gi = Number(g.getAttribute('data-generation') || 0); byGen[gi] = byGen[gi] || [];
+      var gi = Number(g.getAttribute('data-generation') || 0);
+      byGen[gi] = byGen[gi] || [];
       g.querySelectorAll('.generation-unit').forEach(function (el) {
         var ids = (el.getAttribute('data-people') || '').split(',').filter(Boolean);
-        var lane = el.closest('.family-generation-lane'); var u = { el: el, gen: gi, ids: ids, w: ids.length > 1 ? 380 : 176, x: 0, fi: Number(lane && lane.getAttribute('data-family-index') || 0), ord: units.length };
-        units.push(u); byGen[gi].push(u); ids.forEach(function (id) { byPerson[id] = u; });
+        var lane = el.closest('.family-generation-lane');
+        var u = { el: el, gen: gi, ids: ids, w: ids.length > 1 ? 380 : 176,
+          x: 0, fi: Number(lane && lane.getAttribute('data-family-index') || 0),
+          ord: units.length, kids: [], parent: null, width: 0 };
+        units.push(u); byGen[gi].push(u);
+        ids.forEach(function (id) { byPerson[id] = u; });
       });
     });
-    function parentsOf(u) { var r = []; u.ids.forEach(function (id) { var m = byId.get(id) || {}; [m.father, m.mother].forEach(function (pid) { var pu = pid && byPerson[pid]; if (pu && pu !== u && pu.gen < u.gen && r.indexOf(pu) < 0) r.push(pu); }); }); return r; }
-    function childrenOf(u) { var r = []; units.forEach(function (c) { if (c !== u && c.gen > u.gen && parentsOf(c).indexOf(u) >= 0) r.push(c); }); return r; }
-    units.forEach(function (u) { u.par = parentsOf(u); u.kids = childrenOf(u); });
-    var keys = Object.keys(byGen).map(Number).sort(function (a, b) { return a - b; });
-    function f(u) { if (!u.par.length) return null; return u.par.reduce(function (a, p) { return a + p.x; }, 0) / u.par.length; }
-    keys.forEach(function (k) {
-      byGen[k].sort(function (a, b) {
-        // Keep sibling units together by prioritizing their shared parent position
-        // before separating units by family lane (which may differ after marriage).
-        var fa = f(a), fb = f(b);
-        if (fa !== null && fb !== null && Math.abs(fa - fb) > 1) return fa - fb;
-        if (a.fi !== b.fi) return a.fi - b.fi;
-        var ha = a.kids.length ? 1 : 0, hb = b.kids.length ? 1 : 0; if (ha !== hb && a.fi === 0) return ha - hb;
-        return a.ord - b.ord;
+
+    function parentsOf(u) {
+      var found = [];
+      u.ids.forEach(function (id) {
+        var person = byId.get(id) || {};
+        [person.father, person.mother].forEach(function (pid) {
+          var pu = pid && byPerson[pid];
+          if (pu && pu !== u && pu.gen < u.gen && found.indexOf(pu) < 0) found.push(pu);
+        });
       });
-      var Z = 0; byGen[k].forEach(function (u) { var A = f(u), X = A !== null ? A - u.w / 2 : Z, q = Math.max(Z, X); u.x = q + u.w / 2; Z = q + u.w + GAP; });
+      return found;
+    }
+    function birthKey(u) {
+      var person = byId.get(u.ids[0]) || {};
+      return String(person.birth || (person.dob || '')) || '';
+    }
+    function compareUnits(a, b) {
+      var da = birthKey(a), db = birthKey(b);
+      if (da && db && da !== db) return da.localeCompare(db);
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+      return a.ord - b.ord;
+    }
+
+    // Assign every child to one birth-family parent unit. A couple represented
+    // by one visual unit is therefore treated as a single parent group.
+    units.forEach(function (u) {
+      var ps = parentsOf(u);
+      if (!ps.length) return;
+      ps.sort(function (a, b) {
+        var am = a.fi === u.fi ? 0 : 1, bm = b.fi === u.fi ? 0 : 1;
+        return am - bm || a.ord - b.ord;
+      });
+      u.parent = ps[0];
+      if (u.parent.kids.indexOf(u) < 0) u.parent.kids.push(u);
     });
-    function clamp(row, i, want) {
-      var u = row[i], a = i > 0 ? row[i - 1] : null, b = i < row.length - 1 ? row[i + 1] : null;
-      var lo = a ? a.x + a.w / 2 + GAP + u.w / 2 : -Infinity, hi = b ? b.x - b.w / 2 - GAP - u.w / 2 : Infinity;
-      u.x = Math.max(lo, Math.min(hi, want));
+    units.forEach(function (u) { u.kids.sort(compareUnits); });
+
+    // Recursive subtree widths reserve room for every descendant generation.
+    // Parents are centered over the complete span of their children's branches.
+    function measure(u, trail) {
+      if (trail[u.ord]) return u.w;
+      var next = Object.create(trail); next[u.ord] = true;
+      var children = u.kids, total = 0;
+      children.forEach(function (kid) { total += measure(kid, next); });
+      if (children.length > 1) total += (children.length - 1) * GAP;
+      u.width = Math.max(u.w, total);
+      return u.width;
     }
-    for (var ki = keys.length - 2; ki >= 0; ki--) {
-      var row = byGen[keys[ki]], want = {};
-      row.forEach(function (u, i) { if (u.kids.length) { var xs = u.kids.map(function (c) { return c.x; }); want[i] = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; } });
-      row.forEach(function (u, i) { if (want[i] !== undefined) clamp(row, i, want[i]); });
-      for (var i = row.length - 1; i >= 0; i--) if (want[i] !== undefined) clamp(row, i, want[i]);
+    var roots = units.filter(function (u) { return !u.parent; }).sort(function (a, b) {
+      return a.fi - b.fi || a.ord - b.ord;
+    });
+    roots.forEach(function (u) { measure(u, Object.create(null)); });
+    units.forEach(function (u) { if (!u.width) measure(u, Object.create(null)); });
+
+    var cursor = 0, visited = Object.create(null);
+    function place(u, left) {
+      if (visited[u.ord]) return;
+      visited[u.ord] = true;
+      var kids = u.kids, total = 0;
+      kids.forEach(function (kid) { total += kid.width; });
+      if (kids.length > 1) total += (kids.length - 1) * GAP;
+      u.x = kids.length ? left + (u.width - total) / 2 + total / 2 : left + u.width / 2;
+      var childLeft = left + (u.width - total) / 2;
+      kids.forEach(function (kid) {
+        place(kid, childLeft);
+        childLeft += kid.width + GAP;
+      });
     }
-    for (var kj = 1; kj < keys.length; kj++) {
-      var r2 = byGen[keys[kj]];
-      r2.forEach(function (u, i) { var A = f(u); if (A === null) return; var a = i > 0 ? r2[i - 1] : null, b = i < r2.length - 1 ? r2[i + 1] : null; var lo = a ? a.x + a.w / 2 + GAP + u.w / 2 : -Infinity, hi = b ? b.x - b.w / 2 - GAP - u.w / 2 : Infinity; if (A >= lo && A <= hi) u.x = A; });
-    }
+    roots.forEach(function (root) {
+      place(root, cursor);
+      cursor += root.width + ROW_GAP;
+    });
+    // Disconnected profiles and unusual cross-branch cases remain visible.
+    units.forEach(function (u) {
+      if (!visited[u.ord]) {
+        if (!u.width) measure(u, Object.create(null));
+        place(u, cursor);
+        cursor += u.width + ROW_GAP;
+      }
+    });
+
     var minX = Infinity, maxX = -Infinity;
-    units.forEach(function (u) { minX = Math.min(minX, u.x - u.w / 2); maxX = Math.max(maxX, u.x + u.w / 2); });
-    var shift = 36 - minX, total = Math.ceil(maxX + shift + 36);
+    units.forEach(function (u) {
+      minX = Math.min(minX, u.x - u.w / 2);
+      maxX = Math.max(maxX, u.x + u.w / 2);
+    });
+    var shift = 36 - minX, totalWidth = Math.max(360, Math.ceil(maxX + shift + 36));
+
     gens.forEach(function (g) {
-      var lanes = g.querySelectorAll('.family-generation-lane'); if (!lanes.length) return;
+      var lanes = g.querySelectorAll('.family-generation-lane');
+      if (!lanes.length) return;
       var first = lanes[0], host = first.querySelector('.family-lane-cards');
-      for (var i = 1; i < lanes.length; i++) { lanes[i].querySelectorAll('.generation-unit').forEach(function (el) { host.appendChild(el); }); lanes[i].style.display = 'none'; }
-      first.style.width = total + 'px'; first.style.minWidth = total + 'px'; first.style.padding = '8px 0 12px'; host.style.width = total + 'px';
+      for (var i = 1; i < lanes.length; i++) {
+        lanes[i].querySelectorAll('.generation-unit').forEach(function (el) { host.appendChild(el); });
+        lanes[i].style.display = 'none';
+      }
+      first.style.width = totalWidth + 'px';
+      first.style.minWidth = totalWidth + 'px';
+      first.style.padding = '8px 0 12px';
+      host.style.width = totalWidth + 'px';
       g.querySelector('.global-generation-row').style.padding = '18px 0 0';
     });
-    units.forEach(function (u) { u.el.style.left = (u.x + shift - u.w / 2) + 'px'; u.el.style.width = u.w + 'px'; });
-    tree.setAttribute('data-xl', '1'); units.forEach(function (u) { u.el.setAttribute('data-xl-done', '1'); });
+    units.forEach(function (u) {
+      u.el.style.left = (u.x + shift - u.w / 2) + 'px';
+      u.el.style.width = u.w + 'px';
+      u.el.setAttribute('data-xl-done', '1');
+    });
+    tree.setAttribute('data-xl', '1');
     if (typeof applyTreeZoom === 'function') applyTreeZoom();
   }
   function applyChart() {
