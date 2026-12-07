@@ -132,7 +132,7 @@
   }
   async function setMusic(on, forceEnable) {
     const e = list[idx] || {};
-    const isMemorial = e.kind === 'death';
+    const isMemorial = e.kind === 'death' || e.kind === 'memorial';
     if (isMemorial || !on) {
       musicOn = false;
       if (window.FTMusic) window.FTMusic.stop();
