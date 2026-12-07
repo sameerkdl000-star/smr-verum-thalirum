@@ -351,27 +351,6 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
-   // User-defined Generation 2 branch order (entered right-to-left).
-   // Each couple is one visual unit; recursive placement keeps descendants attached.
-   const generationTwoRightToLeft=[
-    ["aysha beevi"],
-    ["shahul hameed"],
-    ["ahammed khani rawther","ahammad khani rawther"],
-    ["rahuma"],
-    ["mariyam beevi"],
-    ["aysha thadikadu"],
-    ["shaik mutheen rawther"],
-    ["haneefa rawther"],
-    ["pareeth rawther"],
-    ["ismail rawther"]
-   ];
-   const generationTwoRank=new Map();
-   generationTwoRightToLeft.forEach((names,index)=>names.forEach(name=>generationTwoRank.set(normalizedName(name),index)));
-   const generationTwoUnitRank=unit=>{
-    const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
-    for(const name of names)if(generationTwoRank.has(name))return generationTwoRank.get(name);
-    return Number.MAX_SAFE_INTEGER;
-   };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -387,11 +366,6 @@ function renderTree(){
     }
     ordered.push(...group);
    }
-    // Reverse the requested right-to-left order for left-to-right coordinates.
-    // Descendant branches move with their Generation 2 parent through subtree placement.
-    if(list.length&&list.every(unit=>unit.generation===1)){
-     ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
-    }
    return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
@@ -406,21 +380,7 @@ function renderTree(){
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
   familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
  }
- // Place lanes containing requested Generation 2 branches at the right.
- // Rank 0 (Aysha Beevi) is the rightmost branch; descendants remain in that lane.
- const familyLaneBranchRank=new Map();
- for(const familyIndex of familyLaneWidths.keys()){
-  const ranks=units.filter(unit=>unit.familyIndex===familyIndex&&unit.generation===1)
-   .map(generationTwoUnitRank).filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
-  if(ranks.length)familyLaneBranchRank.set(familyIndex,Math.min(...ranks));
- }
- const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>{
-  const ar=familyLaneBranchRank.get(a),br=familyLaneBranchRank.get(b);
-  const ak=ar!==undefined,bk=br!==undefined;
-  if(ak!==bk)return ak?1:-1;
-  if(ak&&bk&&ar!==br)return br-ar;
-  return laneOrder(a)-laneOrder(b)||a-b;
- });
+ const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>laneOrder(a)-laneOrder(b)||a-b);
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
