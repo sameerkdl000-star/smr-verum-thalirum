@@ -300,7 +300,14 @@ function renderTree(){
   return false;
  }
  const generationGroups=new Map();
- const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
+ const normalizeBranchName=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const ayshaAyithiRootIndexes=new Set(rootCouplePairs().map((pair,index)=>{
+  const names=pair.map(id=>normalizeBranchName(byId.get(id)?.name));
+  const hasAysha=names.some(name=>name.includes("ayshabeevi"));
+  const hasAyithi=names.some(name=>name.includes("ayithi")||name.includes("aythi"));
+  return hasAysha&&hasAyithi?index:-1;
+ }).filter(index=>index>=0));
+ const laneOrder=key=>ayshaAyithiRootIndexes.has(key)?3:(key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0));
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
   // First cluster sibling units across the entire generation, not inside
