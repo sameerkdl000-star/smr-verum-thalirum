@@ -248,20 +248,27 @@ function renderTree(){
    :familyIndex;
   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex:arrangedFamilyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
  }
- // Put a married sibling-unit in the birth-family lane of the partner
- // with the strongest sibling connection. This prevents midpoint cross-marriage
- // lanes from separating that person from their brothers and sisters.
- for(const unit of units){
-  let bestScore=0,bestLane=null;
-  for(const id of unit.personIds){
-   const person=byId.get(id);if(!person)continue;
-   const siblingIds=new Set(siblingIdsOf(person));
-   const score=people.reduce((total,other)=>total+(other.id!==id&&(siblingIds.has(other.id)||shareParent(person,other))?1:0),0);
-   const lanes=rootFamilyIndexes(person);
-   if(score>bestScore&&lanes.length){bestScore=score;bestLane=lanes[0]}
+ // Give each cross-marriage couple its own lane after all birth-family lanes.
+ // Their children and every later descendant inherit that lane, so adding a
+ // child at any generation cannot insert them into another family's branch.
+ const crossLaneIds=new Map();let nextCrossLane=100000;
+ for(const unit of units.filter(u=>u.crossMarriage))crossLaneIds.set(unit.id,nextCrossLane++);
+ const laneMemo=new Map();
+ function resolveUnitFamilyLane(unit,trail=new Set()){
+  if(laneMemo.has(unit.id))return laneMemo.get(unit.id);
+  if(crossLaneIds.has(unit.id)){const lane=crossLaneIds.get(unit.id);laneMemo.set(unit.id,lane);return lane;}
+  if(trail.has(unit.id))return unit.familyIndex;
+  const next=new Set(trail);next.add(unit.id);
+  const parentUnits=[...new Set(unit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==unit.id)))];
+  if(parentUnits.length){
+   const parentLanes=parentUnits.map(pid=>{const parentUnit=units.find(u=>u.id===pid);return parentUnit?resolveUnitFamilyLane(parentUnit,next):null}).filter(Number.isFinite);
+   if(parentLanes.length&&parentLanes.every(lane=>lane===parentLanes[0])){laneMemo.set(unit.id,parentLanes[0]);return parentLanes[0];}
   }
-  if(bestScore>0&&bestLane!==null)unit.familyIndex=bestLane;
+  const rootLanes=[...new Set(unit.personIds.flatMap(id=>rootFamilyIndexes(byId.get(id))).filter(Number.isFinite))];
+  const lane=rootLanes.length?rootLanes[0]:(Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999);
+  laneMemo.set(unit.id,lane);return lane;
  }
+ for(const unit of units)unit.familyIndex=resolveUnitFamilyLane(unit);
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
   if(memo.has(id))return memo.get(id);const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
@@ -311,10 +318,7 @@ function renderTree(){
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
-  const crossFamilyIndexes=[...new Set(units.filter(u=>u.crossMarriage).flatMap(u=>u.personIds.flatMap(id=>rootFamilyIndexes(byId.get(id)))) )].sort((a,b)=>a-b);
-  const crossLanePosition=crossFamilyIndexes.length>1?(crossFamilyIndexes[0]+crossFamilyIndexes[crossFamilyIndexes.length-1])/2:998;
-  const laneOrder=index=>index===998?crossLanePosition:index;
-  for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>laneOrder(a[0])-laneOrder(b[0])||a[0]-b[0])){
+  for(const [familyIndex,lane] of [...lanes.entries()].sort((x,y)=>x[0]-y[0])){
    const pending=new Set(lane),groups=[];
    while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
     // Preserve the existing family/member order; DOB is not used for layout.
@@ -358,7 +362,7 @@ function renderTree(){
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
-  const gapForChildren=kids=>layoutGap+Math.max(0,kids.length-2)*14;
+  const gapForChildren=kids=>layoutGap+18+Math.max(0,kids.length-2)*22;
   const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
