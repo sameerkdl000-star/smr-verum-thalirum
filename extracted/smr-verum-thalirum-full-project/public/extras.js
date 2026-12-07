@@ -763,8 +763,11 @@
     function f(u) { if (!u.par.length) return null; return u.par.reduce(function (a, p) { return a + p.x; }, 0) / u.par.length; }
     keys.forEach(function (k) {
       byGen[k].sort(function (a, b) {
+        // Keep sibling units together by prioritizing their shared parent position
+        // before separating units by family lane (which may differ after marriage).
+        var fa = f(a), fb = f(b);
+        if (fa !== null && fb !== null && Math.abs(fa - fb) > 1) return fa - fb;
         if (a.fi !== b.fi) return a.fi - b.fi;
-        var fa = f(a), fb = f(b); if (fa !== null && fb !== null && Math.abs(fa - fb) > 1) return fa - fb;
         var ha = a.kids.length ? 1 : 0, hb = b.kids.length ? 1 : 0; if (ha !== hb && a.fi === 0) return ha - hb;
         return a.ord - b.ord;
       });
