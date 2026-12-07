@@ -364,7 +364,7 @@
           <button type="button" class="secondary" id="ftCardShareBtn" data-ft-read="1">↗ Share Card</button>
         </div>
       </section>
-      <section class="bd-fam"><h3>Made special by family</h3><div class="bd-wlist">${ws.length ? ws.map(wishCard).join('') : '<p class="bd-empty">Be the first to send a wish.</p>'}</div>
+      <section class="bd-fam" ${isMemorial ? 'style="display:none"' : ''}><h3>Made special by family</h3><div class="bd-wlist">${ws.length ? ws.map(wishCard).join('') : '<p class="bd-empty">Be the first to send a wish.</p>'}</div>
        <div class="bd-quick">${quickList.map((q) => `<button type="button" class="bd-q">${esc(q)}</button>`).join('')}</div>
        <input class="bd-in" id="bdName" maxlength="40" placeholder="Your name" value="${esc(savedName)}" autocomplete="off">
        <textarea class="bd-in" id="bdMsg" maxlength="240" rows="3" placeholder="Write your wish..."></textarea>
