@@ -269,6 +269,13 @@ function renderTree(){
   laneMemo.set(unit.id,lane);return lane;
  }
  for(const unit of units)unit.familyIndex=resolveUnitFamilyLane(unit);
+ // If a cross-marriage appears in a later generation, keep both ancestral
+ // birth-family lanes together on the right as well. The bridge lane and its
+ // descendants remain after those ancestral lanes.
+ const rightAncestorFamilyIndexes=new Set();
+ for(const unit of units.filter(u=>u.crossMarriage)){
+  for(const id of unit.personIds)for(const index of rootFamilyIndexes(byId.get(id)))rightAncestorFamilyIndexes.add(index);
+ }
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
   if(memo.has(id))return memo.get(id);const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
@@ -318,7 +325,8 @@ function renderTree(){
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex!==999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
-  for(const [familyIndex,lane] of [...lanes.entries()].sort((x,y)=>x[0]-y[0])){
+  const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
+  for(const [familyIndex,lane] of [...lanes.entries()].sort((x,y)=>laneOrder(x[0])-laneOrder(y[0])||x[0]-y[0])){
    const pending=new Set(lane),groups=[];
    while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
     // Preserve the existing family/member order; DOB is not used for layout.
@@ -378,7 +386,7 @@ function renderTree(){
   const row=lanes.map(lane=>{
    const cards=lane.groups.flat().map(unit=>{
     const couple=`<div class="generation-couple${unit.partner?' has-spouse':''}" data-couple="${esc(unit.id)}">${card(unit.primary)}${unit.partner?card(unit.partner):''}</div>`;
-    const unitWidth=unitWidths.get(unit.id)||176,left=(unitX.get(unit.id)||unitWidth/2)-unitWidth/2;
+    const unitWidth=unitWidths.get(unit.id)||176,left=(unitX.get(unit.id)??unitWidth/2)-unitWidth/2;
     return `<div class="generation-unit" data-unit="${esc(unit.id)}" data-people="${esc(unit.personIds.join(','))}" style="left:${left}px;width:${unitWidth}px">${couple}</div>`;
    }).join('');
    // The same relationship-derived x positions are reused in every generation row.
