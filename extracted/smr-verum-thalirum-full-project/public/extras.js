@@ -768,6 +768,43 @@
         var ha = a.kids.length ? 1 : 0, hb = b.kids.length ? 1 : 0; if (ha !== hb && a.fi === 0) return ha - hb;
         return a.ord - b.ord;
       });
+      // DOB is a tie-breaker only inside an already-adjacent sibling run.
+      // This deliberately leaves family-lane order and cross-marriage placement intact.
+      function siblingKey(u) {
+        if (u.ids.length !== 1) return null;
+        var m = byId.get(u.ids[0]) || {};
+        if (m.father == null || m.father === '' || m.mother == null || m.mother === '') return null;
+        return String(m.father) + '|' + String(m.mother);
+      }
+      function birthStamp(u) {
+        var m = byId.get(u.ids[0]) || {}, v = String(m.birth || '').trim(), d = null, z;
+        z = v.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+        if (z) d = [Number(z[1]), Number(z[2]), Number(z[3])];
+        else {
+          z = v.match(/^(\\d{1,2})[-\\/.](\\d{1,2})[-\\/.](\\d{4})$/);
+          if (z) d = [Number(z[3]), Number(z[2]), Number(z[1])];
+        }
+        return d && d[1] > 1000 && d[2] >= 1 && d[2] <= 12 && d[3] >= 1 && d[3] <= 31
+          ? new Date(d[0], d[1] - 1, d[2]).getTime() : null;
+      }
+      for (var si = 0; si < byGen[k].length;) {
+        var sk = siblingKey(byGen[k][si]), sj = si + 1;
+        if (sk !== null) {
+          while (sj < byGen[k].length && byGen[k][sj].fi === byGen[k][si].fi && siblingKey(byGen[k][sj]) === sk) sj++;
+          if (sj - si > 1) {
+            var siblings = byGen[k].slice(si, sj);
+            siblings.sort(function (a, b) {
+              var da = birthStamp(a), db = birthStamp(b);
+              if (da === null && db !== null) return 1;
+              if (db === null && da !== null) return -1;
+              if (da !== null && db !== null && da !== db) return da - db;
+              return a.ord - b.ord;
+            });
+            for (var sx = 0; sx < siblings.length; sx++) byGen[k][si + sx] = siblings[sx];
+          }
+        }
+        si = sk === null ? si + 1 : Math.max(sj, si + 1);
+      }
       var Z = 0; byGen[k].forEach(function (u) { var A = f(u), X = A !== null ? A - u.w / 2 : Z, q = Math.max(Z, X); u.x = q + u.w / 2; Z = q + u.w + GAP; });
     });
     function clamp(row, i, want) {
