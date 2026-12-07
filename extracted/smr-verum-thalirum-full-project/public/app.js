@@ -274,6 +274,26 @@ function renderTree(){
  const generationGroups=new Map();
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
+  // First cluster sibling units across the entire generation, not inside
+  // individual family lanes. Married siblings can otherwise be split into
+  // different lanes and unrelated families appear between their cards.
+  const siblingPending=new Set(list);
+  while(siblingPending.size){
+   const first=siblingPending.values().next().value;siblingPending.delete(first);
+   const cluster=[first],queue=[first];
+   while(queue.length){
+    const current=queue.shift();
+    for(const candidate of [...siblingPending]){
+     if(unitsAreSiblings(current,candidate)){
+      siblingPending.delete(candidate);cluster.push(candidate);queue.push(candidate);
+     }
+    }
+   }
+   if(cluster.length>1){
+    const valid=cluster.map(u=>u.familyIndex).filter(x=>Number.isFinite(x)&&x<999);
+    if(valid.length){const sharedLane=Math.min(...valid);cluster.forEach(u=>u.familyIndex=sharedLane);}
+   }
+  }
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
