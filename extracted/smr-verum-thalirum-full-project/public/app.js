@@ -372,7 +372,7 @@ function renderTree(){
    const isAyshaAyithiBranch=unit=>{
     const names=[unit.primary?.name,unit.partner?.name].filter(Boolean)
      .map(name=>String(name).toLowerCase().replace(/[^a-z0-9]/g,""));
-    return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("ayithi"));
+    return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("aythi")||name.includes("ayithi"));
    };
    return ordered.sort((a,b)=>Number(isAyshaAyithiBranch(a))-Number(isAyshaAyithiBranch(b)));
   };
