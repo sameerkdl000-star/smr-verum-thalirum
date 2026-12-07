@@ -84,6 +84,12 @@
         'കണ്ണിൽ നിന്ന് മറഞ്ഞാലും മനസ്സിൽ നിന്ന് ഒരിക്കലും മായില്ല.'
       ]
     },
+    memorial: {
+      title: 'IN LOVING MEMORY',
+      sub: 'ജന്മദിന സ്മരണ',
+      en: ['Remembered with love on your birthday and always. Your memories remain part of our family.', 'Today we lovingly remember you and the moments you shared with our family.'],
+      ml: ['ജന്മദിനത്തിൽ സ്നേഹത്തോടെ ഓർക്കുന്നു. നൽകിയ സ്നേഹവും ഓർമ്മകളും എന്നും കുടുംബത്തിൽ നിലനിൽക്കും.', 'ഇന്ന് ഈ ജന്മദിനത്തിൽ നിങ്ങളെ സ്നേഹത്തോടെ സ്മരിക്കുന്നു. ഓർമ്മകൾ എന്നും ഹൃദയത്തിൽ നിലനിൽക്കും.']
+    },
     custom: {
       title: 'FAMILY CELEBRATION',
       sub: 'കുടുംബ വിശേഷം',
@@ -239,6 +245,7 @@
     if (kind === 'birthday') { const b = by(p.birth); if (b && year - b > 0) { big = String(year - b); label = e.days > 0 ? `Turning ${year - b}` : `${year - b} years young · ${year - b} വയസ്സ്`; } else label = 'Another year of blessings'; }
     else if (kind === 'wedding') { const b = by(p.weddingDate); if (b && year - b > 0) { big = String(year - b); label = `${year - b} years together`; } }
     else if (kind === 'death') { const b = by(p.death); if (b && year - b > 0) { big = String(year - b); label = `${year - b} years of remembrance`; } }
+    else if (kind === 'memorial') { label = 'Birth remembrance · ജന്മദിന സ്മരണ'; }
     else { label = e.member || 'Family Event'; }
 
     const father = person(p.father), mother = person(p.mother), spouse = person(p.spouse);
@@ -256,7 +263,9 @@
         ? fmtDate(p.weddingDate)
         : kind === 'death'
           ? fmtDate(p.death)
-          : fmtDate(e.date);
+          : kind === 'memorial'
+            ? fmtDate(p.birth)
+            : fmtDate(e.date);
     return {
       folks, p, kind, big, label, chips, dob, dayOnly,
       name: folks.map((f) => f.name).join(' & ') || e.member || e.name || 'Family Member'
@@ -272,7 +281,7 @@
     const e = list[idx], d = details(e);
     const T = TXT[d.kind] || TXT.birthday;
     const isCel = d.kind === 'celebration';
-    const isMemorial = d.kind === 'death';
+    const isMemorial = d.kind === 'death' || d.kind === 'memorial';
 
     if (isCel && d.theme) root.setAttribute('data-theme-cel', d.theme);
     else root.removeAttribute('data-theme-cel');
@@ -340,7 +349,7 @@
       <div class="bd-ml">${subText}</div>
       <h2 class="bd-name">${esc(d.name)}</h2>
       ${d.big ? `<div class="bd-age"><b>${esc(d.big)}</b><span>${esc(d.label)}</span></div>` : `<div class="bd-age nodob"><span>${isCel ? esc(d.label) : (d.kind === 'birthday' ? 'Birth year not added yet' : esc(d.label || 'A day to remember'))}</span></div>`}
-      ${d.dob ? `<div class="bd-dob">${isCel ? 'Date' : (d.kind === 'birthday' ? (d.dayOnly ? 'Birthday' : 'Born') : d.kind === 'wedding' ? 'Married' : d.kind === 'death' ? 'Passed away' : 'Date')} · ${esc(d.dob)}${e.isCustomDate ? ' (Custom)' : ''}</div>` : ''}
+      ${d.dob ? `<div class="bd-dob">${isCel ? 'Date' : (d.kind === 'birthday' ? (d.dayOnly ? 'Birthday' : 'Born') : d.kind === 'wedding' ? 'Married' : d.kind === 'death' ? 'Passed away' : d.kind === 'memorial' ? 'Birth date' : 'Date')} · ${esc(d.dob)}${e.isCustomDate ? ' (Custom)' : ''}</div>` : ''}
       ${lunarHtml}
       ${d.chips.length ? `<div class="bd-chips">${d.chips.map((c) => `<span><small>${esc(c[0])}</small>${esc(c[1])}</span>`).join('')}</div>` : ''}
       ${tuneBarHtml}
@@ -572,7 +581,7 @@
     }
     try { history.pushState({ bday: 1 }, ''); pushed = true; } catch (e) { }
     render(); fxLoop();
-    const memorial = (list[idx] && list[idx].kind) === 'death';
+    const memorial = (list[idx] && (list[idx].kind === 'death' || list[idx].kind === 'memorial'));
     if (!memorial) setMusic(true, false);
     const amb = setInterval(() => { if (!root) return clearInterval(amb); if (Math.random() < (lowEnd ? .35 : .8)) dust(); }, 160);
   }
