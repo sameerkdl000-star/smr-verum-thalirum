@@ -301,13 +301,32 @@ function renderTree(){
  }
  const generationGroups=new Map();
  const normalizeBranchName=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const ayshaAyithiRootIndexes=new Set(rootCouplePairs().map((pair,index)=>{
-  const names=pair.map(id=>normalizeBranchName(byId.get(id)?.name));
-  const hasAysha=names.some(name=>name.includes("ayshabeevi"));
-  const hasAyithi=names.some(name=>name.includes("ayithi")||name.includes("aythi"));
-  return hasAysha&&hasAyithi?index:-1;
- }).filter(index=>index>=0));
- const laneOrder=key=>ayshaAyithiRootIndexes.has(key)?3:(key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0));
+ const rootPairsForOrder=rootCouplePairs();
+ // The user supplied this sequence from RIGHT to LEFT. The renderer lays
+ // columns left to right, so reverse the rank when sorting the root lanes.
+ const requestedRightToLeft=[
+  [["ayshabeevi","aysha"],["ayithi","aythi"]],
+  [["shahulhameed","shahul"],["fathima"]],
+  [["ahammedkhanirawther","ahammedkhani","ahamedkhani"],["sulaikhabeevi","sulaikha"]],
+  [["rahuma"],["baheer","baheer"]],
+  [["mariyamb eevi","mariyambeevi","mariyam"],["abdulkareem","abdul kareem"]],
+  [["ayshathadikadu","aysha thadikadu"],["ismail"]],
+  [["shaikmutheenrawther","shaikmutheen","shaikhmutheen"],["fathimathu"]],
+  [["haneefarawther","haneefa"],["latheefabeevi","latheefa"]],
+  [["pareethrawther","pareeth"],["abusabeevi","abusa"]],
+  [["ismailrawther","ismail"],["jameelabeevi","jameela"]]
+ ];
+ const matchesName=(actual,aliases)=>aliases.some(alias=>normalizeBranchName(actual).includes(normalizeBranchName(alias)));
+ const requestedRootRank=new Map();
+ requestedRightToLeft.forEach((pairAliases,rank)=>{
+  const found=rootPairsForOrder.findIndex((pair,index)=>!requestedRootRank.has(index)&&
+   pairAliases.every(aliases=>pair.some(id=>matchesName(byId.get(id)?.name||"",aliases))));
+  if(found>=0)requestedRootRank.set(found,rank);
+ });
+ const laneOrder=key=>{
+  if(requestedRootRank.has(key))return 100+(requestedRightToLeft.length-1-requestedRootRank.get(key));
+  return key>=100000?200:(rightAncestorFamilyIndexes.has(key)?1:0);
+ };
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
   // First cluster sibling units across the entire generation, not inside
