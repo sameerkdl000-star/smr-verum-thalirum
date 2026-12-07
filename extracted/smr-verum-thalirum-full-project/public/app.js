@@ -303,7 +303,7 @@ function renderTree(){
   for(const [familyIndex,lane] of [...lanes.entries()].sort((a,b)=>laneOrder(a[0])-laneOrder(b[0])||a[0]-b[0])){
    const pending=new Set(lane),groups=[];
    while(pending.size){const first=pending.values().next().value;pending.delete(first);const group=[first],queue=[first];while(queue.length){const u=queue.shift();for(const candidate of [...pending])if(unitsAreSiblings(u,candidate)){pending.delete(candidate);group.push(candidate);queue.push(candidate)}}
-    group.sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});groups.push(group)
+    // Preserve the existing family/member order; DOB is not used for layout.\n    groups.push(group)
    }
    laneGroups.push({familyIndex,groups});
   }
@@ -322,7 +322,7 @@ function renderTree(){
    const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
    if(parentUnitIds.length===1){const pid=parentUnitIds[0];if(!childrenByParent.has(pid))childrenByParent.set(pid,[]);childrenByParent.get(pid).push(childUnit);hasLaneParent.add(childUnit.id)}
   }
-  const sortedChildren=list=>[...list].sort((a,b)=>{const da=birthSortValue(a.primary.birth||a.partner?.birth),db=birthSortValue(b.primary.birth||b.partner?.birth);if(da&&db)return da.localeCompare(db);if(da)return -1;if(db)return 1;return String(a.primary.name).localeCompare(String(b.primary.name))});
+  // Preserve relationship/member order; DOB is not used for layout.\n  const sortedChildren=list=>[...list];
   const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*layoutGap;return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
