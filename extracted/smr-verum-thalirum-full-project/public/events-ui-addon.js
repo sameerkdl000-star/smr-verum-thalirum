@@ -20,6 +20,7 @@ function start(){
  }
  function eventSymbol(e){
   const n=String(e.name||"").toLowerCase(),m=String(e.mlTitle||"").toLowerCase(),catName=String(e.categoryOther||e.category||"").toLowerCase();
+  if(e.kind==="memorial")return "🕯️";
   if(e.kind==="birthday"||n.includes("birthday"))return "🎂";
   if(e.kind==="wedding"||n.includes("anniversary")||n.includes("wedding"))return "💍";
   if(e.kind==="death"||n.includes("death anniversary"))return "🕯️";
