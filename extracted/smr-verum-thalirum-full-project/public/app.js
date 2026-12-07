@@ -366,7 +366,15 @@ function renderTree(){
     }
     ordered.push(...group);
    }
-   return ordered;
+   // Keep only the Aysha Beevi–Ayithi couple at the far-right end of its
+   // sibling row. Their descendants follow automatically because placement
+   // is calculated recursively from this unit's subtree.
+   const isAyshaAyithiBranch=unit=>{
+    const names=[unit.primary?.name,unit.partner?.name].filter(Boolean)
+     .map(name=>String(name).toLowerCase().replace(/[^a-z0-9]/g,""));
+    return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("ayithi"));
+   };
+   return ordered.sort((a,b)=>Number(isAyshaAyithiBranch(a))-Number(isAyshaAyithiBranch(b)));
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
