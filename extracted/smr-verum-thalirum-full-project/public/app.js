@@ -351,6 +351,27 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
+   // User-defined Generation 2 branch order (entered right-to-left).
+   // Each couple is one visual unit; recursive placement keeps descendants attached.
+   const generationTwoRightToLeft=[
+    ["aysha beevi"],
+    ["shahul hameed","fathima","fathima beevi"],
+    ["ahammed khani rawther","ahammad khani rawther","sulaikha beevi"],
+    ["rahuma","baheer"],
+    ["mariyam beevi","abdul kareem"],
+    ["aysha thadikadu","ismail"],
+    ["shaik mutheen rawther","fathimathu"],
+    ["haneefa rawther","latheefa beevi"],
+    ["pareeth rawther","abusa beevi"],
+    ["ismail rawther","jameela beevi"]
+   ];
+   const generationTwoRank=new Map();
+   generationTwoRightToLeft.forEach((names,index)=>names.forEach(name=>generationTwoRank.set(normalizedName(name),index)));
+   const generationTwoUnitRank=unit=>{
+    const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
+    for(const name of names)if(generationTwoRank.has(name))return generationTwoRank.get(name);
+    return Number.MAX_SAFE_INTEGER;
+   };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -366,6 +387,11 @@ function renderTree(){
     }
     ordered.push(...group);
    }
+    // Reverse the requested right-to-left order for left-to-right coordinates.
+    // Descendant branches move with their Generation 2 parent through subtree placement.
+    if(list.length&&list.every(unit=>unit.generation===1)){
+     ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
+    }
    return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
