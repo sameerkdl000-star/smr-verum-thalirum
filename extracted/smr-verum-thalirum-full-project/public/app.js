@@ -549,7 +549,8 @@ function daysUntil(date,now){const a=new Date(now.getFullYear(),now.getMonth(),n
 function allUpcomingEvents(){
  const now=new Date(),year=now.getFullYear(),items=[];
  for(const p of people){
-  for(const [key,label,emoji] of [["birth","Birthday","🎂"],["weddingDate","Wedding Anniversary","💍"],["death","Death Anniversary","🕯️"]]){
+  const deceased=String(livingStatus(p)||"").toLowerCase()==="deceased";
+ for(const [key,label,emoji] of [["birth","Birthday","🎂"],["weddingDate","Wedding Anniversary","💍"],["death","Death Anniversary","🕯️"]]){
    const spouseId=key==="weddingDate"?(partnerIds(p)[0]||""):"";
    const spouse=spouseId?getById(spouseId):null;
    // A married couple is represented by one shared anniversary card, not two duplicates.
@@ -557,7 +558,8 @@ function allUpcomingEvents(){
    const eventValue=key==="weddingDate"?(p[key]||spouse?.weddingDate):p[key];
    if(!eventValue)continue;
    let d=eventDateForYear(eventValue,year);if(!d)continue;if(daysUntil(d,now)<0)d=eventDateForYear(eventValue,year+1);
-   items.push({id:`${p.id}:${key}`,name:label,emoji,date:d,member:key==="weddingDate"&&spouse?`${p.name} & ${spouse.name}`:p.name,memberId:p.id,folks:key==="weddingDate"&&spouse?[p,spouse]:[p],source:"member",kind:key==="birth"?"birthday":key==="weddingDate"?"wedding":"death",days:daysUntil(d,now)});
+   const memorial=key==="birth"&&deceased;
+   items.push({id:`${p.id}:${key}`,name:memorial?"Birth Remembrance":label,emoji:memorial?"🕯️":emoji,date:d,member:key==="weddingDate"&&spouse?`${p.name} & ${spouse.name}`:p.name,memberId:p.id,folks:key==="weddingDate"&&spouse?[p,spouse]:[p],source:"member",kind:memorial?"memorial":key==="birth"?"birthday":key==="weddingDate"?"wedding":"death",days:daysUntil(d,now)});
   }
  }
  for(const ev of customEvents){
@@ -589,7 +591,7 @@ function allUpcomingEvents(){
  }
  return items.filter(x=>x.days>=0).sort((a,b)=>a.date-b.date||a.name.localeCompare(b.name));
 }
-function eventKind(e){return e.kind||(e.name==="Birthday"?"birthday":e.name==="Wedding Anniversary"?"wedding":e.name==="Death Anniversary"?"death":"custom")}
+function eventKind(e){return e.kind||(e.name==="Birthday"?"birthday":e.name==="Wedding Anniversary"?"wedding":e.name==="Death Anniversary"?"death":e.name==="Birth Remembrance"?"memorial":"custom")}
 function eventFaces(e){
  if(e.kind==="celebration")return `<div class="ev-faces celebration"><span class="ev-face ev-ini">${e.emoji||"🎉"}</span><i class="ev-fx a"></i><i class="ev-fx b"></i><i class="ev-fx c"></i></div>`;
  const faces=(e.folks||[]).map(p=>{const ini=esc((String(p.name||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2)||"?").toUpperCase());return p.photo?`<img class="ev-face" src="${esc(p.photo)}" alt="${esc(p.name)}">`:`<span class="ev-face ev-ini">${ini}</span>`}).join(e.kind==="wedding"?'<span class="ev-heart" aria-hidden="true">♥</span>':"");
@@ -601,7 +603,7 @@ function renderTomorrowEventNotice(){
  if(!today.length&&!soon.length){host.style.display="none";host.innerHTML="";return;}
  host.style.display="block";window.__bdEvents={t:today,s:soon};
  const fmt=d=>d.toLocaleDateString(undefined,{day:"2-digit",month:"short"});
- const wish={birthday:"Happy Birthday!",wedding:"Happy Anniversary!",death:"In loving memory",custom:"",celebration:""};
+ const wish={birthday:"Happy Birthday!",wedding:"Happy Anniversary!",death:"In loving memory",memorial:"ജന്മദിന സ്മരണ · In loving memory",custom:"",celebration:""};
  host.innerHTML=(today.length?`<div class="tomorrow-event-title"><span class="tomorrow-spark">✨</span>Today's Family Events · ഇന്നത്തെ വിശേഷങ്ങൾ</div><div class="today-cards">${today.map((e,i)=>{const mainTxt=e.kind==="celebration"?e.name:e.member;const subTxt=e.kind==="celebration"?[e.mlTitle,e.hijriLabel].filter(Boolean).join(" · ")||"Festival Celebration":e.name;return `<div class="today-card ${eventKind(e)}" data-bd="t:${i}" role="button" tabindex="0">${eventFaces(e)}<div class="today-txt"><strong>${esc(mainTxt)}</strong><small>${e.emoji} ${esc(subTxt)}${wish[eventKind(e)]?" · "+wish[eventKind(e)]:""}</small></div></div>`}).join("")}</div>`:"")
  +(soon.length?`<div class="soon-title">Coming up</div><div class="soon-list">${soon.map((e,i)=>{const mainTxt=e.kind==="celebration"?e.name:e.member;const subTxt=e.kind==="celebration"?(e.mlTitle||e.hijriLabel||"Festival"):e.name;return `<div class="soon-item ${eventKind(e)}" data-bd="s:${i}" role="button" tabindex="0">${e.emoji}<span><b>${esc(mainTxt)}</b><small>${esc(subTxt)} · ${e.days===1?"Tomorrow":"in "+e.days+" days"} · ${fmt(e.date)}</small></span></div>`}).join("")}</div>`:"");
 }
@@ -684,7 +686,7 @@ function renderUpcomingEvents(){
   const record=e.source==="custom"?(customEvents.find(v=>v.id===e.id)||{}):{};
   const desc=e.description||record.description||"";
   const lunarInline=(e.source==="celebration"&&(e.isLunar||e.isIslamic)&&window.FTCelebrations)?`<div class="ft-lunar-ctl"><button type="button" class="secondary" data-ev-shift="-1" data-cel-id="${esc(e.celebrationId)}" data-ft-write="1">-1d</button><button type="button" class="secondary" data-ev-shift="1" data-cel-id="${esc(e.celebrationId)}" data-ft-write="1">+1d</button>${e.isCustomDate?`<button type="button" class="secondary" data-ev-reset="${esc(e.celebrationId)}" data-ft-write="1">Reset</button>`:""}</div>`:"";
-  return `<article class="event-feature-card ${eventKind(e)}"><div class="event-emoji">${e.emoji}</div><div style="flex:1;min-width:0"><strong>${esc(e.name)}</strong>${e.hijriLabel?`<span class="ft-hijri-badge">${esc(e.hijriLabel)}</span>`:""}${e.isCustomDate?`<span class="ft-custom-badge">Custom</span>`:""}${e.category?`<small class="muted"> · ${esc(e.category)}</small>`:""}<div>${esc(e.member)}</div><small>${e.date.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"})}</small>${record.category?`<div><small>Category: ${esc(record.categoryOther||record.category)}</small></div>`:""}${record.place?`<div><small>📍 ${esc(record.place)}</small></div>`:""}${desc?`<p style="margin:6px 0;white-space:pre-wrap">${esc(desc)}</p>`:""}${lunarInline}<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><span class="event-countdown">${e.days===0?"Today":e.days===1?"Tomorrow":`In ${e.days} days`}</span>${window.FTCelebrate?`<button class="secondary" type="button" data-event-celebrate="${idx}" data-ft-read="1">🎉 Celebrate &amp; Card</button>`:""}${e.memberId?`<button class="secondary" type="button" data-event-person="${esc(e.memberId)}">Open Member</button>`:""}</div></div>${e.source==="custom"?`${extraRecordActions("event",record)}<button class="danger" data-event-delete="${esc(e.id)}" type="button">Delete</button>`:""}</article>`;
+  return `<article class="event-feature-card ${eventKind(e)}"><div class="event-emoji">${e.emoji}</div><div style="flex:1;min-width:0"><strong>${esc(e.name)}</strong>${e.hijriLabel?`<span class="ft-hijri-badge">${esc(e.hijriLabel)}</span>`:""}${e.isCustomDate?`<span class="ft-custom-badge">Custom</span>`:""}${e.category?`<small class="muted"> · ${esc(e.category)}</small>`:""}<div>${esc(e.member)}</div><small>${e.date.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"})}</small>${record.category?`<div><small>Category: ${esc(record.categoryOther||record.category)}</small></div>`:""}${record.place?`<div><small>📍 ${esc(record.place)}</small></div>`:""}${desc?`<p style="margin:6px 0;white-space:pre-wrap">${esc(desc)}</p>`:""}${lunarInline}<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><span class="event-countdown">${e.days===0?"Today":e.days===1?"Tomorrow":`In ${e.days} days`}</span>${window.FTCelebrate?`<button class="secondary" type="button" data-event-celebrate="${idx}" data-ft-read="1">${e.kind==="memorial"?"🕯️ Open Remembrance Card":"🎉 Celebrate &amp; Card"}</button>`:""}${e.memberId?`<button class="secondary" type="button" data-event-person="${esc(e.memberId)}">Open Member</button>`:""}</div></div>${e.source==="custom"?`${extraRecordActions("event",record)}<button class="danger" data-event-delete="${esc(e.id)}" type="button">Delete</button>`:""}</article>`;
  }).join("")||'<div class="empty"><strong>No upcoming events</strong>ഈ കാലയളവിൽ Upcoming Events ഒന്നുമില്ല.</div>';
 }
 window.renderUpcomingEvents=renderUpcomingEvents;
