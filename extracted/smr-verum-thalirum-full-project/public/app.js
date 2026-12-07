@@ -289,10 +289,10 @@ function renderTree(){
      }
     }
    }
-   if(cluster.length>1){
-    const valid=cluster.map(u=>u.familyIndex).filter(x=>Number.isFinite(x)&&x<999);
-    if(valid.length){const sharedLane=Math.min(...valid);cluster.forEach(u=>u.familyIndex=sharedLane);}
-   }
+   // Keep each unit in its own birth-family lane. Sibling relationships may
+   // be recognized across a generation, but must never pull two family lanes
+   // together: that caused unrelated branches to mix after cross-marriages.
+   // Cross-married couples already receive a midpoint bridge lane above.
   }
   const lanes=new Map();
   for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
