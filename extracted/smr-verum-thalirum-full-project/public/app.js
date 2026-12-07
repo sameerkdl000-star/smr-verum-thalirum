@@ -322,7 +322,7 @@ function renderTree(){
   const name=normalizeBranchName(actual);
   return aliases.some(alias=>{
    const candidate=normalizeBranchName(alias);
-   return name===candidate||(candidate.length>=8&&name.includes(candidate));
+   return name===candidate||(candidate.length>=6&&(name.startsWith(candidate)||name.includes(candidate)));
   });
  };
  const requestedRootRank=new Map();
