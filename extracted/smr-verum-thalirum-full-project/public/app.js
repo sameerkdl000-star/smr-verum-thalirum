@@ -316,7 +316,7 @@ function renderTree(){
    // Cross-married couples already receive a midpoint bridge lane above.
   }
   const lanes=new Map();
-  for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex<999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
+  for(const unit of list){const key=Number.isFinite(unit.familyIndex)&&unit.familyIndex!==999?unit.familyIndex:999;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push(unit)}
   const laneGroups=[];
   for(const [familyIndex,lane] of [...lanes.entries()].sort((x,y)=>x[0]-y[0])){
    const pending=new Set(lane),groups=[];
