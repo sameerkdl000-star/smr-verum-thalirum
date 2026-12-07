@@ -248,6 +248,20 @@ function renderTree(){
    :familyIndex;
   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex:arrangedFamilyIndex};units.push(unit);ids.forEach(id=>personToUnit.set(id,unit));
  }
+ // Put a married sibling-unit in the birth-family lane of the partner
+ // with the strongest sibling connection. This prevents midpoint cross-marriage
+ // lanes from separating that person from their brothers and sisters.
+ for(const unit of units){
+  let bestScore=0,bestLane=null;
+  for(const id of unit.personIds){
+   const person=byId.get(id);if(!person)continue;
+   const siblingIds=new Set(siblingIdsOf(person));
+   const score=people.reduce((total,other)=>total+(other.id!==id&&(siblingIds.has(other.id)||shareParent(person,other))?1:0),0);
+   const lanes=rootFamilyIndexes(person);
+   if(score>bestScore&&lanes.length){bestScore=score;bestLane=lanes[0]}
+  }
+  if(bestScore>0&&bestLane!==null)unit.familyIndex=bestLane;
+ }
  const memo=new Map();
  function generationOfId(id,trail=new Set()){
   if(memo.has(id))return memo.get(id);const p=byId.get(id);if(!p)return 0;if(trail.has(id))return 0;
