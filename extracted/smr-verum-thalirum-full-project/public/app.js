@@ -355,15 +355,15 @@ function renderTree(){
    // Each couple is one visual unit; recursive placement keeps descendants attached.
    const generationTwoRightToLeft=[
     ["aysha beevi"],
-    ["shahul hameed","fathima","fathima beevi"],
-    ["ahammed khani rawther","ahammad khani rawther","sulaikha beevi"],
-    ["rahuma","baheer"],
-    ["mariyam beevi","abdul kareem"],
-    ["aysha thadikadu","ismail"],
-    ["shaik mutheen rawther","fathimathu"],
-    ["haneefa rawther","latheefa beevi"],
-    ["pareeth rawther","abusa beevi"],
-    ["ismail rawther","jameela beevi"]
+    ["shahul hameed"],
+    ["ahammed khani rawther","ahammad khani rawther"],
+    ["rahuma"],
+    ["mariyam beevi"],
+    ["aysha thadikadu"],
+    ["shaik mutheen rawther"],
+    ["haneefa rawther"],
+    ["pareeth rawther"],
+    ["ismail rawther"]
    ];
    const generationTwoRank=new Map();
    generationTwoRightToLeft.forEach((names,index)=>names.forEach(name=>generationTwoRank.set(normalizedName(name),index)));
