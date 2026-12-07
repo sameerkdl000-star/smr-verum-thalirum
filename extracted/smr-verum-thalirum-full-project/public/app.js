@@ -305,22 +305,34 @@ function renderTree(){
  // The user supplied this sequence from RIGHT to LEFT. The renderer lays
  // columns left to right, so reverse the rank when sorting the root lanes.
  const requestedRightToLeft=[
-  [["ayshabeevi","aysha"],["ayithi","aythi"]],
-  [["shahulhameed","shahul"],["fathima"]],
-  [["ahammedkhanirawther","ahammedkhani","ahamedkhani"],["sulaikhabeevi","sulaikha"]],
-  [["rahuma"],["baheer","baheer"]],
-  [["mariyamb eevi","mariyambeevi","mariyam"],["abdulkareem","abdul kareem"]],
-  [["ayshathadikadu","aysha thadikadu"],["ismail"]],
-  [["shaikmutheenrawther","shaikmutheen","shaikhmutheen"],["fathimathu"]],
-  [["haneefarawther","haneefa"],["latheefabeevi","latheefa"]],
-  [["pareethrawther","pareeth"],["abusabeevi","abusa"]],
-  [["ismailrawther","ismail"],["jameelabeevi","jameela"]]
+  [["ayshabeevi"],["ayithi"]],
+  [["shahulhameed"],["fathima"]],
+  [["ahammedkhanirawther","ahamedkhanirawther"],["sulaikhabeevi"]],
+  [["rahuma"],["baheer"]],
+  [["mariyambeevi"],["abdulkareem"]],
+  [["ayshathadikadu"],["ismail"]],
+  [["shaikmutheenrawther","shaikhmutheenrawther"],["fathimathu"]],
+  [["haneefarawther"],["latheefabeevi"]],
+  [["pareethrawther"],["abusabeevi"]],
+  [["ismailrawther"],["jameelabeevi"]]
  ];
- const matchesName=(actual,aliases)=>aliases.some(alias=>normalizeBranchName(actual).includes(normalizeBranchName(alias)));
+ // Match both spouses to two DIFFERENT people. Avoid short first-name
+ // aliases (for example "Aysha" and "Ismail") which can select the wrong branch.
+ const matchesName=(actual,aliases)=>{
+  const name=normalizeBranchName(actual);
+  return aliases.some(alias=>{
+   const candidate=normalizeBranchName(alias);
+   return name===candidate||(candidate.length>=8&&name.includes(candidate));
+  });
+ };
  const requestedRootRank=new Map();
  requestedRightToLeft.forEach((pairAliases,rank)=>{
-  const found=rootPairsForOrder.findIndex((pair,index)=>!requestedRootRank.has(index)&&
-   pairAliases.every(aliases=>pair.some(id=>matchesName(byId.get(id)?.name||"",aliases))));
+  const found=rootPairsForOrder.findIndex((pair,index)=>{
+   if(requestedRootRank.has(index)||pair.length!==2)return false;
+   const names=pair.map(id=>byId.get(id)?.name||"");
+   return (matchesName(names[0],pairAliases[0])&&matchesName(names[1],pairAliases[1]))||
+    (matchesName(names[1],pairAliases[0])&&matchesName(names[0],pairAliases[1]));
+  });
   if(found>=0)requestedRootRank.set(found,rank);
  });
  const laneOrder=key=>{
