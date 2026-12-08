@@ -671,7 +671,7 @@
       <div class="field"><label>Facebook (username or profile link)</label><input id="smFb" maxlength="200" placeholder="username or https://www.facebook.com/..."></div>
       <div class="field"><label>Instagram (username or profile link)</label><input id="smIg" maxlength="200" placeholder="username or https://www.instagram.com/..."></div>
       <div class="ft-addr-box">
-        <div class="ft-addr-head"><h4>🏠 Address · വിലാസം</h4></div>
+        <div class="ft-addr-head"><h4>🏠 Address · വിലാസം</h4><div class="sm-addr-copy-row" style="display:flex;flex-wrap:wrap;gap:7px;margin:8px 0"><button type="button" class="secondary" data-copy-address="father">Father വിലാസം</button><button type="button" class="secondary" data-copy-address="mother">Mother വിലാസം</button><button type="button" class="secondary" data-copy-address="spouse">Husband / Wife വിലാസം</button></div></div>
        <div class="ft-addr-grid">
           <div class="field"><label>House / Flat Name</label><input id="smHouseName" maxlength="120" placeholder="House or Flat Name"></div>
           <div class="field"><label>Street / Road / Locality</label><input id="smStreet" maxlength="140" placeholder="Street, Ward or Locality"></div>
@@ -701,6 +701,45 @@
         if (!window.FTAddresses) return;
         const c = window.FTAddresses.composeFullAddress(readFormAddressParts());
         if ($('smAddr')) $('smAddr').value = c;
+      });
+    });
+
+    // Copy a selected family member's saved address with one tap.
+    html.querySelectorAll('[data-copy-address]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const relation = button.dataset.copyAddress;
+        const relationLabel = relation === 'father' ? 'Father' : relation === 'mother' ? 'Mother' : 'Spouse';
+        const selectedId = $(relation) && $(relation).value;
+        if (!selectedId) { toast(relationLabel + ' select ചെയ്തിട്ടില്ല.', true); return; }
+        const person = (Array.isArray(people) ? people : []).find((x) => String(x.id) === String(selectedId));
+        if (!person) { toast(relationLabel + ' വിവരങ്ങൾ കണ്ടെത്താനായില്ല.', true); return; }
+        button.disabled = true;
+        const originalText = button.textContent;
+        button.textContent = 'Loading…';
+        try {
+          let contact = null;
+          try {
+            const result = await api('GET', '/contacts/' + encodeURIComponent(selectedId));
+            contact = result && result.contact ? result.contact : null;
+          } catch (e) { console.warn('Could not load saved address contact:', e.message); }
+          if (contact && contact.hidden) {
+            toast(relationLabel + ' address private ആയി സൂക്ഷിച്ചിരിക്കുന്നു.', true);
+            return;
+          }
+          const hasParts = (x) => !!x && ['houseName','street','landmark','city','district','state','pincode','country','address'].some((k) => String(x[k] || '').trim());
+          const source = hasParts(contact) ? contact : person;
+          if (!hasParts(source)) {
+            toast(relationLabel + ' ന്റെ വിലാസം ലഭ്യമല്ല.', true);
+            return;
+          }
+          ['smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smPincode','smCountry','smAddr'].forEach((id) => { if ($(id)) $(id).value = ''; });
+          applyStructuredToForm(source, true);
+          if ($('smAddr') && !$('smAddr').value.trim() && source.address) $('smAddr').value = source.address;
+          toast(relationLabel + ' വിലാസം ചേർത്തു.');
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
       });
     });
 
