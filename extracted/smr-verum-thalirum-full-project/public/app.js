@@ -300,45 +300,7 @@ function renderTree(){
   return false;
  }
  const generationGroups=new Map();
- const normalizeBranchName=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const rootPairsForOrder=rootCouplePairs();
- // The user supplied this sequence from RIGHT to LEFT. The renderer lays
- // columns left to right, so reverse the rank when sorting the root lanes.
- const requestedRightToLeft=[
-  [["ayshabeevi"],["ayithi"]],
-  [["shahulhameed"],["fathima"]],
-  [["ahammedkhanirawther","ahamedkhanirawther"],["sulaikhabeevi"]],
-  [["rahuma"],["baheer"]],
-  [["mariyambeevi"],["abdulkareem"]],
-  [["ayshathadikadu"],["ismail"]],
-  [["shaikmutheenrawther","shaikhmutheenrawther"],["fathimathu"]],
-  [["haneefarawther"],["latheefabeevi"]],
-  [["pareethrawther"],["abusabeevi"]],
-  [["ismailrawther"],["jameelabeevi"]]
- ];
- // Match both spouses to two DIFFERENT people. Avoid short first-name
- // aliases (for example "Aysha" and "Ismail") which can select the wrong branch.
- const matchesName=(actual,aliases)=>{
-  const name=normalizeBranchName(actual);
-  return aliases.some(alias=>{
-   const candidate=normalizeBranchName(alias);
-   return name===candidate||(candidate.length>=6&&(name.startsWith(candidate)||name.includes(candidate)));
-  });
- };
- const requestedRootRank=new Map();
- requestedRightToLeft.forEach((pairAliases,rank)=>{
-  const found=rootPairsForOrder.findIndex((pair,index)=>{
-   if(requestedRootRank.has(index)||pair.length!==2)return false;
-   const names=pair.map(id=>byId.get(id)?.name||"");
-   return (matchesName(names[0],pairAliases[0])&&matchesName(names[1],pairAliases[1]))||
-    (matchesName(names[1],pairAliases[0])&&matchesName(names[0],pairAliases[1]));
-  });
-  if(found>=0)requestedRootRank.set(found,rank);
- });
- const laneOrder=key=>{
-  if(requestedRootRank.has(key))return 100+(requestedRightToLeft.length-1-requestedRootRank.get(key));
-  return key>=100000?200:(rightAncestorFamilyIndexes.has(key)?1:0);
- };
+ const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
   // First cluster sibling units across the entire generation, not inside
@@ -389,6 +351,28 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
+  // User-defined Generation 2 branch order (entered right-to-left).
+  // Sort sibling couples as complete units; descendants stay attached through subtree placement.
+  const generationTwoRightToLeft=[
+   ["aysha beevi"],
+   ["shahul hameed"],
+   ["ahammed khani rawther","ahammad khani rawther"],
+   ["rahuma"],
+   ["mariyam beevi"],
+   ["aysha thadikadu"],
+   ["shaik mutheen rawther"],
+   ["haneefa rawther"],
+   ["pareeth rawther"],
+   ["ismail rawther"]
+  ];
+  const generationTwoUnitRank=unit=>{
+   const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
+   for(const requested of generationTwoRightToLeft){
+    const aliases=requested.map(normalizedName);
+    if(names.some(name=>aliases.some(alias=>name===alias||(alias.length>=6&&name.includes(alias)))))return generationTwoRightToLeft.indexOf(requested);
+   }
+   return Number.MAX_SAFE_INTEGER;
+  };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -404,15 +388,11 @@ function renderTree(){
     }
     ordered.push(...group);
    }
-   // Keep only the Aysha Beevi–Ayithi couple at the far-right end of its
-   // sibling row. Their descendants follow automatically because placement
-   // is calculated recursively from this unit's subtree.
-   const isAyshaAyithiBranch=unit=>{
-    const names=[unit.primary?.name,unit.partner?.name].filter(Boolean)
-     .map(name=>String(name).toLowerCase().replace(/[^a-z0-9]/g,""));
-    return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("aythi")||name.includes("ayithi"));
-   };
-   return ordered.sort((a,b)=>Number(isAyshaAyithiBranch(a))-Number(isAyshaAyithiBranch(b)));
+   // Reverse the requested right-to-left sequence for left-to-right coordinates.
+   if(list.length&&list.every(unit=>unit.generation===1)){
+    ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
+   }
+   return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
