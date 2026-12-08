@@ -341,6 +341,25 @@ function renderTree(){
  const familyLaneWidths=new Map(),unitX=new Map(),unitWidths=new Map();
  const layoutGap=42;
  for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
+ const generationTwoRightToLeft=[
+  ["aysha beevi"],
+  ["shahul hameed"],
+  ["ahammed khani rawther","ahammad khani rawther"],
+  ["rahuma"],
+  ["mariyam beevi"],
+  ["aysha thadikadu"],
+  ["shaik mutheen rawther"],
+  ["haneefa rawther"],
+  ["pareeth rawther"],
+  ["ismail rawther"]
+ ];
+ const generationTwoUnitRank=unit=>{
+  const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
+  for(let i=0;i<generationTwoRightToLeft.length;i++){
+   if(names.some(name=>generationTwoRightToLeft[i].some(alias=>name.includes(normalizedName(alias)))))return i;
+  }
+  return Number.MAX_SAFE_INTEGER;
+ };
  const familyIndexes=[...new Set(units.map(u=>u.familyIndex))];
  for(const familyIndex of familyIndexes){
   const laneUnits=units.filter(u=>u.familyIndex===familyIndex),laneIds=new Set(laneUnits.map(u=>u.id));
@@ -351,27 +370,6 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
-   // User-defined Generation 2 branch order (entered right-to-left).
-   // Each couple is one visual unit; recursive placement keeps descendants attached.
-   const generationTwoRightToLeft=[
-    ["aysha beevi"],
-    ["shahul hameed"],
-    ["ahammed khani rawther","ahammad khani rawther"],
-    ["rahuma"],
-    ["mariyam beevi"],
-    ["aysha thadikadu"],
-    ["shaik mutheen rawther"],
-    ["haneefa rawther"],
-    ["pareeth rawther"],
-    ["ismail rawther"]
-   ];
-   const generationTwoRank=new Map();
-   generationTwoRightToLeft.forEach((names,index)=>names.forEach(name=>generationTwoRank.set(normalizedName(name),index)));
-   const generationTwoUnitRank=unit=>{
-    const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
-    for(const name of names)if(generationTwoRank.has(name))return generationTwoRank.get(name);
-    return Number.MAX_SAFE_INTEGER;
-   };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -406,16 +404,19 @@ function renderTree(){
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
   familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
  }
- const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>laneOrder(a)-laneOrder(b)||a-b);
- // Shift only Aysha Beevi's entire family lane to the final/rightmost column.
- // The relative order of every other family lane remains exactly unchanged.
- const ayshaBeeviLaneIndex=orderedFamilyIndexes.findIndex(key=>
-  units.some(unit=>unit.familyIndex===key&&unit.personIds.some(id=>normalizedName(byId.get(id)?.name||"").includes("ayshabeevi")))
- );
- if(ayshaBeeviLaneIndex>=0){
-  const [ayshaLane]=orderedFamilyIndexes.splice(ayshaBeeviLaneIndex,1);
-  orderedFamilyIndexes.push(ayshaLane);
- }
+ // Keep each main family lane intact, but order the lanes by the requested
+ // Generation 2 sequence. Within each lane, sortedChildren applies the same
+ // rank, so the ten couples read right-to-left across both family branches.
+ const laneGenerationTwoRank=key=>{
+  const ranks=units.filter(unit=>unit.familyIndex===key&&unit.generation===1)
+   .map(generationTwoUnitRank).filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
+  return ranks.length?Math.max(...ranks):Number.MAX_SAFE_INTEGER;
+ };
+ const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>{
+  const ar=laneGenerationTwoRank(a),br=laneGenerationTwoRank(b);
+  if(ar!==br)return br-ar;
+  return laneOrder(a)-laneOrder(b)||a-b;
+ });
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
