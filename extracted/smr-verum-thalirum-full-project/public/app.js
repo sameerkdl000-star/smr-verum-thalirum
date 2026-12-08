@@ -353,10 +353,9 @@ function renderTree(){
   // original order inside each sibling group and keeping unrelated branches apart.
   // Keep the existing Generation 2 order; only move the Aysha Beevi–Ayithi couple
   // to the far-right position. All other sibling units retain their current order.
-  const isAyshaBeeviAyithi=unit=>{
-   const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
-   return names.some(name=>name.includes("aysha beevi"))&&names.some(name=>name.includes("ayithi"));
-  };
+  // Identify the couple by Aysha Beevi's normalized name. Spouse display-name
+  // variants must not prevent the branch from being located.
+  const isAyshaBeeviUnit=unit=>unit.personIds.some(id=>normalizedName(byId.get(id)?.name||"").includes("ayshabeevi"));
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -372,13 +371,12 @@ function renderTree(){
     }
     ordered.push(...group);
    }
-   // Move only Aysha Beevi–Ayithi to the rightmost position; do not reorder others.
-   if(list.length&&list.every(unit=>unit.generation===1)){
-    const targetIndex=ordered.findIndex(isAyshaBeeviAyithi);
-    if(targetIndex>=0){
-     const [target]=ordered.splice(targetIndex,1);
-     ordered.push(target);
-    }
+   // Move only Aysha Beevi's complete couple unit to the far-right end.
+   // Do not depend on generation metadata or spouse-name spelling.
+   const targetIndex=ordered.findIndex(isAyshaBeeviUnit);
+   if(targetIndex>=0){
+    const [target]=ordered.splice(targetIndex,1);
+    ordered.push(target);
    }
    return ordered;
   };
