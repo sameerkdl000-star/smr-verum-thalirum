@@ -392,18 +392,6 @@ function renderTree(){
     if(list.length&&list.every(unit=>unit.generation===1)){
      ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
     }
-    // Place the complete Sabira-Kais branch immediately to the right of
-    // Muhammed Ammal within their existing sibling group. Recursive subtree
-    // placement carries all descendants with Sabira-Kais; no other sibling
-    // order or family lane is changed.
-    const hasPersonName=(unit,needle)=>unit.personIds.some(id=>normalizedName(byId.get(id)?.name||"").includes(needle));
-    const sabiraKaisIndex=ordered.findIndex(unit=>hasPersonName(unit,"sabira")&&hasPersonName(unit,"kais"));
-    const muhammedAmmalIndex=ordered.findIndex(unit=>hasPersonName(unit,"muhammedammal")||hasPersonName(unit,"muhammadammal"));
-    if(sabiraKaisIndex>=0&&muhammedAmmalIndex>=0&&sabiraKaisIndex!==muhammedAmmalIndex+1){
-     const [sabiraKaisBranch]=ordered.splice(sabiraKaisIndex,1);
-     const targetIndex=ordered.findIndex(unit=>hasPersonName(unit,"muhammedammal")||hasPersonName(unit,"muhammadammal"));
-     ordered.splice(targetIndex+1,0,sabiraKaisBranch);
-    }
    return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
