@@ -351,27 +351,11 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
-  // User-defined Generation 2 branch order (entered right-to-left).
-  // Sort sibling couples as complete units; descendants stay attached through subtree placement.
-  const generationTwoRightToLeft=[
-   ["aysha beevi"],
-   ["shahul hameed"],
-   ["ahammed khani rawther","ahammad khani rawther"],
-   ["rahuma"],
-   ["mariyam beevi"],
-   ["aysha thadikadu"],
-   ["shaik mutheen rawther"],
-   ["haneefa rawther"],
-   ["pareeth rawther"],
-   ["ismail rawther"]
-  ];
-  const generationTwoUnitRank=unit=>{
+  // Keep the existing Generation 2 order; only move the Aysha Beevi–Ayithi couple
+  // to the far-right position. All other sibling units retain their current order.
+  const isAyshaBeeviAyithi=unit=>{
    const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
-   for(const requested of generationTwoRightToLeft){
-    const aliases=requested.map(normalizedName);
-    if(names.some(name=>aliases.some(alias=>name===alias||(alias.length>=6&&name.includes(alias)))))return generationTwoRightToLeft.indexOf(requested);
-   }
-   return Number.MAX_SAFE_INTEGER;
+   return names.some(name=>name.includes("aysha beevi"))&&names.some(name=>name.includes("ayithi"));
   };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
@@ -388,9 +372,13 @@ function renderTree(){
     }
     ordered.push(...group);
    }
-   // Reverse the requested right-to-left sequence for left-to-right coordinates.
+   // Move only Aysha Beevi–Ayithi to the rightmost position; do not reorder others.
    if(list.length&&list.every(unit=>unit.generation===1)){
-    ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
+    const targetIndex=ordered.findIndex(isAyshaBeeviAyithi);
+    if(targetIndex>=0){
+     const [target]=ordered.splice(targetIndex,1);
+     ordered.push(target);
+    }
    }
    return ordered;
   };
