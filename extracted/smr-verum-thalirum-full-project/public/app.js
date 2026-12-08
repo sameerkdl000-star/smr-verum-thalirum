@@ -300,12 +300,7 @@ function renderTree(){
   return false;
  }
  const generationGroups=new Map();
- // Move the entire birth-family lane containing Aysha Beevi to the far right.
- // This moves her descendants together, not just the couple card.
- const ayshaBeeviFamilyIndexes=new Set(units
-  .filter(unit=>unit.personIds.some(id=>normalizedName(byId.get(id)?.name||"").includes("ayshabeevi")))
-  .map(unit=>unit.familyIndex));
- const laneOrder=key=>ayshaBeeviFamilyIndexes.has(key)?3:(key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0));
+ const laneOrder=key=>key>=100000?2:(rightAncestorFamilyIndexes.has(key)?1:0);
  const familyNames=rootCouplePairs().map(pair=>pair.map(id=>getById(id)?.name||'').filter(Boolean).join(' & '));
  for(const [g,list] of generations){
   // First cluster sibling units across the entire generation, not inside
@@ -356,6 +351,27 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
+   // User-defined Generation 2 branch order (entered right-to-left).
+   // Each couple is one visual unit; recursive placement keeps descendants attached.
+   const generationTwoRightToLeft=[
+    ["aysha beevi"],
+    ["shahul hameed"],
+    ["ahammed khani rawther","ahammad khani rawther"],
+    ["rahuma"],
+    ["mariyam beevi"],
+    ["aysha thadikadu"],
+    ["shaik mutheen rawther"],
+    ["haneefa rawther"],
+    ["pareeth rawther"],
+    ["ismail rawther"]
+   ];
+   const generationTwoRank=new Map();
+   generationTwoRightToLeft.forEach((names,index)=>names.forEach(name=>generationTwoRank.set(normalizedName(name),index)));
+   const generationTwoUnitRank=unit=>{
+    const names=unit.personIds.map(id=>normalizedName(byId.get(id)?.name||""));
+    for(const name of names)if(generationTwoRank.has(name))return generationTwoRank.get(name);
+    return Number.MAX_SAFE_INTEGER;
+   };
   const sortedChildren=list=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
@@ -371,6 +387,11 @@ function renderTree(){
     }
     ordered.push(...group);
    }
+    // Reverse the requested right-to-left order for left-to-right coordinates.
+    // Descendant branches move with their Generation 2 parent through subtree placement.
+    if(list.length&&list.every(unit=>unit.generation===1)){
+     ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
+    }
    return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
@@ -386,6 +407,15 @@ function renderTree(){
   familyLaneWidths.set(familyIndex,Math.max(360,cursor-layoutGap+24));
  }
  const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>laneOrder(a)-laneOrder(b)||a-b);
+ // Shift only Aysha Beevi's entire family lane to the final/rightmost column.
+ // The relative order of every other family lane remains exactly unchanged.
+ const ayshaBeeviLaneIndex=orderedFamilyIndexes.findIndex(key=>
+  units.some(unit=>unit.familyIndex===key&&unit.personIds.some(id=>normalizedName(byId.get(id)?.name||"").includes("ayshabeevi")))
+ );
+ if(ayshaBeeviLaneIndex>=0){
+  const [ayshaLane]=orderedFamilyIndexes.splice(ayshaBeeviLaneIndex,1);
+  orderedFamilyIndexes.push(ayshaLane);
+ }
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
