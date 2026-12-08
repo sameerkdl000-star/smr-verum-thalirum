@@ -9,6 +9,8 @@
 <title>വേരും തളിരും — Family Tree</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="intro.css?v=1">
+<script src="intro.js?v=1" defer></script>
 <link rel="stylesheet" href="features-addon.css?v=1">
 <script src="features-addon.js?v=10" defer></script>
 <script src="events-catalog-addon.js?v=8" defer></script>
@@ -17,8 +19,46 @@
 
 </head>
 <body>
-<div id="lvSplash" aria-label="Loading"><div class="t">🌳</div><div class="ml-t">വേരും തളിരും</div><div class="bar"><i></i></div></div>
-<script>setTimeout(function(){var s=document.getElementById("lvSplash");if(s)s.classList.add("out")},9000)</script>
+<div id="lvSplash" role="status" aria-label="വേരും തളിരും opening animation">
+ <div class="lv-glow" aria-hidden="true"></div>
+ <div class="lv-tree-art" aria-hidden="true">
+  <svg viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg">
+   <path class="ground" d="M70 430 Q300 418 530 430"/>
+   <g pathLength="1">
+    <path class="tree-line" d="M300 430 C295 375 307 330 300 278 C294 235 301 192 300 145"/>
+    <path class="tree-line branch" d="M300 300 C260 260 225 235 190 190 C168 163 145 151 119 145"/>
+    <path class="tree-line branch" d="M302 285 C343 248 373 215 402 174 C424 146 451 135 480 129"/>
+    <path class="tree-line branch" d="M300 235 C275 205 266 174 260 139 C256 112 241 91 220 76"/>
+    <path class="tree-line branch" d="M301 220 C326 188 338 158 342 125 C347 98 365 77 389 62"/>
+    <path class="tree-line twig" d="M190 190 C183 163 184 139 193 116 M119 145 C103 122 101 99 108 79"/>
+    <path class="tree-line twig" d="M402 174 C431 166 452 177 468 196 M480 129 C501 107 515 88 516 64"/>
+    <path class="tree-line twig" d="M260 139 C238 126 220 106 215 82 M342 125 C365 116 382 99 389 62"/>
+    <path class="tree-line root" d="M300 427 C275 451 245 464 208 466 C178 468 157 480 139 497"/>
+    <path class="tree-line root" d="M300 427 C324 451 354 464 390 466 C423 468 450 480 469 497"/>
+    <path class="tree-line root" d="M294 430 C281 466 279 483 282 505 M307 430 C319 461 324 482 322 505"/>
+    <path class="tree-line root" d="M242 450 C220 438 198 438 177 444 M358 450 C380 438 402 438 423 444"/>
+   </g>
+   <g>
+    <ellipse class="leaf" cx="108" cy="74" rx="24" ry="13" transform="rotate(-28 108 74)"/>
+    <ellipse class="leaf" cx="137" cy="123" rx="27" ry="14" transform="rotate(22 137 123)"/>
+    <ellipse class="leaf gold" cx="190" cy="103" rx="25" ry="13" transform="rotate(-35 190 103)"/>
+    <ellipse class="leaf" cx="220" cy="68" rx="25" ry="14" transform="rotate(35 220 68)"/>
+    <ellipse class="leaf" cx="263" cy="112" rx="28" ry="15" transform="rotate(-25 263 112)"/>
+    <ellipse class="leaf gold" cx="300" cy="92" rx="27" ry="14"/>
+    <ellipse class="leaf" cx="342" cy="98" rx="27" ry="15" transform="rotate(28 342 98)"/>
+    <ellipse class="leaf" cx="389" cy="53" rx="25" ry="14" transform="rotate(-35 389 53)"/>
+    <ellipse class="leaf" cx="428" cy="111" rx="27" ry="14" transform="rotate(22 428 111)"/>
+    <ellipse class="leaf gold" cx="478" cy="119" rx="25" ry="13" transform="rotate(-25 478 119)"/>
+    <ellipse class="leaf" cx="514" cy="54" rx="25" ry="14" transform="rotate(30 514 54)"/>
+    <ellipse class="leaf" cx="467" cy="190" rx="24" ry="13" transform="rotate(32 467 190)"/>
+    <ellipse class="leaf" cx="190" cy="185" rx="25" ry="14" transform="rotate(-28 190 185)"/>
+    <ellipse class="leaf" cx="300" cy="145" rx="24" ry="13"/>
+   </g>
+  </svg>
+ </div>
+ <div class="lv-name ml-t">വേരും തളിരും</div>
+ <div class="lv-sub">SMR · FAMILY HERITAGE</div>
+</div>
 <header>
  
  <div class="brand"><div><h1 class="ml-t">വേരും തളിരും</h1><small class="ml-t sub">ഒരു വേരിൽ നിന്ന് പടർന്ന സ്നേഹത്തിന്റെ അനേകം ശാഖകൾ…</small></div></div>
