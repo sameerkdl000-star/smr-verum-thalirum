@@ -375,6 +375,8 @@ module.exports = function mountSmart({ app, getPool, needAuth, settings, saveSet
 
   // ----- scheduler -----
   async function runReminders() {
+    // Keep the in-app Alerts history for seven days only; related read markers cascade automatically.
+    await q(`DELETE FROM notifications WHERE created_at < now() - interval '7 days'`);
     const today = todayIST();
     const tn = dayNum(today.y, today.m, today.d);
     const rows = (await q(`SELECT r.*, m.birth_text FROM reminders r LEFT JOIN members m ON m.id=r.member_id WHERE r.enabled`)).rows;
