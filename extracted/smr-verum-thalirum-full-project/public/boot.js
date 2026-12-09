@@ -55,22 +55,7 @@
 
   {const o=document.createElement("button");o.textContent="Log out";o.style.cssText="position:fixed;right:8px;bottom:20px;z-index:99999;padding:6px 12px;border-radius:14px;border:0;font:12px system-ui,sans-serif;background:#8a1f1f;color:#fff;opacity:.85;cursor:pointer";o.onclick=async()=>{try{await fetch("/api/logout",{method:"POST"})}catch(e){console.warn("Logout request failed:",e.message)}location.reload()};document.body.appendChild(o)}
 
-  // Load all layout styles before app.js. The first render measures the tree,
-  // so rendering before CSS is ready can hide cards and calculate a wrong zoom.
-  const loadStyle=(href)=>new Promise(resolve=>{const link=document.createElement("link");link.rel="stylesheet";link.href=href;link.onload=resolve;link.onerror=()=>{console.warn("Stylesheet failed:",href);resolve()};document.head.appendChild(link)});
-  const loadScript=(src)=>new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Script failed: "+src));document.body.appendChild(script)});
-  (async()=>{
-   await Promise.all(["smart.css","motion.css","theme.css","luxe.css?v=37","bday.css?v=2"].map(loadStyle));
-   try{
-    await loadScript("app.js?v=38");
-    await loadScript("smart.js?v=24");
-    await loadScript("bday.js?v=10");
-    await loadScript("whatsapp.js?v=1");
-    // Recalculate tree dimensions after the browser has applied styles and fonts.
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(typeof window.fitTreeToFrame==="function")window.fitTreeToFrame()}));
-   }catch(err){console.error("App startup failed:",err);setBanner("App loading failed. Please reload.",true)}
-  })();
+  const s=document.createElement("script");s.src="app.js?v=38";s.onload=function(){const l=document.createElement("link");l.rel="stylesheet";l.href="smart.css";document.head.appendChild(l);const l2=document.createElement("link");l2.rel="stylesheet";l2.href="motion.css";document.head.appendChild(l2);const l3=document.createElement("link");l3.rel="stylesheet";l3.href="theme.css";document.head.appendChild(l3);l3.onload=function(){const l4=document.createElement("link");l4.rel="stylesheet";l4.href="luxe.css?v=37";document.head.appendChild(l4)};const t=document.createElement("script");t.src="smart.js?v=24";t.onload=function(){const b=document.createElement("script");b.src="bday.js?v=10";b.onload=function(){const w=document.createElement("script");w.src="whatsapp.js?v=1";document.body.appendChild(w)};document.body.appendChild(b);const bl=document.createElement("link");bl.rel="stylesheet";bl.href="bday.css?v=2";document.head.appendChild(bl)};document.body.appendChild(t)};document.body.appendChild(s);
   const sendPresence=()=>{if(!document.hidden)fetch("/api/presence/heartbeat",{method:"POST"}).catch(()=>{});};
   sendPresence();setInterval(sendPresence,30000);
   setInterval(poll,30000);
