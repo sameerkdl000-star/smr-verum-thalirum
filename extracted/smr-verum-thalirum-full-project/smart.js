@@ -925,6 +925,14 @@ module.exports = function mountSmart({ app, getPool, needAuth, settings, saveSet
 
   async function start() {
     await ensureSchema();
+    // Clear the notifications that existed when the seven-day retention feature was introduced.
+    // The persistent marker makes this a one-time cleanup, not a deletion on every restart.
+    await q(`CREATE TABLE IF NOT EXISTS notification_cleanup_flags(flag text PRIMARY KEY, completed_at timestamptz NOT NULL DEFAULT now())`);
+    await q(`WITH first_run AS (
+      INSERT INTO notification_cleanup_flags(flag) VALUES('clear_existing_alerts_once_2026_12')
+      ON CONFLICT DO NOTHING RETURNING 1
+    )
+    DELETE FROM notifications WHERE EXISTS (SELECT 1 FROM first_run)`);
     await initPush();
     const m = await q(`SELECT value FROM kv WHERE key='ourFamilyMembers'`);
     if (m.rows.length) console.log('smart: initial member sync', JSON.stringify(await syncMembersFromJson(m.rows[0].value, 'system')));
