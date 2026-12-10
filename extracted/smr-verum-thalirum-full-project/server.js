@@ -226,13 +226,13 @@ app.get('/api/admin/usage', needAuth, async (req, res) => {
 const KEY_OK = /^ourFamily[A-Za-z0-9_]{0,60}$/;
 
 app.get('/api/state', needAuth, async (req, res) => {
-  const r = await pool.query('SELECT key, value, version FROM kv');
+  const r = await pool.query('SELECT key, value, version, md5(value) AS hash FROM kv');
   const items = {}; const versions = {};
   for (const row of r.rows) { items[row.key] = row.value; versions[row.key] = row.version; }
   res.json({ items, versions, role: req.role });
 });
 app.get('/api/versions', needAuth, async (req, res) => {
-  const r = await pool.query('SELECT key, version FROM kv');
+  const r = await pool.query('SELECT key, version, md5(value) AS hash FROM kv');
   const versions = {};
   for (const row of r.rows) versions[row.key] = row.version;
   res.json({ versions });
@@ -287,12 +287,14 @@ app.put('/api/kv/:key', needAuth, async (req, res) => {
     if (cur.rows.length) {
       version = cur.rows[0].version + 1; oldValue = cur.rows[0].value;
       if (cur.rows[0].version !== base) { out = mergeArrays(cur.rows[0].value, value); merged = true; }
-      await client.query('UPDATE kv SET value=$2, version=$3, updated_at=now(), updated_by=$4 WHERE key=$1', [key, out, version, req.role]);
+      const saved = await client.query('UPDATE kv SET value=$2, version=$3, updated_at=now(), updated_by=$4 WHERE key=$1 RETURNING md5(value) AS hash', [key, out, version, req.role]);
+      var savedHash = saved.rows[0].hash;
     } else {
-      await client.query('INSERT INTO kv(key,value,version,updated_by) VALUES($1,$2,1,$3)', [key, out, req.role]);
+      const saved = await client.query('INSERT INTO kv(key,value,version,updated_by) VALUES($1,$2,1,$3) RETURNING md5(value) AS hash', [key, out, req.role]);
+      var savedHash = saved.rows[0].hash;
     }
     await client.query('COMMIT');
-    res.json({ version, merged, value: merged ? out : undefined });
+    res.json({ version, merged, hash: savedHash, value: merged ? out : undefined });
     smart.afterKvSave(key, out, oldValue, { role: req.role, who: req.who });
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
