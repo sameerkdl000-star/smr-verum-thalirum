@@ -227,14 +227,14 @@ const KEY_OK = /^ourFamily[A-Za-z0-9_]{0,60}$/;
 
 app.get('/api/state', needAuth, async (req, res) => {
   const r = await pool.query('SELECT key, value, version, md5(value) AS hash FROM kv');
-  const items = {}; const versions = {};
-  for (const row of r.rows) { items[row.key] = row.value; versions[row.key] = row.version; }
-  res.json({ items, versions, role: req.role });
+  const items = {}; const versions = {}; const hashes = {};
+  for (const row of r.rows) { items[row.key] = row.value; versions[row.key] = row.version; hashes[row.key] = row.hash; }
+  res.json({ items, versions, hashes, role: req.role });
 });
 app.get('/api/versions', needAuth, async (req, res) => {
   const r = await pool.query('SELECT key, version, md5(value) AS hash FROM kv');
   const versions = {};
-  for (const row of r.rows) versions[row.key] = row.version;
+  for (const row of r.rows) versions[row.key] = { version: row.version, hash: row.hash };
   res.json({ versions });
 });
 
