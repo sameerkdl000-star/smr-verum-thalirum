@@ -1,7 +1,7 @@
 // Loads shared data from the server, then starts the app. Keeps localStorage in sync with the server.
 (function(){
  const PREFIX="ourFamily";
- const store=new Map(); const versions={}; const dirty=new Set(); let timer=null, saving=false, role="";
+ const store=new Map(); const versions={}; const hashes={}; const dirty=new Set(); let timer=null, saving=false, role="";
  const origGet=Storage.prototype.getItem, origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
  function isShared(k){return typeof k==="string"&&k.indexOf(PREFIX)===0&&k!=="ourFamilyPhotoOriginals"}
  Storage.prototype.getItem=function(k){ if(this===window.localStorage&&isShared(k)) return store.has(k)?store.get(k):null; return origGet.call(this,k)};
@@ -16,7 +16,7 @@
     const r=await fetch("/api/kv/"+encodeURIComponent(k),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({value:store.get(k),base:versions[k]||0})});
     if(r.status===401){setBanner("Session ended. Reload and log in again.",true);saving=false;return}
     if(!r.ok){setBanner("Could not save. Will retry.",true);saving=false;timer=setTimeout(flush,5000);return}
-    const j=await r.json(); versions[k]=j.version; dirty.delete(k);
+    const j=await r.json(); versions[k]=j.version; hashes[k]=j.hash; dirty.delete(k);
     if(j.merged&&j.value!==undefined){store.set(k,j.value);setBanner("Someone else added data too. Tap to reload.",true,true)}
    }
    if(!dirty.size)setBanner("Saved",false);
@@ -33,7 +33,7 @@
  async function poll(){
   if(dirty.size||saving||document.hidden)return;
   try{const r=await fetch("/api/versions");if(!r.ok)return;const j=await r.json();
-   for(const k in j.versions){ if(isShared(k)&&(versions[k]||0)<j.versions[k]){setBanner("New updates from family. Tap to reload.",true,true);return} }
+   for(const k in j.versions){ if(isShared(k)&&hashes[k]!==undefined&&j.versions[k]!==undefined&&hashes[k]!==j.versions[k].hash){setBanner("New updates from family. Tap to reload.",true,true);return} }
   }catch(e){console.warn("Update check failed:",e.message)}
  }
  function loginScreen(msg){
@@ -49,7 +49,7 @@
    loginScreen();return }
   const r=await fetch("/api/state"); if(!r.ok){loginScreen("Please log in again");return}
   const j=await r.json(); role=j.role;
-  for(const k in j.items){store.set(k,j.items[k]);versions[k]=j.versions[k]}
+  for(const k in j.items){store.set(k,j.items[k]);versions[k]=j.versions[k];hashes[k]=j.hashes[k]}
   window.FT_ROLE=role;
   if(role==="admin"){const u=document.createElement("div");u.style.cssText="position:fixed;right:8px;bottom:128px;z-index:99999;padding:4px 10px;border-radius:12px;font:11px system-ui,sans-serif;background:#fff;color:#174d27;border:1px solid #174d27;opacity:.85";u.textContent="Storage …";document.body.appendChild(u);fetch("/api/admin/usage").then(r=>r.json()).then(j=>{const mb=j.usedBytes/1048576,pct=j.usedBytes/j.limitBytes*100;u.textContent="Storage "+mb.toFixed(0)+" MB / 1024 MB ("+pct.toFixed(0)+"%)";if(pct>80){u.style.background="#fde8e8";u.style.color="#a00"}}).catch(()=>u.remove())}
 
