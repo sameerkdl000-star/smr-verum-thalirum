@@ -33,7 +33,7 @@
  async function poll(){
   if(dirty.size||saving||document.hidden)return;
   try{const r=await fetch("/api/versions");if(!r.ok)return;const j=await r.json();
-   for(const k in j.versions){ if(isShared(k)&&hashes[k]!==undefined&&j.versions[k]!==undefined&&hashes[k]!==j.versions[k].hash){setBanner("New updates from family. Tap to reload.",true,true);return} }
+   for(const k in j.versions){ if(isShared(k)&&hashes[k]!==j.versions[k].hash){setBanner("New updates from family. Tap to reload.",true,true);return} }
   }catch(e){console.warn("Update check failed:",e.message)}
  }
  function loginScreen(msg){
