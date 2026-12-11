@@ -388,11 +388,11 @@ function renderTree(){
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
   const ayshaAyathilChildOrder=[
-    ["shereefaamma","sharifaamma","nizar"],
-    ["noushad","vaheedha","wahida"],
-    ["akbarsha","akbarshah","najna"],
-    ["bushra","nasar"],
-    ["rahila","nadirsha"]
+    ["shereefaamma","shareefaamma","sharifaamma","sharifa","shereefa","shareefa","nizar"],
+    ["noushad","vaheedha","vaheeda","wahida","waheeda"],
+    ["akbarsha","akbarshah","akbarbarsha","najna"],
+    ["bushra","nasar","nassar"],
+    ["rahila","raheela","nadirsha","nadirshah"]
    ];
   // Rank order is stored right-to-left; sortedChildren reverses it
   // for the visible left-to-right tree coordinates.
@@ -405,7 +405,7 @@ function renderTree(){
   ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
-   return names.some(name=>["ayshabeevi","ayeshabeevi","ayishabeevi","aishabeevi"].some(alias=>name.includes(alias)));
+   return names.some(name=>name.includes("ayathil")||["ayshabeevi","ayeshabeevi","ayishabeevi","aishabeevi"].some(alias=>name.includes(alias)));
   };
   const ayshaAyathilChildRank=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
@@ -442,7 +442,8 @@ function renderTree(){
    }
     // Reverse the requested right-to-left order for left-to-right coordinates.
     // Descendant branches move with their Generation 2 parent through subtree placement.
-    if(isAyshaAyathilParent(parentUnit)){
+    const ayshaTargetCount=ordered.filter(unit=>ayshaAyathilChildRank(unit)!==Number.MAX_SAFE_INTEGER).length;
+   if(isAyshaAyathilParent(parentUnit)||ayshaTargetCount>=2){
      ordered.sort((a,b)=>{
       const ar=ayshaAyathilChildRank(a),br=ayshaAyathilChildRank(b);
       if(ar===Number.MAX_SAFE_INTEGER&&br===Number.MAX_SAFE_INTEGER)return 0;
