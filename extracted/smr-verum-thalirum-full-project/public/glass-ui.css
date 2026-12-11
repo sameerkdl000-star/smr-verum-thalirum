@@ -1,0 +1,129 @@
+/* SMR Glass UI — scoped to non-tree pages only.
+   Family Tree markup, cards, connectors and viewport are intentionally untouched. */
+:root{
+  --smr-glass-bg:rgba(255,255,255,.62);
+  --smr-glass-line:rgba(196,169,94,.38);
+  --smr-glass-shadow:0 14px 34px rgba(22,54,36,.10),inset 0 1px 0 rgba(255,255,255,.72);
+  --smr-glass-text:#20372b;
+}
+#membersView,#albumView,#storiesView,#timelineView,#searchView,#settingsView,#helpView,#eventsView{
+  color:var(--smr-glass-text);
+}
+#membersView .toolbar,#albumView .toolbar,#storiesView .toolbar,
+#timelineView .toolbar,#searchView .toolbar,#settingsView .toolbar,
+#helpView .toolbar,#eventsView .toolbar{
+  padding:13px 15px;
+  border:1px solid var(--smr-glass-line);
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(242,248,239,.48))!important;
+  box-shadow:var(--smr-glass-shadow);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+#membersView .panel,#albumView .panel,#storiesView .panel,
+#timelineView .panel,#searchView .panel,#settingsView .panel,
+#helpView .panel,#eventsView .panel,
+#membersView .sm-card,#albumView .sm-card,#storiesView .sm-card,
+#timelineView .sm-card,#eventsView .sm-card,
+#membersView [class*="member-card"],#membersView [class*="mdir-card"],
+#albumView [class*="album-card"],#storiesView [class*="story-card"],
+#timelineView [class*="timeline-card"],#eventsView [class*="event-card"]{
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(241,248,239,.54))!important;
+  border:1px solid var(--smr-glass-line)!important;
+  border-radius:18px!important;
+  box-shadow:var(--smr-glass-shadow)!important;
+  backdrop-filter:blur(15px) saturate(145%);
+  -webkit-backdrop-filter:blur(15px) saturate(145%);
+}
+#membersView .formgrid>.field,#albumView .formgrid>.field,
+#settingsView .formgrid>.field,#eventsView .formgrid>.field{
+  border:1px solid rgba(196,169,94,.24);
+  border-radius:14px;
+  padding:10px;
+  background:rgba(255,255,255,.42);
+}
+#membersView input,#membersView select,#membersView textarea,
+#albumView input,#albumView select,#albumView textarea,
+#storiesView input,#storiesView select,#storiesView textarea,
+#timelineView input,#timelineView select,#timelineView textarea,
+#searchView input,#searchView select,#searchView textarea,
+#settingsView input,#settingsView select,#settingsView textarea,
+#eventsView input,#eventsView select,#eventsView textarea{
+  border-radius:12px;
+  border-color:rgba(159,178,153,.72);
+  box-shadow:inset 0 1px 3px rgba(24,55,34,.045);
+}
+#membersView .mdir-search,#membersView .mdir-filter-row,
+#albumView .actions,#eventsView .actions{border-radius:15px}
+#membersView .toolbar h2,#albumView .toolbar h2,
+#storiesView .toolbar h2,#timelineView .toolbar h2,
+#settingsView .toolbar h2,#helpView .toolbar h2,
+#eventsView .toolbar h2{letter-spacing:.01em}
+@media(hover:hover){
+  #membersView [class*="member-card"]:hover,#membersView [class*="mdir-card"]:hover,
+  #albumView [class*="album-card"]:hover,#storiesView [class*="story-card"]:hover,
+  #timelineView [class*="timeline-card"]:hover,#eventsView [class*="event-card"]:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 38px rgba(22,54,36,.15)!important;
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+}
+html[data-theme="dark"]{
+  --smr-glass-bg:rgba(18,37,29,.72);
+  --smr-glass-line:rgba(211,177,91,.30);
+  --smr-glass-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.055);
+  --smr-glass-text:#e7eee6;
+}
+html[data-theme="dark"] #membersView .toolbar,
+html[data-theme="dark"] #albumView .toolbar,
+html[data-theme="dark"] #storiesView .toolbar,
+html[data-theme="dark"] #timelineView .toolbar,
+html[data-theme="dark"] #searchView .toolbar,
+html[data-theme="dark"] #settingsView .toolbar,
+html[data-theme="dark"] #helpView .toolbar,
+html[data-theme="dark"] #eventsView .toolbar{
+  background:linear-gradient(135deg,rgba(27,54,42,.78),rgba(12,31,23,.66))!important;
+}
+html[data-theme="dark"] #membersView .panel,html[data-theme="dark"] #albumView .panel,
+html[data-theme="dark"] #storiesView .panel,html[data-theme="dark"] #timelineView .panel,
+html[data-theme="dark"] #searchView .panel,html[data-theme="dark"] #settingsView .panel,
+html[data-theme="dark"] #helpView .panel,html[data-theme="dark"] #eventsView .panel,
+html[data-theme="dark"] #membersView .sm-card,html[data-theme="dark"] #albumView .sm-card,
+html[data-theme="dark"] #storiesView .sm-card,html[data-theme="dark"] #timelineView .sm-card,
+html[data-theme="dark"] #eventsView .sm-card,
+html[data-theme="dark"] #membersView [class*="member-card"],
+html[data-theme="dark"] #membersView [class*="mdir-card"],
+html[data-theme="dark"] #albumView [class*="album-card"],
+html[data-theme="dark"] #storiesView [class*="story-card"],
+html[data-theme="dark"] #timelineView [class*="timeline-card"],
+html[data-theme="dark"] #eventsView [class*="event-card"]{
+  background:linear-gradient(145deg,rgba(28,55,43,.82),rgba(12,31,23,.74))!important;
+  color:#e7eee6!important;
+}
+html[data-theme="dark"] #membersView .formgrid>.field,
+html[data-theme="dark"] #albumView .formgrid>.field,
+html[data-theme="dark"] #settingsView .formgrid>.field,
+html[data-theme="dark"] #eventsView .formgrid>.field{
+  background:rgba(20,43,32,.54);
+  border-color:rgba(211,177,91,.22);
+}
+html[data-theme="dark"] #membersView input,html[data-theme="dark"] #membersView select,
+html[data-theme="dark"] #membersView textarea,html[data-theme="dark"] #albumView input,
+html[data-theme="dark"] #albumView select,html[data-theme="dark"] #albumView textarea,
+html[data-theme="dark"] #storiesView input,html[data-theme="dark"] #storiesView select,
+html[data-theme="dark"] #storiesView textarea,html[data-theme="dark"] #timelineView input,
+html[data-theme="dark"] #timelineView select,html[data-theme="dark"] #timelineView textarea,
+html[data-theme="dark"] #searchView input,html[data-theme="dark"] #searchView select,
+html[data-theme="dark"] #searchView textarea,html[data-theme="dark"] #settingsView input,
+html[data-theme="dark"] #settingsView select,html[data-theme="dark"] #settingsView textarea,
+html[data-theme="dark"] #eventsView input,html[data-theme="dark"] #eventsView select,
+html[data-theme="dark"] #eventsView textarea{
+  background:rgba(10,27,20,.72);
+  color:#e7eee6;
+  border-color:rgba(211,177,91,.32);
+}
+@media(prefers-reduced-motion:reduce){
+  #membersView [class*="member-card"],#membersView [class*="mdir-card"],
+  #albumView [class*="album-card"],#storiesView [class*="story-card"],
+  #timelineView [class*="timeline-card"],#eventsView [class*="event-card"]{transition:none!important}
+}
