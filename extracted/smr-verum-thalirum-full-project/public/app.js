@@ -348,7 +348,7 @@ function renderTree(){
  const layoutGap=42;
  for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
  const generationTwoRightToLeft=[
-  ["aysha beevi","ayisha beevi"],
+  ["aysha beevi","ayesha beevi","ayisha beevi","aisha beevi"],
   ["shahul hameed"],
   ["ahamad khani rawther","ahammed khani rawther","ahammad khani rawther"],
   ["rahuma"],
@@ -405,7 +405,7 @@ function renderTree(){
   ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
-   return names.some(name=>name.includes("ayshabeevi"));
+   return names.some(name=>["ayshabeevi","ayeshabeevi","ayishabeevi","aishabeevi"].some(alias=>name.includes(alias)));
   };
   const ayshaAyathilChildRank=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
