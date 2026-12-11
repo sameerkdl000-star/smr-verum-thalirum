@@ -380,6 +380,12 @@ function renderTree(){
    ["bushra","nasar"],
    ["rahila","nadirsha"]
   ];
+  const ahamadKhaniChildrenOrder=[
+   ["sabira","kais"],
+   ["husainrawtherak","sheejak"],
+   ["rajilabeevi"],
+   ["shyni","baijuak"]
+  ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
    return names.some(name=>name.includes("ayshabeevi"));
@@ -388,6 +394,17 @@ function renderTree(){
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
    for(let i=0;i<ayshaAyathilChildOrder.length;i++){
     if(names.some(name=>name&&ayshaAyathilChildOrder[i].some(alias=>name.includes(alias))))return i;
+   }
+   return Number.MAX_SAFE_INTEGER;
+  };
+  const isAhamadKhaniParent=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   return names.some(name=>name.includes("ahamadkhani")||name.includes("ahammadkhani")||name.includes("ahammedkhani")||name.includes("msulaikhabeevi"));
+  };
+  const ahamadKhaniChildRank=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   for(let i=0;i<ahamadKhaniChildrenOrder.length;i++){
+    if(names.some(name=>name&&ahamadKhaniChildrenOrder[i].some(alias=>name.includes(alias))))return i;
    }
    return Number.MAX_SAFE_INTEGER;
   };
@@ -412,6 +429,8 @@ function renderTree(){
      ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
     }else if(isAyshaAyathilParent(parentUnit)){
      ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
+    }else if(isAhamadKhaniParent(parentUnit)){
+     ordered.sort((a,b)=>ahamadKhaniChildRank(b)-ahamadKhaniChildRank(a));
     }
    return ordered;
   };
