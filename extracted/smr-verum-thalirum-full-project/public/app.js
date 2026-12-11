@@ -388,12 +388,12 @@ function renderTree(){
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
   const ayshaAyathilChildOrder=[
-   ["shereefaamma","nizar"],
-   ["noushad","vaheedha"],
-   ["akbarsha","najna"],
-   ["bushra","nasar"],
-   ["rahila","nadirsha"]
-  ];
+    ["shereefaamma","sharifaamma","nizar"],
+    ["noushad","vaheedha","wahida"],
+    ["akbarsha","akbarshah","najna"],
+    ["bushra","nasar"],
+    ["rahila","nadirsha"]
+   ];
   // Rank order is stored right-to-left; sortedChildren reverses it
   // for the visible left-to-right tree coordinates.
   const ahamadKhaniChildrenOrder=[
@@ -405,12 +405,12 @@ function renderTree(){
   ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
-   return names.some(name=>name.includes("ayshabeevi"));
+   return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("ayathil"));
   };
   const ayshaAyathilChildRank=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
    for(let i=0;i<ayshaAyathilChildOrder.length;i++){
-    if(names.some(name=>name&&ayshaAyathilChildOrder[i].some(alias=>name.includes(alias))))return i;
+    if(names.some(name=>name&&ayshaAyathilChildOrder[i].some(alias=>name.includes(normalizedName(alias)))))return i;
    }
    return Number.MAX_SAFE_INTEGER;
   };
@@ -443,7 +443,13 @@ function renderTree(){
     // Reverse the requested right-to-left order for left-to-right coordinates.
     // Descendant branches move with their Generation 2 parent through subtree placement.
     if(isAyshaAyathilParent(parentUnit)){
-     ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
+     ordered.sort((a,b)=>{
+      const ar=ayshaAyathilChildRank(a),br=ayshaAyathilChildRank(b);
+      if(ar===Number.MAX_SAFE_INTEGER&&br===Number.MAX_SAFE_INTEGER)return 0;
+      if(ar===Number.MAX_SAFE_INTEGER)return 1;
+      if(br===Number.MAX_SAFE_INTEGER)return -1;
+      return br-ar;
+     });
     }else if(isAhamadKhaniParent(parentUnit)){
      ordered.sort((a,b)=>ahamadKhaniChildRank(b)-ahamadKhaniChildRank(a));
     }else if(list.length&&list.every(unit=>unit.generation===1)){
