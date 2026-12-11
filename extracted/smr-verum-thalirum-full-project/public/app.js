@@ -373,7 +373,25 @@ function renderTree(){
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
   // original order inside each sibling group and keeping unrelated branches apart.
-  const sortedChildren=list=>{
+  const ayshaAyathilChildOrder=[
+   ["shereefaamma","nizar"],
+   ["noushad","vaheedha"],
+   ["akbarsha","najna"],
+   ["bushra","nasar"],
+   ["rahila","nadirsha"]
+  ];
+  const isAyshaAyathilParent=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   return names.some(name=>name.includes("ayshabeevi"));
+  };
+  const ayshaAyathilChildRank=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   for(let i=0;i<ayshaAyathilChildOrder.length;i++){
+    if(names.some(name=>name&&ayshaAyathilChildOrder[i].some(alias=>name.includes(alias))))return i;
+   }
+   return Number.MAX_SAFE_INTEGER;
+  };
+  const sortedChildren=(list,parentUnit=null)=>{
    const pending=new Set(list),ordered=[];
    while(pending.size){
     const first=pending.values().next().value;pending.delete(first);
@@ -392,13 +410,15 @@ function renderTree(){
     // Descendant branches move with their Generation 2 parent through subtree placement.
     if(list.length&&list.every(unit=>unit.generation===1)){
      ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
+    }else if(isAyshaAyathilParent(parentUnit)){
+     ordered.sort((a,b)=>ayshaAyathilChildRank(a)-ayshaAyathilChildRank(b));
     }
    return ordered;
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
   const gapForChildren=kids=>layoutGap+18+Math.max(0,kids.length-2)*22;
-  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[]);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
+  const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
   const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const gap=gapForChildren(kids),total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+gap}}};
