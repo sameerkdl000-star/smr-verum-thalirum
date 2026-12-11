@@ -63,11 +63,17 @@ function rootCouplePairs(){
   if(!pairs.has(key))pairs.set(key,{ids,first:Math.min(people.indexOf(a),people.indexOf(b)),count:0});
   pairs.get(key).count++;
  }
- let result=[...pairs.values()].sort((a,b)=>a.first-b.first);
+ const rootCoupleRank=pair=>{
+  const names=pair.ids.map(id=>normalizedName(getById(id)?.name||""));
+  if(names.some(n=>n.includes("shahulhameedrawther"))&&names.some(n=>n.includes("kadheejabeevi")))return 0;
+  if(names.some(n=>n.includes("ebrahimrawther"))&&names.some(n=>n.includes("madharamma")))return 1;
+  return 99;
+ };
+ let result=[...pairs.values()].sort((a,b)=>rootCoupleRank(a)-rootCoupleRank(b)||a.first-b.first);
  if(!result.length){
   const counts=new Map();
   for(const child of people){if(!child.father||!child.mother)continue;const key=[child.father,child.mother].sort().join('|');const x=counts.get(key)||{ids:[child.father,child.mother],first:Math.min(people.indexOf(getById(child.father)),people.indexOf(getById(child.mother))),count:0};x.count++;counts.set(key,x)}
-  result=[...counts.values()].sort((a,b)=>b.count-a.count||a.first-b.first).slice(0,2);
+  result=[...counts.values()].sort((a,b)=>rootCoupleRank(a)-rootCoupleRank(b)||b.count-a.count||a.first-b.first).slice(0,2);
  }
  return result.map(x=>x.ids);
 }
@@ -347,11 +353,11 @@ function renderTree(){
   ["ahammed khani rawther","ahammad khani rawther"],
   ["rahuma"],
   ["mariyam beevi"],
-  ["aysha thadikadu"],
   ["shaik mutheen rawther"],
   ["haneefa rawther"],
   ["pareeth rawther"],
-  ["ismail rawther"]
+  ["ismail rawther"],
+  ["aysha thadikadu"]
  ];
  const generationTwoUnitRank=unit=>{
   const names=[...(unit.personIds||[]).map(id=>byId.get(id)?.name||""),unit.primary?.name||"",unit.partner?.name||""].map(normalizedName);
