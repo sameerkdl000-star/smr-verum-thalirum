@@ -608,7 +608,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
    const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
    const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
    if(Math.abs(ay-by)>Math.max(ar.height,br.height)*.65)continue;
-   const joinY=Math.max(ay,by)+18+(crossMarriageLane++*26),mid=(ax+bx)/2,color=colorForFamily(pair);
+   const joinY=Math.max(ay,by)+18+(crossMarriageLane++*64),mid=(ax+bx)/2,color=colorForFamily(pair);
    addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
   }
  // Sibling bars are intentionally omitted: the shared parent-to-children branch
