@@ -1,57 +1,27 @@
-/* ===== SMR Family App: 3D glass surfaces (tree view intentionally excluded) ===== */
-:root{
-  --smr-glass-bg:rgba(255,252,243,.62);
-  --smr-glass-border:rgba(255,255,255,.72);
-  --smr-glass-shadow:0 12px 28px rgba(20,45,35,.13),inset 0 1px 0 rgba(255,255,255,.78);
-  --smr-glass-gold:rgba(201,162,75,.22);
+/* SMR 3D Glass UI - excludes the complete family tree viewport */
+:root{--smr-glass:rgba(255,255,255,.52);--smr-glass-line:rgba(255,255,255,.78);--smr-glass-shadow:0 12px 30px rgba(17,48,36,.17),inset 0 1px 0 rgba(255,255,255,.82)}
+@supports (backdrop-filter:blur(14px)){
+ .app :is(.side,.panel,.glance-panel,.stat,.toolbar,.actions,.modal,.dialog,.formgrid,.field,.member-row,.event-feature-card,.today-cards,.today-card,.soon-list,.soon-item,.sm-search-card,.sm-home-results,.navbtn,.btn):not(#treeViewport):not(#treeViewport *){
+  background-image:linear-gradient(145deg,rgba(255,255,255,.48),rgba(255,255,255,.10))!important;
+  border:1px solid var(--smr-glass-line)!important;
+  box-shadow:var(--smr-glass-shadow)!important;
+  backdrop-filter:blur(16px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(155%)!important;
+ }
 }
-@supports (backdrop-filter:blur(12px)){
-  button:not(#treeViewport button),
-  .card:not(#treeViewport *),
-  .panel:not(#treeViewport *),
-  .modal:not(#treeViewport *),
-  .dialog:not(#treeViewport *),
-  .sheet:not(#treeViewport *),
-  .stat-card:not(#treeViewport *),
-  .event-card:not(#treeViewport *),
-  .member-card:not(#treeViewport *),
-  .dashboard-card:not(#treeViewport *),
-  .toolbar:not(#treeViewport *),
-  .filter-bar:not(#treeViewport *),
-  .search-box:not(#treeViewport *),
-  .form-section:not(#treeViewport *),
-  .menu:not(#treeViewport *),
-  .dropdown-menu:not(#treeViewport *){
-    background-image:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.035));
-    border-color:var(--smr-glass-border);
-    box-shadow:var(--smr-glass-shadow);
-    backdrop-filter:blur(14px) saturate(145%);
-    -webkit-backdrop-filter:blur(14px) saturate(145%);
-  }
+.app :is(button,.btn,.navbtn):not(#treeViewport button):not(#treeViewport *){
+ transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+ box-shadow:0 5px 14px rgba(17,48,36,.14),inset 0 1px 0 rgba(255,255,255,.78);
 }
-button:not(#treeViewport button){
-  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+.app :is(button,.btn,.navbtn):not(#treeViewport button):not(#treeViewport *):hover{
+ transform:translateY(-2px);filter:brightness(1.045) saturate(1.08);
+ box-shadow:0 12px 24px rgba(17,48,36,.2),inset 0 1px 0 rgba(255,255,255,.9);
 }
-button:not(#treeViewport button):hover{
-  transform:translateY(-2px);
-  box-shadow:0 14px 28px rgba(20,45,35,.19),inset 0 1px 0 rgba(255,255,255,.8);
-  filter:saturate(1.08);
+.app :is(input,select,textarea):not(#treeViewport input):not(#treeViewport *){
+ background:rgba(255,255,255,.78)!important;border:1px solid rgba(180,138,50,.42)!important;
+ box-shadow:inset 0 2px 6px rgba(20,40,30,.07),0 1px 0 rgba(255,255,255,.8)!important;
 }
-button:not(#treeViewport button):active{transform:translateY(0) scale(.985)}
-input:not(#treeViewport input),select:not(#treeViewport select),textarea:not(#treeViewport textarea){
-  background:rgba(255,255,255,.72);
-  border:1px solid rgba(180,138,50,.32);
-  box-shadow:inset 0 2px 5px rgba(24,48,36,.055),0 1px 0 rgba(255,255,255,.7);
+.app :is(input,select,textarea):focus:not(#treeViewport input):not(#treeViewport *){
+ outline:none;border-color:rgba(180,138,50,.82)!important;box-shadow:0 0 0 3px rgba(201,162,75,.18)!important;
 }
-input:not(#treeViewport input):focus,select:not(#treeViewport select):focus,textarea:not(#treeViewport textarea):focus{
-  outline:none;
-  border-color:rgba(180,138,50,.72);
-  box-shadow:0 0 0 3px rgba(201,162,75,.15),inset 0 2px 5px rgba(24,48,36,.04);
-}
-.modal:not(#treeViewport *),.dialog:not(#treeViewport *),.sheet:not(#treeViewport *){
-  border:1px solid rgba(255,255,255,.76);
-  box-shadow:0 24px 60px rgba(12,35,27,.24),inset 0 1px 0 rgba(255,255,255,.8);
-}
-@media(prefers-reduced-motion:reduce){
-  button:not(#treeViewport button){transition:none}
-}
+@media(prefers-reduced-motion:reduce){.app :is(button,.btn,.navbtn){transition:none}}
