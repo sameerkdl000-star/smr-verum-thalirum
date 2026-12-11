@@ -411,7 +411,7 @@ function renderTree(){
     if(list.length&&list.every(unit=>unit.generation===1)){
      ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
     }else if(isAyshaAyathilParent(parentUnit)){
-     ordered.sort((a,b)=>ayshaAyathilChildRank(a)-ayshaAyathilChildRank(b));
+     ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
     }
    return ordered;
   };
@@ -421,7 +421,7 @@ function renderTree(){
   const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
-  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[]);unitX.set(unit.id,left+w/2);if(kids.length){const gap=gapForChildren(kids),total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+gap}}};
+  const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);unitX.set(unit.id,left+w/2);if(kids.length){const gap=gapForChildren(kids),total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+gap}}};
   for(const root of roots){const w=subtreeWidth(root);place(root,cursor);cursor+=w+layoutGap}
   // Keep any disconnected or cross-family member visible without overlapping the main branch.
   for(const unit of laneUnits)if(!unitX.has(unit.id)){const w=subtreeWidth(unit);place(unit,cursor);cursor+=w+layoutGap}
