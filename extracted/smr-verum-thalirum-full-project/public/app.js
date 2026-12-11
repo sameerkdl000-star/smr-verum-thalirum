@@ -339,7 +339,7 @@ function renderTree(){
  // Build a real parent -> child layout for each birth-family lane. Each parent
  // couple owns a horizontal child group; the couple is centered over that group.
  const familyLaneWidths=new Map(),unitX=new Map(),unitWidths=new Map();
- const layoutGap=42;
+ const layoutGap=72;
  for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
  const generationTwoRightToLeft=[
   ["aysha beevi"],
@@ -439,7 +439,7 @@ function renderTree(){
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
-  const gapForChildren=kids=>layoutGap+18+Math.max(0,kids.length-2)*22;
+  const gapForChildren=kids=>layoutGap+32+Math.max(0,kids.length-2)*30;
   const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
