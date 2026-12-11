@@ -405,7 +405,7 @@ function renderTree(){
   ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
-   return names.some(name=>name.includes("ayshabeevi"))&&names.some(name=>name.includes("ayathil"));
+   return names.some(name=>name.includes("ayshabeevi"));
   };
   const ayshaAyathilChildRank=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
