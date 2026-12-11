@@ -400,6 +400,22 @@ function renderTree(){
    }
    return Number.MAX_SAFE_INTEGER;
   };
+  // Shereefa Amma–Nizar children: requested right-to-left order.
+  const shereefaNizarChildrenOrder=[
+   ["nishana"],
+   ["nishad"]
+  ];
+  const isShereefaNizarParent=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   return names.some(name=>name.includes("shereefaamma"))&&names.some(name=>name.includes("nizar"));
+  };
+  const shereefaNizarChildRank=unit=>{
+   const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
+   for(let i=0;i<shereefaNizarChildrenOrder.length;i++){
+    if(names.some(name=>name&&shereefaNizarChildrenOrder[i].some(alias=>name.includes(alias))))return i;
+   }
+   return Number.MAX_SAFE_INTEGER;
+  };
   const isAhamadKhaniParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
    return names.some(name=>name.includes("ahamadkhani")||name.includes("ahammadkhani")||name.includes("ahammedkhani")||name.includes("msulaikhabeevi"));
@@ -428,7 +444,9 @@ function renderTree(){
    }
     // Reverse the requested right-to-left order for left-to-right coordinates.
     // Descendant branches move with their Generation 2 parent through subtree placement.
-    if(isAyshaAyathilParent(parentUnit)){
+    if(isShereefaNizarParent(parentUnit)){
+     ordered.sort((a,b)=>shereefaNizarChildRank(b)-shereefaNizarChildRank(a));
+    }else if(isAyshaAyathilParent(parentUnit)){
      ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
     }else if(isAhamadKhaniParent(parentUnit)){
      ordered.sort((a,b)=>ahamadKhaniChildRank(b)-ahamadKhaniChildRank(a));
