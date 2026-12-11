@@ -461,9 +461,8 @@ function renderTree(){
  const laneGenerationTwoRank=key=>{
   const ranks=units.filter(unit=>unit.familyIndex===key&&unit.generation===1)
    .map(generationTwoUnitRank).filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
-  // A lane containing several requested Generation 2 members is anchored by
-  // its rightmost requested member, not its last/leftmost member.
-  return ranks.length?Math.min(...ranks):Number.MAX_SAFE_INTEGER;
+  // Highest right-to-left rank is the lane's leftmost requested member.
+  return ranks.length?Math.max(...ranks):Number.MAX_SAFE_INTEGER;
  };
  const orderedFamilyIndexes=[...familyLaneWidths.keys()].sort((a,b)=>{
   const ar=laneGenerationTwoRank(a),br=laneGenerationTwoRank(b);
