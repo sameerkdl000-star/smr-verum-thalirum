@@ -595,20 +595,22 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   const key=[a.dataset.person,b.dataset.person].sort().join('|');drawnSpousePairs.add(key);
   addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
  }
- // Cross-family marriages may be displayed in separate birth-family columns; connect them too.
- for(const pair of crossMarriageLinks){
-  if(!Array.isArray(pair)||pair.length!==2)continue;
-  const key=[pair[0],pair[1]].sort().join('|');if(drawnSpousePairs.has(key))continue;
-  const a=tree.querySelector(`.person[data-person="${CSS.escape(pair[0])}"]`),b=tree.querySelector(`.person[data-person="${CSS.escape(pair[1])}"]`);
-  if(!a||!b)continue;
-  const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
-  // Cross-family spouse links also travel under the cards, with a heart at the centre.
-  const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
-  const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
-  if(Math.abs(ay-by)>Math.max(ar.height,br.height)*.65)continue;
-  const joinY=Math.max(ay,by)+18,mid=(ax+bx)/2,color=colorForFamily(pair);
-  addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
- }
+  // Cross-family marriages may be displayed in separate birth-family columns.
+  // Give each such marriage its own vertical routing lane so connectors from
+  // different family branches do not sit on top of one another.
+  let crossMarriageLane=0;
+  for(const pair of crossMarriageLinks){
+   if(!Array.isArray(pair)||pair.length!==2)continue;
+   const key=[pair[0],pair[1]].sort().join('|');if(drawnSpousePairs.has(key))continue;
+   const a=tree.querySelector(`.person[data-person="${CSS.escape(pair[0])}"]`),b=tree.querySelector(`.person[data-person="${CSS.escape(pair[1])}"]`);
+   if(!a||!b)continue;
+   const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+   const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
+   const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
+   if(Math.abs(ay-by)>Math.max(ar.height,br.height)*.65)continue;
+   const joinY=Math.max(ay,by)+18+(crossMarriageLane++*26),mid=(ax+bx)/2,color=colorForFamily(pair);
+   addPath(`M ${ax} ${ay} L ${ax} ${joinY} L ${bx} ${joinY} L ${bx} ${by}`,color,3.4);addHeart(mid,joinY);
+  }
  // Sibling bars are intentionally omitted: the shared parent-to-children branch
  // already shows brothers and sisters as one family group.
  tree.prepend(svg);
