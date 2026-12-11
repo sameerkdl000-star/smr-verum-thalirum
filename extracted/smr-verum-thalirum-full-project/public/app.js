@@ -498,7 +498,7 @@ function renderTree(){
    const belongsToAyshaBranch=parentUnitIds.some(pid=>{
     const parentUnit=units.find(unit=>unit.id===pid);
     const names=[...(parentUnit?.personIds||[]).map(id=>byId.get(id)?.name||""),parentUnit?.primary?.name||"",parentUnit?.partner?.name||""].map(normalizedName);
-    return isAyshaAyathilParent(parentUnit);
+    return names.some(name=>name.includes("ayshabeevi"));
    });
    if(belongsToAyshaBranch)ranks.push(ayshaAyathilChildRank(childUnit));
   }
