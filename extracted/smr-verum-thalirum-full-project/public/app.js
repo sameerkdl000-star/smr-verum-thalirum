@@ -425,12 +425,12 @@ function renderTree(){
    }
     // Reverse the requested right-to-left order for left-to-right coordinates.
     // Descendant branches move with their Generation 2 parent through subtree placement.
-    if(list.length&&list.every(unit=>unit.generation===1)){
-     ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
-    }else if(isAyshaAyathilParent(parentUnit)){
+    if(isAyshaAyathilParent(parentUnit)){
      ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
     }else if(isAhamadKhaniParent(parentUnit)){
      ordered.sort((a,b)=>ahamadKhaniChildRank(b)-ahamadKhaniChildRank(a));
+    }else if(list.length&&list.every(unit=>unit.generation===1)){
+     ordered.sort((a,b)=>generationTwoUnitRank(b)-generationTwoUnitRank(a));
     }
    return ordered;
   };
