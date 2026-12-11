@@ -483,6 +483,36 @@ function renderTree(){
   if(ar!==br)return br-ar;
   return laneOrder(a)-laneOrder(b)||a-b;
  });
+ // Some of Aysha Beevi–Ayathil's children are married into other birth-family
+ // lanes. Those couple units cannot be sorted by the parent's local child list.
+ // Detect their lanes through the actual parent links, then reorder ONLY those
+ // lane slots. All other family lanes retain their existing positions/order.
+ const ayshaBranchLaneRank=key=>{
+  const laneUnits=units.filter(unit=>unit.familyIndex===key&&unit.generation===2);
+  const ranks=[];
+  for(const childUnit of laneUnits){
+   const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>
+    parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(Boolean)
+   ))];
+   const belongsToAyshaBranch=parentUnitIds.some(pid=>{
+    const parentUnit=units.find(unit=>unit.id===pid);
+    const names=[...(parentUnit?.personIds||[]).map(id=>byId.get(id)?.name||""),parentUnit?.primary?.name||"",parentUnit?.partner?.name||""].map(normalizedName);
+    return names.some(name=>name.includes("ayshabeevi"));
+   });
+   if(belongsToAyshaBranch)ranks.push(ayshaAyathilChildRank(childUnit));
+  }
+  const known=ranks.filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
+  return known.length?Math.min(...known):Number.MAX_SAFE_INTEGER;
+ };
+ const ayshaTargetLaneIndexes=orderedFamilyIndexes
+  .map((key,index)=>({key,index,rank:ayshaBranchLaneRank(key)}))
+  .filter(item=>item.rank!==Number.MAX_SAFE_INTEGER)
+  .sort((a,b)=>b.rank-a.rank||a.key-b.key);
+ const ayshaTargetSlots=orderedFamilyIndexes
+  .map((key,index)=>({key,index}))
+  .filter(item=>ayshaBranchLaneRank(item.key)!==Number.MAX_SAFE_INTEGER)
+  .map(item=>item.index);
+ ayshaTargetSlots.forEach((slot,i)=>{orderedFamilyIndexes[slot]=ayshaTargetLaneIndexes[i].key});
  const maxGen=Math.max(0,...[...generations.keys()]);let out='';
  for(let g=0;g<=maxGen;g++){
   const lanes=generationGroups.get(g)||[];
