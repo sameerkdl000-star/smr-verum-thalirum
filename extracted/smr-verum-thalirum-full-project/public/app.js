@@ -445,7 +445,7 @@ function renderTree(){
     // Reverse the requested right-to-left order for left-to-right coordinates.
     // Descendant branches move with their Generation 2 parent through subtree placement.
     if(isShereefaNizarParent(parentUnit)){
-     ordered.sort((a,b)=>shereefaNizarChildRank(b)-shereefaNizarChildRank(a));
+     ordered.sort((a,b)=>shereefaNizarChildRank(a)-shereefaNizarChildRank(b));
     }else if(isAyshaAyathilParent(parentUnit)){
      ordered.sort((a,b)=>ayshaAyathilChildRank(b)-ayshaAyathilChildRank(a));
     }else if(isAhamadKhaniParent(parentUnit)){
