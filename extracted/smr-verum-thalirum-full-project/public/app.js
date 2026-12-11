@@ -380,11 +380,14 @@ function renderTree(){
    ["bushra","nasar"],
    ["rahila","nadirsha"]
   ];
+  // Rank order is stored right-to-left; sortedChildren reverses it
+  // for the visible left-to-right tree coordinates.
   const ahamadKhaniChildrenOrder=[
-   ["sabira","kais"],
    ["husainrawtherak","sheejak"],
    ["rajilabeevi"],
-   ["shyni","baijuak"]
+   ["sabira","kais"],
+   ["shyni","baijuak"],
+   ["shaji","nisha"]
   ];
   const isAyshaAyathilParent=unit=>{
    const names=[...(unit?.personIds||[]).map(id=>byId.get(id)?.name||""),unit?.primary?.name||"",unit?.partner?.name||""].map(normalizedName);
