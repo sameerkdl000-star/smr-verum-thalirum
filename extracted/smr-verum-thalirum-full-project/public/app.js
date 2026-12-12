@@ -489,7 +489,7 @@ function renderTree(){
  // Detect their lanes through the actual parent links, then reorder ONLY those
  // lane slots. All other family lanes retain their existing positions/order.
  const ayshaBranchLaneRank=key=>{
-  const laneUnits=units.filter(unit=>unit.familyIndex===key&&unit.generation===1);
+  const laneUnits=units.filter(unit=>unit.familyIndex===key&&unit.generation===2);
   const ranks=[];
   for(const childUnit of laneUnits){
    const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>
