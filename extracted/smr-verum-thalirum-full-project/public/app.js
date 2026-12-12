@@ -498,15 +498,12 @@ function renderTree(){
    const belongsToAyshaBranch=parentUnitIds.some(pid=>{
     const parentUnit=units.find(unit=>unit.id===pid);
     const names=[...(parentUnit?.personIds||[]).map(id=>byId.get(id)?.name||""),parentUnit?.primary?.name||"",parentUnit?.partner?.name||""].map(normalizedName);
-    return names.some(name=>name.includes("ayshabeevi")||name.includes("ayathil"));
+    return names.some(name=>name.includes("ayshabeevi"));
    });
    if(belongsToAyshaBranch)ranks.push(ayshaAyathilChildRank(childUnit));
   }
   const known=ranks.filter(rank=>rank!==Number.MAX_SAFE_INTEGER);
-  // A lane can contain descendants from more than one linked couple.
-  // Use its outermost requested branch rank so the whole lane occupies
-  // the correct right-to-left slot without splitting family relationships.
-  return known.length?Math.max(...known):Number.MAX_SAFE_INTEGER;
+  return known.length?Math.min(...known):Number.MAX_SAFE_INTEGER;
  };
  const ayshaTargetLaneIndexes=orderedFamilyIndexes
   .map((key,index)=>({key,index,rank:ayshaBranchLaneRank(key)}))
@@ -583,7 +580,6 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
    if(!entry.children.some(x=>x.personId===childId))entry.children.push({unitEl,personId:childId});
   }
  }
- let connectorGroupIndex=0;
  for(const group of childGroups.values()){
   const childPoints=group.children.map(item=>{
    const el=tree.querySelector(`.person[data-person="${CSS.escape(item.personId)}"]`);
@@ -620,11 +616,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   if(!parentPoint)continue;
   const topChild=Math.min(...childPoints.map(p=>p.y));
   if(topChild<=parentPoint.y)continue;
-  // Give sibling-family connector buses separate vertical tracks.
-  // This prevents nearby branches from being painted directly over one another.
-  const baseBranchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
-  const trackOffset=(connectorGroupIndex++%5)*6;
-  const branchY=Math.min(topChild-8,baseBranchY+trackOffset);
+  const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
   const busCenter=(minX+maxX)/2;
   const colorSource=group.parentIds.map(id=>tree.querySelector(`.person[data-person="${CSS.escape(id)}"]`)).find(Boolean)
