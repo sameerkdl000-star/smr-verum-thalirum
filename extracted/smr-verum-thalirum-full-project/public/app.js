@@ -489,7 +489,7 @@ function renderTree(){
  // Detect their lanes through the actual parent links, then reorder ONLY those
  // lane slots. All other family lanes retain their existing positions/order.
  const ayshaBranchLaneRank=key=>{
-  const laneUnits=units.filter(unit=>unit.familyIndex===key&&unit.generation===2);
+  const laneUnits=units.filter(unit=>unit.familyIndex===key&&unit.generation===1);
   const ranks=[];
   for(const childUnit of laneUnits){
    const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>
@@ -498,7 +498,7 @@ function renderTree(){
    const belongsToAyshaBranch=parentUnitIds.some(pid=>{
     const parentUnit=units.find(unit=>unit.id===pid);
     const names=[...(parentUnit?.personIds||[]).map(id=>byId.get(id)?.name||""),parentUnit?.primary?.name||"",parentUnit?.partner?.name||""].map(normalizedName);
-    return names.some(name=>name.includes("ayshabeevi"));
+    return names.some(name=>name.includes("ayathil")||["ayshabeevi","ayeshabeevi","ayishabeevi","aishabeevi"].some(alias=>name.includes(alias)));
    });
    if(belongsToAyshaBranch)ranks.push(ayshaAyathilChildRank(childUnit));
   }
