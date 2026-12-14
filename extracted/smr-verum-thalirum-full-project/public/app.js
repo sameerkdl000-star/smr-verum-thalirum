@@ -346,7 +346,8 @@ function renderTree(){
  // couple owns a horizontal child group; the couple is centered over that group.
  const familyLaneWidths=new Map(),unitX=new Map(),unitWidths=new Map();
  const layoutGap=42;
- for(const unit of units)unitWidths.set(unit.id,unit.partner?380:176);
+ // Include generation-unit horizontal padding in measured width, preventing visible card overlap.
+ for(const unit of units)unitWidths.set(unit.id,unit.partner?396:192);
  const generationTwoRightToLeft=[
   ["aysha beevi","ayesha beevi","ayisha beevi","aisha beevi"],
   ["shahul hameed"],
@@ -460,9 +461,11 @@ function renderTree(){
   };
   // Wider sibling groups need more room. The resulting subtree width propagates
   // upward, so parents and every earlier generation move apart automatically.
-  const gapForChildren=kids=>layoutGap+18+Math.max(0,kids.length-2)*22;
+  // Reserve a clear gap between sibling units and separate family child groups.
+ const gapForChildren=kids=>layoutGap+36+Math.max(0,kids.length-2)*28;
   const subtreeWidth=(unit,trail=new Set())=>{if(trail.has(unit.id))return unitWidths.get(unit.id)||176;const next=new Set(trail);next.add(unit.id);const kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);if(!kids.length)return unitWidths.get(unit.id)||176;const total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gapForChildren(kids);return Math.max(unitWidths.get(unit.id)||176,total)};
-  const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
+  // A parent unit owns one contiguous subtree; unrelated family units remain separate roots.
+   const roots=sortedChildren(laneUnits.filter(u=>!hasLaneParent.has(u.id)));
   let cursor=0;
   const place=(unit,left,trail=new Set())=>{if(trail.has(unit.id))return;const next=new Set(trail);next.add(unit.id);const w=subtreeWidth(unit),kids=sortedChildren(childrenByParent.get(unit.id)||[],unit);unitX.set(unit.id,left+w/2);if(kids.length){const gap=gapForChildren(kids),total=kids.reduce((sum,k)=>sum+subtreeWidth(k,next),0)+Math.max(0,kids.length-1)*gap;let childLeft=left+(w-total)/2;for(const kid of kids){const kw=subtreeWidth(kid,next);place(kid,childLeft,next);childLeft+=kw+gap}}};
   for(const root of roots){const w=subtreeWidth(root);place(root,cursor);cursor+=w+layoutGap}
