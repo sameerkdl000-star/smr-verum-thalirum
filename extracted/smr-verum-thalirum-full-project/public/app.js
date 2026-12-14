@@ -228,14 +228,28 @@ function renderTree(){
    (pairNames[0].includes("salmi")&&pairNames[1].includes("nishad"))||
    (pairNames[1].includes("salmi")&&pairNames[0].includes("nishad"))
   );
-  if(isCrossMarriage&&isSalmiNishadPair){
-   for(const item of ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))){
-    const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex};
-    units.push(unit);
-    personToUnit.set(item.id,unit);
-    used.add(item.id);
-   }
-   crossMarriageLinks.push(ids);
+  if(isSalmiNishadPair){
+   // Keep Salmi and Nishad as ONE adjacent couple unit in Salmi's birth-family
+   // lane (prefer the Bushra–Nazar lane when that is her recorded parent pair).
+   // This avoids creating a far-right cross-marriage lane and keeps her siblings
+   // and descendants in their existing family branch.
+   const parentNamesFor=id=>parentIdsOf(byId.get(id)||{}).map(pid=>normalizedName(byId.get(pid)?.name||""));
+   const salmiIndex=pairNames.findIndex(name=>name.includes("salmi"));
+   const nishadIndex=salmiIndex===0?1:0;
+   const salmiId=ids[salmiIndex],nishadId=ids[nishadIndex];
+   const salmiParents=parentNamesFor(salmiId);
+   const nishadParents=parentNamesFor(nishadId);
+   const isBushraNazar=names=>names.some(name=>name.includes("bushra"))&&names.some(name=>name.includes("nazar"));
+   const salmiFamily=perPersonLineages[salmiIndex][0]??999;
+   const nishadFamily=perPersonLineages[nishadIndex][0]??999;
+   const familyIndex=isBushraNazar(salmiParents)?salmiFamily:
+    isBushraNazar(nishadParents)?nishadFamily:
+    (salmiFamily<999?salmiFamily:nishadFamily);
+   let primary=p,partner=sp;
+   if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
+   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex,fixedFamilyLane:true};
+   units.push(unit);
+   ids.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    continue;
   }
   if(isCrossMarriage){
@@ -279,6 +293,7 @@ function renderTree(){
  const laneMemo=new Map();
  function resolveUnitFamilyLane(unit,trail=new Set()){
   if(laneMemo.has(unit.id))return laneMemo.get(unit.id);
+  if(unit.fixedFamilyLane){laneMemo.set(unit.id,unit.familyIndex);return unit.familyIndex;}
   if(crossLaneIds.has(unit.id)){const lane=crossLaneIds.get(unit.id);laneMemo.set(unit.id,lane);return lane;}
   if(trail.has(unit.id))return unit.familyIndex;
   const next=new Set(trail);next.add(unit.id);
