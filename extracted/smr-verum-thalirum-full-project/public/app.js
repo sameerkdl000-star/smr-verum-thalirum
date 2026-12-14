@@ -557,48 +557,49 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
  // Connect each parent couple to their own child's card. This keeps cross-family
  // marriages clear: both families feed into the married pair, but no false shared parent line is drawn.
  const childGroups=new Map();
+ // Group children by the complete set of parent couple units, not just the
+ // first parent found. This prevents a child branch from being attached to a
+ // neighbouring family when parent records are stored in a different order.
  for(const unitEl of tree.querySelectorAll('.generation-unit')){
   const childIds=(unitEl.dataset.people||'').split(',').filter(Boolean);
   for(const childId of childIds){
    const child=byId.get(childId);if(!child)continue;
    const parentIds=parentIdsOf(child);
    if(!parentIds.length)continue;
-   const parentUnitIds=[...new Set(parentIds.map(id=>personToUnit.get(id)?.id).filter(id=>id&&id!==unitEl.dataset.unit&&unitElement(id)))];
+   const parentUnitIds=[...new Set(parentIds
+    .map(id=>personToUnit.get(id)?.id)
+    .filter(id=>id&&id!==unitEl.dataset.unit&&unitElement(id)))].sort();
    if(!parentUnitIds.length)continue;
-
-   // If the child's father and mother are a cross-family married pair,
-   // treat them as ONE parent couple for the children connector.
-   const crossPair=parentIds.length===2&&crossMarriageLinks.some(pair=>
-    pair.length===2&&pair.includes(parentIds[0])&&pair.includes(parentIds[1]));
-   const key=crossPair
-    ? 'cross:'+parentIds.slice().sort().join('|')
-    : 'unit:'+parentUnitIds[0];
+   const key='parents:'+parentUnitIds.join('|');
    if(!childGroups.has(key)){
-    childGroups.set(key,{parentIds:crossPair?parentIds:[...parentIds.filter(id=>personToUnit.get(id)?.id===parentUnitIds[0])],parentUnitId:crossPair?null:parentUnitIds[0],children:[]});
+    childGroups.set(key,{parentIds:[...parentIds],parentUnitIds,children:[]});
    }
    const entry=childGroups.get(key);
-   if(!entry.children.some(x=>x.personId===childId))entry.children.push({unitEl,personId:childId});
+   if(!entry.children.some(x=>x.personId===childId)){
+    entry.children.push({personId:childId});
+   }
   }
  }
  for(const group of childGroups.values()){
   const childPoints=group.children.map(item=>{
-   const el=tree.querySelector(`.person[data-person="${CSS.escape(item.personId)}"]`);
+   const el=tree.querySelector('.person[data-person="'+CSS.escape(item.personId)+'"]');
    return el?{...point(el,'top'),el}:null;
   }).filter(Boolean);
   if(!childPoints.length)continue;
 
   let parentPoint;
-  if(group.parentIds.length===2){
-   const parentCards=group.parentIds.map(id=>tree.querySelector(`.person[data-person="${CSS.escape(id)}"]`)).filter(Boolean);
-   if(parentCards.length===2){
-    const ar=parentCards[0].getBoundingClientRect(),br=parentCards[1].getBoundingClientRect();
-    const ax=((ar.left-rect.left)+ar.width/2)/scale,bx=((br.left-rect.left)+br.width/2)/scale;
-    const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
-    parentPoint={x:(ax+bx)/2,y:Math.max(ay,by)+30};
-   }
-  }
-  if(!parentPoint&&group.parentUnitId){
-   const parentUnit=unitElement(group.parentUnitId);
+  // Use the actual biological parent cards when both are present. Averaging
+  // every parent avoids anchoring the branch to only the left/right parent.
+  const parentCards=group.parentIds
+   .map(id=>tree.querySelector('.person[data-person="'+CSS.escape(id)+'"]'))
+   .filter(Boolean);
+  if(parentCards.length>=2){
+   const rects=parentCards.map(el=>el.getBoundingClientRect());
+   const xs=rects.map(r=>((r.left-rect.left)+r.width/2)/scale);
+   const ys=rects.map(r=>(r.bottom-rect.top)/scale);
+   parentPoint={x:xs.reduce((a,b)=>a+b,0)/xs.length,y:Math.max(...ys)+30};
+  }else if(group.parentUnitIds.length===1){
+   const parentUnit=unitElement(group.parentUnitIds[0]);
    if(!parentUnit)continue;
    const couple=parentUnit.querySelector('.generation-couple')||parentUnit;
    const coupleCards=couple.querySelectorAll('.person[data-person]');
@@ -608,10 +609,12 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
     const ay=(ar.bottom-rect.top)/scale,by=(br.bottom-rect.top)/scale;
     parentPoint={x:(ax+bx)/2,y:Math.max(ay,by)+30};
    }else{
-    const coupleRect=couple.getBoundingClientRect();
-    parentPoint={x:((coupleRect.left-rect.left)+coupleRect.width/2)/scale,
-                 y:((coupleRect.top-rect.top)+coupleRect.height)/scale};
+    const r=couple.getBoundingClientRect();
+    parentPoint={x:((r.left-rect.left)+r.width/2)/scale,y:(r.bottom-rect.top)/scale};
    }
+  }else if(parentCards.length===1){
+   const r=parentCards[0].getBoundingClientRect();
+   parentPoint={x:((r.left-rect.left)+r.width/2)/scale,y:(r.bottom-rect.top)/scale};
   }
   if(!parentPoint)continue;
   const topChild=Math.min(...childPoints.map(p=>p.y));
@@ -619,8 +622,6 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
   const busCenter=(minX+maxX)/2;
-  const colorSource=group.parentIds.map(id=>tree.querySelector(`.person[data-person="${CSS.escape(id)}"]`)).find(Boolean)
-   ||(group.parentUnitId?unitElement(group.parentUnitId):null);
   const branchColor=colorForFamily(group.parentIds);
   const shoulderY=parentPoint.y+14;
   if(Math.abs(parentPoint.x-busCenter)>2){
