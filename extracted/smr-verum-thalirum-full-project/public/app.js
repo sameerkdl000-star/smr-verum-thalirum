@@ -245,9 +245,11 @@ function renderTree(){
    const familyIndex=isBushraNazar(salmiParents)?salmiFamily:
     isBushraNazar(nishadParents)?nishadFamily:
     (salmiFamily<999?salmiFamily:nishadFamily);
-   let primary=p,partner=sp;
-   if(sp&&parentIdsOf(sp).length&&!parentIdsOf(p).length){primary=sp;partner=p}
-   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex,fixedFamilyLane:true};
+   // Anchor the married pair under Salmi's recorded parents. The spouse's
+   // separate birth parents must not be treated as a second parent branch.
+   const salmi=byId.get(salmiId),nishad=byId.get(nishadId);
+   const primary=salmi,partner=nishad;
+   const unit={id:primary.id,primary,partner,personIds:ids,familyIndex,fixedFamilyLane:true,anchorPersonId:salmiId};
    units.push(unit);
    ids.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
    continue;
@@ -415,7 +417,8 @@ function renderTree(){
   const laneUnits=units.filter(u=>u.familyIndex===familyIndex),laneIds=new Set(laneUnits.map(u=>u.id));
   const childrenByParent=new Map(),hasLaneParent=new Set();
   for(const childUnit of laneUnits){
-   const parentUnitIds=[...new Set(childUnit.personIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
+   const parentSourceIds=childUnit.anchorPersonId?[childUnit.anchorPersonId]:childUnit.personIds;
+   const parentUnitIds=[...new Set(parentSourceIds.flatMap(id=>parentIdsOf(byId.get(id)||{}).map(pid=>personToUnit.get(pid)?.id).filter(pid=>pid&&pid!==childUnit.id&&laneIds.has(pid))))];
    if(parentUnitIds.length===1){const pid=parentUnitIds[0];if(!childrenByParent.has(pid))childrenByParent.set(pid,[]);childrenByParent.get(pid).push(childUnit);hasLaneParent.add(childUnit.id)}
   }
   // Cluster siblings by their actual parent/sibling links, preserving the
