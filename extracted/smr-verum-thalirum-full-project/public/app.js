@@ -221,6 +221,23 @@ function renderTree(){
  for(const p of people){if(used.has(p.id))continue;const sid=spouseMap.get(p.id),sp=sid?byId.get(sid):null;const ids=sp?[p.id,sp.id]:[p.id];
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
   const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
+  // Special-case only the requested Salmi–Nishad marriage: keep both cards
+  // in their own birth-family lanes and draw a spouse connector between them.
+  const pairNames=[normalizedName(p.name),normalizedName(sp?.name||"")];
+  const isSalmiNishadPair=!!sp&&(
+   (pairNames[0].includes("salmi")&&pairNames[1].includes("nishad"))||
+   (pairNames[1].includes("salmi")&&pairNames[0].includes("nishad"))
+  );
+  if(isCrossMarriage&&isSalmiNishadPair){
+   for(const item of ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))){
+    const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex};
+    units.push(unit);
+    personToUnit.set(item.id,unit);
+    used.add(item.id);
+   }
+   crossMarriageLinks.push(ids);
+   continue;
+  }
   if(isCrossMarriage){
    // Keep the cross-branch couple in a bridge lane between both birth families.
    // Order the cards by their original family lane: left-side family first.
