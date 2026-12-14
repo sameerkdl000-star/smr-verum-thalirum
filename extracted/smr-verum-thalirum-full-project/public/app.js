@@ -222,16 +222,27 @@ function renderTree(){
   const perPersonLineages=ids.map(id=>rootFamilyIndexes(byId.get(id)));
   const isCrossMarriage=!!sp&&perPersonLineages.every(x=>x.length===1)&&new Set(perPersonLineages.map(x=>x[0])).size>1;
   if(isCrossMarriage){
-   // Keep each spouse in their own birth-family lane, directly under their
-   // respective parents. Marriage is represented only by a connector line;
-   // do not combine the cards into a bridge-lane couple unit.
-   for(const item of ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))){
-    const unit={id:item.id,primary:item.person,partner:null,personIds:[item.id],familyIndex:item.familyIndex,crossMarriageMember:true};
-    units.push(unit);
-    personToUnit.set(item.id,unit);
-    used.add(item.id);
-   }
-   crossMarriageLinks.push(ids);
+   // Keep the cross-branch couple in a bridge lane between both birth families.
+   // Order the cards by their original family lane: left-side family first.
+   const ordered=ids.map((id,i)=>({id,person:byId.get(id),familyIndex:perPersonLineages[i][0]??999}))
+    // Keep husband on the left and wife on the right for cross-family marriages.
+    // Use birth-family lane only as a fallback when gender is unknown or equal.
+    .sort((a,b)=>{
+     const ga=a.person?.gender,gb=b.person?.gender;
+     const roleA=ga==="Male"?0:ga==="Female"?1:2;
+     const roleB=gb==="Male"?0:gb==="Female"?1:2;
+     return roleA-roleB||a.familyIndex-b.familyIndex||String(a.id).localeCompare(String(b.id));
+    });
+   const primary=ordered[0].person,partner=ordered[1].person;
+   const pair=ordered.map(x=>x.id);
+   // Put the couple in the midpoint lane between their two birth families.
+   // This leaves each spouse's siblings in their own family lane and prevents
+   // the married pair from being pushed to the far end of the tree.
+   const familyIndex=(ordered[0].familyIndex+ordered[1].familyIndex)/2;
+   const unit={id:primary.id,primary,partner,personIds:pair,familyIndex,crossMarriage:true};
+   units.push(unit);
+   pair.forEach(id=>{personToUnit.set(id,unit);used.add(id)});
+   crossMarriageLinks.push(pair);
    continue;
   }
   ids.forEach(id=>used.add(id));
