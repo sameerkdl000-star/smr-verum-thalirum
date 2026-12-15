@@ -657,7 +657,15 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   if(!parentPoint)continue;
   const topChild=Math.min(...childPoints.map(p=>p.y));
   if(topChild<=parentPoint.y)continue;
-  const branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
+  let branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
+  // Separate only the two requested sibling connector bars so they do not
+  // overlap when the adjacent family branches share the same vertical level.
+  const parentNames=group.parentIds.map(id=>normalizedName(byId.get(id)?.name||""));
+  const isShereefaNizar=parentNames.some(name=>name.includes("shereefa")||name.includes("shareefa")||name.includes("sharifa"))
+   &&parentNames.some(name=>name.includes("nizar"));
+  const isNoushadVaheedha=parentNames.some(name=>name.includes("noushad"))
+   &&parentNames.some(name=>name.includes("vaheedha")||name.includes("vaheeda")||name.includes("wahida"));
+  if(isNoushadVaheedha)branchY=Math.min(topChild-8,branchY+18);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
   const busCenter=(minX+maxX)/2;
   const branchColor=colorForFamily(group.parentIds);
