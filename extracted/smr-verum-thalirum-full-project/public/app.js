@@ -618,6 +618,7 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
    }
   }
  }
+ const occupiedChildBranches=[];
  for(const group of childGroups.values()){
   const childPoints=group.children.map(item=>{
    const el=tree.querySelector('.person[data-person="'+CSS.escape(item.personId)+'"]');
@@ -657,16 +658,17 @@ function drawTreeLinks(generationGroups,personToUnit,byId,crossMarriageLinks=[])
   if(!parentPoint)continue;
   const topChild=Math.min(...childPoints.map(p=>p.y));
   if(topChild<=parentPoint.y)continue;
-  let branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
-  // Separate only the two requested sibling connector bars so they do not
-  // overlap when the adjacent family branches share the same vertical level.
-  const parentNames=group.parentIds.map(id=>normalizedName(byId.get(id)?.name||""));
-  const isShereefaNizar=parentNames.some(name=>name.includes("shereefa")||name.includes("shareefa")||name.includes("sharifa"))
-   &&parentNames.some(name=>name.includes("nizar"));
-  const isNoushadVaheedha=parentNames.some(name=>name.includes("noushad"))
-   &&parentNames.some(name=>name.includes("vaheedha")||name.includes("vaheeda")||name.includes("wahida"));
-  if(isNoushadVaheedha)branchY=Math.min(topChild-8,branchY+18);
   const minX=Math.min(...childPoints.map(p=>p.x)),maxX=Math.max(...childPoints.map(p=>p.x));
+  let branchY=parentPoint.y+Math.max(26,(topChild-parentPoint.y)*.52);
+  // Stagger only child-branch bars whose horizontal spans overlap at nearly
+  // the same height. This prevents adjacent families' connectors merging.
+  for(const occupied of occupiedChildBranches){
+   const overlaps=minX<occupied.maxX-4&&maxX>occupied.minX+4;
+   if(overlaps&&Math.abs(branchY-occupied.y)<18){
+    branchY=Math.min(topChild-8,Math.max(branchY,occupied.y)+18);
+   }
+  }
+  occupiedChildBranches.push({minX,maxX,y:branchY});
   const busCenter=(minX+maxX)/2;
   const branchColor=colorForFamily(group.parentIds);
   const shoulderY=parentPoint.y+14;
