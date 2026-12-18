@@ -1236,7 +1236,7 @@
       var ctx = canvas.getContext('2d');
       if (!ctx) return reject(new Error('Could not initialize greeting card canvas.'));
 
-      var kind = ev.kind || 'celebration';
+      var kind = params.cardKind || ev.kind || 'celebration';
       var palette = getCardPalette(kind, ev.celebrationTheme || ev.theme);
       var grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, palette.bgStart); grad.addColorStop(1, palette.bgEnd);
@@ -1345,7 +1345,7 @@
       ctx.strokeStyle = palette.accent; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
 
       var cleanMsg = String(message || '').trim() || ev.celebrationGreeting || ev.greeting || 'Warm wishes, love, and prayers to our entire family.';
-      var cleanMsgMl = String(params.messageMl || '').trim();
+      var cleanMsgMl = String(params.messageMl || ev.messageMl || '').trim() || (kind === 'birthday' ? 'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ! എല്ലാ നന്മകളും നേരുന്നു.' : kind === 'wedding' ? 'സ്നേഹവും സന്തോഷവും നിറഞ്ഞ വിവാഹ വാർഷികാശംസകൾ!' : '');
       ctx.textAlign = 'center';
       ctx.fillStyle = palette.textPrimary;
       ctx.font = '500 27px "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif';
@@ -1355,8 +1355,8 @@
       if (cleanMsgMl) {
         var mlStartY = startMsgY + msgLines.length * lh + 26;
         ctx.fillStyle = palette.accent;
-        ctx.font = '500 27px "Noto Sans Malayalam", "Manjari", sans-serif';
-        var mlLines = wrapCanvasLines(ctx, cleanMsgMl, boxW - 84, 4);
+        ctx.font = '500 30px "Noto Sans Malayalam", "Manjari", sans-serif';
+        var mlLines = wrapCanvasLines(ctx, cleanMsgMl, boxW - 84, 5);
         mlLines.forEach(function (line, i) { ctx.fillText(line, w / 2, mlStartY + i * 40); });
       }
 
