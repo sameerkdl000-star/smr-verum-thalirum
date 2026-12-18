@@ -581,11 +581,34 @@
       };
     }
     if (videoShBtn && window.FTGreetingCard) {
+      let preparedGreetingVideo = null;
       videoShBtn.onclick = async () => {
-        videoShBtn.disabled = true; videoShBtn.textContent = 'Preparing video…';
-        try { await window.FTGreetingCard.shareVideo(cardParams()); }
-        catch (err) { alert(err.message || 'Could not share music video.'); }
-        finally { videoShBtn.disabled = false; videoShBtn.textContent = '🎬 Share Music Video'; }
+        if (!preparedGreetingVideo) {
+          videoShBtn.disabled = true; videoShBtn.textContent = 'Recording 15 sec…';
+          try {
+            preparedGreetingVideo = await window.FTGreetingCard.prepareVideoForShare(cardParams());
+            videoShBtn.textContent = '👆 Tap again to Share Video';
+          } catch (err) {
+            preparedGreetingVideo = null;
+            alert(err.message || 'Could not prepare music video.');
+            videoShBtn.textContent = '🎬 Share Music Video';
+          } finally { videoShBtn.disabled = false; }
+          return;
+        }
+        // Second, direct tap: invoke Web Share synchronously during this user gesture.
+        try {
+          await window.FTGreetingCard.sharePreparedVideo(preparedGreetingVideo, cardParams());
+          preparedGreetingVideo = null;
+          videoShBtn.textContent = '🎬 Share Music Video';
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            videoShBtn.textContent = '👆 Tap again to Share Video';
+          } else {
+            alert(err.message || 'Could not share music video.');
+            try { window.FTGreetingCard.downloadPreparedVideo(preparedGreetingVideo); preparedGreetingVideo = null; videoShBtn.textContent = '🎬 Share Music Video'; }
+            catch (_) { videoShBtn.textContent = '👆 Tap again to Share Video'; }
+          }
+        }
       };
     }
 
