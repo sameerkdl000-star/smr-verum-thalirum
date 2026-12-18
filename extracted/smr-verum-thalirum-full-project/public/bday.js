@@ -356,7 +356,7 @@
       <div class="bd-wishes-txt"><p class="en">${esc(wishEn)}</p><p class="ml">${esc(wishMl)}</p></div>
       <section class="ft-card-studio">
         <h4>🎴 1080×1350 Greeting Card Studio</h4>
-        ${isCel && e.celebrationId && window.FT_ROLE === 'admin' ? '<div class="ft-wish-photo-editor" style="margin:10px 0;padding:12px;border:1px solid #c99d43;border-radius:12px"><b>🖼️ Wish Photo Edit</b><p style="margin:6px 0;font-size:13px">ഈ ആഘോഷത്തിനുള്ള ചിത്രം Gallery-യിൽ നിന്ന് മാറ്റാം. മാറ്റം ഈ ദിനത്തിന് മാത്രം ബാധകമാണ്.</p><input type="file" id="ftWishPhotoInput" accept="image/*" data-ft-write="1"><button type="button" class="secondary" id="ftWishPhotoReset" data-ft-write="1">↩ പഴയ ചിത്രം തിരികെ</button><small id="ftWishPhotoStatus" role="status"></small></div>' : ''}
+        ${(d.kind === 'birthday' || d.kind === 'wedding') ? `<div class="ft-greeting-card-editor" style="margin:10px 0;padding:12px;border:1px solid #c99d43;border-radius:12px;text-align:left"><b>🎨 Greeting Card Edit · ആശംസാകാർഡ് തിരുത്തുക</b><label style="display:block;margin-top:10px;font-size:13px">Card photo മാത്രം മാറ്റുക · Change card photo only<input type="file" id="ftCardOnlyPhoto" accept="image/*" style="display:block;width:100%;margin-top:5px"></label><small id="ftCardOnlyPhotoStatus" role="status"></small><label style="display:block;margin-top:10px;font-size:13px">English wishes<textarea id="ftCardWishEn" rows="3" maxlength="500" style="display:block;width:100%;box-sizing:border-box;margin-top:4px">${esc(wishEn)}</textarea></label><label style="display:block;margin-top:10px;font-size:13px">മലയാളം ആശംസകൾ<textarea id="ftCardWishMl" rows="3" maxlength="500" style="display:block;width:100%;box-sizing:border-box;margin-top:4px">${esc(wishMl)}</textarea></label></div>` : ''}
         <img id="ftCardPreviewImg" class="ft-card-preview" alt="Greeting Card Preview" style="display:none">
         <div class="ft-card-actions">
           <button type="button" class="secondary" id="ftCardPreviewBtn" data-ft-read="1">🖼️ Preview Card</button>
@@ -506,9 +506,28 @@
     }
 
     // Card Studio wiring
+    // These edits are temporary card-only values; never write to member/profile records.
+    let cardOnlyPhotoData = '';
+    const cardWishEn = stage.querySelector('#ftCardWishEn');
+    const cardWishMl = stage.querySelector('#ftCardWishMl');
+    const cardPhotoInput = stage.querySelector('#ftCardOnlyPhoto');
+    const cardPhotoStatus = stage.querySelector('#ftCardOnlyPhotoStatus');
+    if (cardPhotoInput) cardPhotoInput.onchange = () => {
+      const file = cardPhotoInput.files && cardPhotoInput.files[0];
+      if (!file) return;
+      if (!/^image\\//i.test(file.type)) { if (cardPhotoStatus) cardPhotoStatus.textContent = 'Please choose an image file.'; return; }
+      const reader = new FileReader();
+      reader.onload = () => { cardOnlyPhotoData = String(reader.result || ''); if (cardPhotoStatus) cardPhotoStatus.textContent = 'ഈ Greeting Card-ൽ മാത്രം ചിത്രം മാറ്റി.'; };
+      reader.onerror = () => { if (cardPhotoStatus) cardPhotoStatus.textContent = 'Could not read this image.'; };
+      reader.readAsDataURL(file);
+    };
     const cardParams = () => ({
       event: e,
-      message: (msg && msg.value.trim()) || wishEn || '',
+      cardTitle: d.kind === 'birthday' ? 'HAPPY BIRTHDAY' : d.kind === 'wedding' ? 'HAPPY ANNIVERSARY' : '',
+      cardMember: d.name || '',
+      message: cardWishEn ? cardWishEn.value.trim() : ((msg && msg.value.trim()) || wishEn || ''),
+      messageMl: cardWishMl ? cardWishMl.value.trim() : wishMl || '',
+      photoDataUrl: cardOnlyPhotoData,
       senderName: (nm && nm.value.trim()) || ''
     });
     const pvBtn = stage.querySelector('#ftCardPreviewBtn');
