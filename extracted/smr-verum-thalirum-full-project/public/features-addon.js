@@ -1486,13 +1486,28 @@
       a.href=url; a.download=res.fileName; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){URL.revokeObjectURL(url);},30000); return res;
     },
-    shareVideo: async function(params) {
-      var res=await renderGreetingCardVideo(params), file=new File([res.blob],res.fileName,{type:res.mimeType});
-      if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
-        await navigator.share({title:'SmR Family Greeting',text:params.message || '',files:[file]}); return 'shared';
+    prepareVideoForShare: async function(params) {
+      var res=await renderGreetingCardVideo(params);
+      var file=new File([res.blob],res.fileName,{type:res.mimeType});
+      return {file:file,fileName:res.fileName};
+    },
+    sharePreparedVideo: function(prepared, params) {
+      var file=prepared && prepared.file;
+      if(!file) return Promise.reject(new Error('Please prepare the music video first.'));
+      if(!navigator.share || (navigator.canShare && !navigator.canShare({files:[file]}))) {
+        return Promise.reject(new Error('Video sharing is not supported here. Please use Download Music Video, then share the saved video.'));
       }
-      var url=URL.createObjectURL(res.blob), a=document.createElement('a'); a.href=url; a.download=res.fileName;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},30000); return 'downloaded';
+      // Call navigator.share immediately from the button click, before any await.
+      return navigator.share({title:'SmR Family Greeting',text:(params && params.message) || '',files:[file]});
+    },
+    downloadPreparedVideo: function(prepared) {
+      var file=prepared && prepared.file;
+      if(!file) throw new Error('Please prepare the music video first.');
+      var url=URL.createObjectURL(file), a=document.createElement('a');
+      a.href=url; a.download=prepared.fileName || file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},30000);
+      return 'downloaded';
     },
     downloadPng: async function (params) {
       var res = await renderGreetingCardPng(params);
