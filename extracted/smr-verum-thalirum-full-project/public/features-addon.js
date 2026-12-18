@@ -1449,7 +1449,13 @@
     var canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
     var ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Could not initialize video canvas.');
     ctx.drawImage(image,0,0,1080,1350);
-    var videoStream = canvas.captureStream(24);
+    var videoStream = canvas.captureStream(24), keepDrawing = true, videoRaf = 0;
+    function drawVideoFrame() {
+      if (!keepDrawing) return;
+      ctx.drawImage(image,0,0,1080,1350);
+      videoRaf = requestAnimationFrame(drawVideoFrame);
+    }
+    drawVideoFrame();
     var audioStream = await window.FTMusic.createCaptureStream(musicKind,'greeting-card-video',params.event && (params.event.theme || params.event.celebrationTheme));
     var stream = new MediaStream(videoStream.getVideoTracks().concat(audioStream.getAudioTracks()));
     var mime = '';
@@ -1464,6 +1470,7 @@
     });
     recorder.start(250);
     await new Promise(function(resolve){setTimeout(resolve,15000);});
+    keepDrawing = false; cancelAnimationFrame(videoRaf);
     if (recorder.state !== 'inactive') recorder.stop();
     var blob = await stopped;
     window.FTMusic.stop(); stream.getTracks().forEach(function(t){t.stop();});
