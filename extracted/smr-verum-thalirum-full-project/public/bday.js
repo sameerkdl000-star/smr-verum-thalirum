@@ -399,7 +399,7 @@
      if (wishPhotoInput) wishPhotoInput.addEventListener('change', function () {
        const file = wishPhotoInput.files && wishPhotoInput.files[0];
        if (!file) return;
-       if (!/^image\\//i.test(file.type)) { if (wishPhotoStatus) wishPhotoStatus.textContent = 'Image file മാത്രം തിരഞ്ഞെടുക്കുക.'; return; }
+       if (String(file.type || '').indexOf('image/') !== 0) { if (wishPhotoStatus) wishPhotoStatus.textContent = 'Image file മാത്രം തിരഞ്ഞെടുക്കുക.'; return; }
        if (file.size > 15 * 1024 * 1024) { if (wishPhotoStatus) wishPhotoStatus.textContent = '15 MB-ൽ താഴെയുള്ള ചിത്രം തിരഞ്ഞെടുക്കുക.'; return; }
        const reader = new FileReader();
        reader.onload = function () {
