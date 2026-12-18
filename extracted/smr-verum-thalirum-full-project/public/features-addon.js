@@ -1113,7 +1113,6 @@
     var fb = ctx.createGain(); fb.gain.setValueAtTime(0.2, ctx.currentTime);
     var wet = ctx.createGain(); wet.gain.setValueAtTime(0.22, ctx.currentTime);
     warmth.connect(master); warmth.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master); master.connect(ctx.destination);
-    if (opts.captureDestination) master.connect(opts.captureDestination);
     activeMaster = master; activeNodes = [warmth, delay, fb, wet, master];
     var baseTime = ctx.currentTime + 0.04, scheduled = [];
     spec.notes.forEach(function (n) { scheduleNote(ctx, warmth, n, baseTime, scheduled); });
