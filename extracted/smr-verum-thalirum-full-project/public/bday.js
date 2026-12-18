@@ -300,7 +300,7 @@
         ? `<div class="bd-pair">${d.folks.map((f) => `<div class="bd-frame small"><div class="bd-ring"></div>${face(f, 'bd-photo')}</div>`).join('<span class="bd-heart">♥</span>')}</div>`
         : `<div class="bd-frame"><div class="bd-ring"></div>${face(d.p, 'bd-photo')}<i class="bd-spark s1"></i><i class="bd-spark s2"></i><i class="bd-spark s3"></i></div>`);
 
-    const headingText = isCel ? String(e.shortTitle || e.name || T.title).toUpperCase() : T.title;
+    const headingText = isCel ? String(e.shortTitle || e.name || T.title).toUpperCase() : (d.kind === 'birthday' || d.kind === 'wedding' ? T.title : T.title);
     const subText = soon
       ? ('In ' + e.days + ' day' + (e.days > 1 ? 's' : '') + ' · ' + esc(isCel ? (d.mlTitle || '') : (d.kind === 'birthday' ? 'ജന്മദിനം' : T.sub)))
       : (isCel ? esc(d.mlTitle || T.sub) : T.sub);
@@ -510,6 +510,11 @@
     let cardOnlyPhotoData = '';
     const cardWishEn = stage.querySelector('#ftCardWishEn');
     const cardWishMl = stage.querySelector('#ftCardWishMl');
+    const generatedWishEn = stage.querySelector('.bd-wishes-txt .en');
+    const generatedWishMl = stage.querySelector('.bd-wishes-txt .ml');
+    // Keep the generated greeting text above the editor in sync while typing.
+    if (cardWishEn && generatedWishEn) cardWishEn.oninput = () => { generatedWishEn.textContent = cardWishEn.value; };
+    if (cardWishMl && generatedWishMl) cardWishMl.oninput = () => { generatedWishMl.textContent = cardWishMl.value; };
     const cardPhotoInput = stage.querySelector('#ftCardOnlyPhoto');
     const cardPhotoStatus = stage.querySelector('#ftCardOnlyPhotoStatus');
     if (cardPhotoInput) cardPhotoInput.onchange = () => {
@@ -522,11 +527,12 @@
       reader.readAsDataURL(file);
     };
     const cardParams = () => ({
-      event: e,
-      cardTitle: d.kind === 'birthday' ? 'HAPPY BIRTHDAY' : d.kind === 'wedding' ? 'HAPPY ANNIVERSARY' : '',
+      event: Object.assign({}, e, { kind: d.kind, name: d.name, member: d.name }),
+      cardKind: d.kind,
+      cardTitle: d.kind === 'birthday' ? 'HAPPY BIRTHDAY' : d.kind === 'wedding' ? 'HAPPY ANNIVERSARY' : T.title,
       cardMember: d.name || '',
       message: cardWishEn ? cardWishEn.value.trim() : ((msg && msg.value.trim()) || wishEn || ''),
-      messageMl: cardWishMl ? cardWishMl.value.trim() : wishMl || '',
+      messageMl: cardWishMl ? cardWishMl.value.trim() : (wishMl || T.ml[0] || ''),
       photoDataUrl: cardOnlyPhotoData,
       senderName: (nm && nm.value.trim()) || ''
     });
