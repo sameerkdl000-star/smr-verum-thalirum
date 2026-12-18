@@ -1138,19 +1138,6 @@
     resolveCelebrationTuneFromTheme: resolveCelebrationTuneFromTheme,
     play: playMusic,
     stop: stopMusic,
-    createCaptureStream: async function (kind, eventId, theme) {
-      var ctx = getAudioCtx();
-      if (!ctx || !ctx.createMediaStreamDestination) throw new Error('Audio recording is not supported in this browser.');
-      if (ctx.state === 'suspended') await ctx.resume();
-      var destination = ctx.createMediaStreamDestination();
-      var state = musicState;
-      var opts = { forceEnable: true, loop: true, celebrationTheme: theme || '', captureDestination: destination };
-      if (kind === 'birthday') opts.tuneId = state.birthdayTuneId;
-      else opts.celebrationTuneId = state.celebrationTuneId;
-      var ok = await playMusic(kind, eventId || 'greeting-card-video', opts);
-      if (!ok) { destination.stream.getTracks().forEach(function(t){t.stop();}); throw new Error('Could not start the selected melody.'); }
-      return destination.stream;
-    },
     getState: function () { return Object.assign({}, musicState, { playing: musicState.playingId !== null }); },
     setEnabled: function (en) {
       musicState.enabled = !!en;
@@ -1439,76 +1426,9 @@
     });
   }
 
-  async function renderGreetingCardVideo(params) {
-    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('Video recording is not supported in this browser. Please use a recent Chrome browser.');
-    if (!window.FTMusic || !window.FTMusic.createCaptureStream) throw new Error('Music recording is unavailable.');
-    var musicKind = (params.event && params.event.kind === 'celebration') ? 'celebration' : 'birthday';
-    var imageResult = await renderGreetingCardPng(params);
-    var image = new Image(); image.src = imageResult.dataUrl;
-    await new Promise(function(resolve,reject){ image.onload=resolve; image.onerror=function(){reject(new Error('Could not prepare the greeting card image.'));}; });
-    var canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
-    var ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Could not initialize video canvas.');
-    ctx.drawImage(image,0,0,1080,1350);
-    var videoStream = canvas.captureStream(24), keepDrawing = true, videoRaf = 0;
-    function drawVideoFrame() {
-      if (!keepDrawing) return;
-      ctx.drawImage(image,0,0,1080,1350);
-      videoRaf = requestAnimationFrame(drawVideoFrame);
-    }
-    drawVideoFrame();
-    var audioStream = await window.FTMusic.createCaptureStream(musicKind,'greeting-card-video',params.event && (params.event.theme || params.event.celebrationTheme));
-    var stream = new MediaStream(videoStream.getVideoTracks().concat(audioStream.getAudioTracks()));
-    var mime = '';
-    var candidates = ['video/mp4;codecs=h264,aac','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-    for (var i=0;i<candidates.length;i++) if (MediaRecorder.isTypeSupported(candidates[i])) { mime=candidates[i]; break; }
-    if (!mime) { stream.getTracks().forEach(function(t){t.stop();}); window.FTMusic.stop(); throw new Error('This browser does not support an exportable video format.'); }
-    var recorder = new MediaRecorder(stream,{mimeType:mime}), chunks=[];
-    var stopped = new Promise(function(resolve,reject){
-      recorder.ondataavailable=function(e){if(e.data && e.data.size)chunks.push(e.data);};
-      recorder.onerror=function(){reject(new Error('Video recording failed.'));};
-      recorder.onstop=function(){resolve(new Blob(chunks,{type:mime}));};
-    });
-    recorder.start(250);
-    await new Promise(function(resolve){setTimeout(resolve,15000);});
-    keepDrawing = false; cancelAnimationFrame(videoRaf);
-    if (recorder.state !== 'inactive') recorder.stop();
-    var blob = await stopped;
-    window.FTMusic.stop(); stream.getTracks().forEach(function(t){t.stop();});
-    if (!blob.size) throw new Error('The video file is empty.');
-    var ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
-    return {blob:blob,fileName:imageResult.fileName.replace(/-card\.png$/,'-music-card.'+ext),mimeType:mime};
-  }
 
   window.FTGreetingCard = {
     renderPng: renderGreetingCardPng,
-    downloadVideo: async function(params) {
-      var res=await renderGreetingCardVideo(params), url=URL.createObjectURL(res.blob), a=document.createElement('a');
-      a.href=url; a.download=res.fileName; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){URL.revokeObjectURL(url);},30000); return res;
-    },
-    prepareVideoForShare: async function(params) {
-      var res=await renderGreetingCardVideo(params);
-      var file=new File([res.blob],res.fileName,{type:res.mimeType});
-      return {file:file,fileName:res.fileName};
-    },
-    sharePreparedVideo: function(prepared, params) {
-      var file=prepared && prepared.file;
-      if(!file) return Promise.reject(new Error('Please prepare the music video first.'));
-      if(!navigator.share || (navigator.canShare && !navigator.canShare({files:[file]}))) {
-        return Promise.reject(new Error('Video sharing is not supported here. Please use Download Music Video, then share the saved video.'));
-      }
-      // Call navigator.share immediately from the button click, before any await.
-      return navigator.share({title:'SmR Family Greeting',text:(params && params.message) || '',files:[file]});
-    },
-    downloadPreparedVideo: function(prepared) {
-      var file=prepared && prepared.file;
-      if(!file) throw new Error('Please prepare the music video first.');
-      var url=URL.createObjectURL(file), a=document.createElement('a');
-      a.href=url; a.download=prepared.fileName || file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){URL.revokeObjectURL(url);},30000);
-      return 'downloaded';
-    },
     downloadPng: async function (params) {
       var res = await renderGreetingCardPng(params);
       var url = URL.createObjectURL(res.blob);
