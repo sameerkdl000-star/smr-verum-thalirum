@@ -362,8 +362,6 @@
           <button type="button" class="secondary" id="ftCardPreviewBtn" data-ft-read="1">🖼️ Preview Card</button>
           <button type="button" class="gold" id="ftCardDownloadBtn" data-ft-read="1">⬇ Download PNG</button>
           <button type="button" class="secondary" id="ftCardShareBtn" data-ft-read="1">↗ Share Card</button>
-          <button type="button" class="gold" id="ftCardVideoDownloadBtn" data-ft-read="1">🎵 Download Music Video</button>
-          <button type="button" class="secondary" id="ftCardVideoShareBtn" data-ft-read="1">🎬 Share Music Video</button>
         </div>
       </section>
       <section class="bd-fam" ${isMemorial ? 'style="display:none"' : ''}><h3>Made special by family</h3><div class="bd-wlist">${ws.length ? ws.map(wishCard).join('') : '<p class="bd-empty">Be the first to send a wish.</p>'}</div>
@@ -541,8 +539,6 @@
     const pvBtn = stage.querySelector('#ftCardPreviewBtn');
     const dlBtn = stage.querySelector('#ftCardDownloadBtn');
     const shBtn = stage.querySelector('#ftCardShareBtn');
-    const videoDlBtn = stage.querySelector('#ftCardVideoDownloadBtn');
-    const videoShBtn = stage.querySelector('#ftCardVideoShareBtn');
     const pvImg = stage.querySelector('#ftCardPreviewImg');
     if (pvBtn && window.FTGreetingCard) {
       pvBtn.onclick = async () => {
@@ -570,45 +566,6 @@
         try { await window.FTGreetingCard.sharePng(cardParams()); }
         catch (err) { alert(err.message || 'Could not share card.'); }
         finally { shBtn.disabled = false; shBtn.textContent = '↗ Share Card'; }
-      };
-    }
-    if (videoDlBtn && window.FTGreetingCard) {
-      videoDlBtn.onclick = async () => {
-        videoDlBtn.disabled = true; videoDlBtn.textContent = 'Recording 15 sec…';
-        try { await window.FTGreetingCard.downloadVideo(cardParams()); }
-        catch (err) { alert(err.message || 'Could not create music video.'); }
-        finally { videoDlBtn.disabled = false; videoDlBtn.textContent = '🎵 Download Music Video'; }
-      };
-    }
-    if (videoShBtn && window.FTGreetingCard) {
-      let preparedGreetingVideo = null;
-      videoShBtn.onclick = async () => {
-        if (!preparedGreetingVideo) {
-          videoShBtn.disabled = true; videoShBtn.textContent = 'Recording 15 sec…';
-          try {
-            preparedGreetingVideo = await window.FTGreetingCard.prepareVideoForShare(cardParams());
-            videoShBtn.textContent = '👆 Tap again to Share Video';
-          } catch (err) {
-            preparedGreetingVideo = null;
-            alert(err.message || 'Could not prepare music video.');
-            videoShBtn.textContent = '🎬 Share Music Video';
-          } finally { videoShBtn.disabled = false; }
-          return;
-        }
-        // Second, direct tap: invoke Web Share synchronously during this user gesture.
-        try {
-          await window.FTGreetingCard.sharePreparedVideo(preparedGreetingVideo, cardParams());
-          preparedGreetingVideo = null;
-          videoShBtn.textContent = '🎬 Share Music Video';
-        } catch (err) {
-          if (err && err.name === 'AbortError') {
-            videoShBtn.textContent = '👆 Tap again to Share Video';
-          } else {
-            alert(err.message || 'Could not share music video.');
-            try { window.FTGreetingCard.downloadPreparedVideo(preparedGreetingVideo); preparedGreetingVideo = null; videoShBtn.textContent = '🎬 Share Music Video'; }
-            catch (_) { videoShBtn.textContent = '👆 Tap again to Share Video'; }
-          }
-        }
       };
     }
 
