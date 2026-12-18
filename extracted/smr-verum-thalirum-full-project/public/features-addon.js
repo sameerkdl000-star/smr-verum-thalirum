@@ -1314,7 +1314,7 @@
       ctx.font = '600 24px "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif';
       ctx.fillText(subDateText, w / 2, 420);
 
-      var mainTitle = ev.name || 'Family Celebration';
+      var mainTitle = params.cardTitle || (kind === 'birthday' ? 'HAPPY BIRTHDAY' : (kind === 'wedding' || kind === 'engagement') ? 'HAPPY ANNIVERSARY' : (ev.name || 'Family Celebration'));
       ctx.fillStyle = palette.textPrimary;
       ctx.font = '700 54px Georgia, "Noto Sans Malayalam", serif';
       var titleLines = wrapCanvasLines(ctx, mainTitle, w - 160, 2);
@@ -1327,10 +1327,11 @@
         ctx.fillText(ev.mlTitle, w / 2, cursorY + 8);
         cursorY += 56;
       }
-      if (kind !== 'celebration' && ev.member) {
+      var displayMember = params.cardMember || ev.member || '';
+      if (kind !== 'celebration' && displayMember) {
         ctx.fillStyle = palette.textMuted;
         ctx.font = '600 30px "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif';
-        ctx.fillText(ev.member, w / 2, cursorY + 6);
+        ctx.fillText(displayMember, w / 2, cursorY + 6);
         cursorY += 46;
       }
 
@@ -1344,11 +1345,20 @@
       ctx.strokeStyle = palette.accent; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
 
       var cleanMsg = String(message || '').trim() || ev.celebrationGreeting || ev.greeting || 'Warm wishes, love, and prayers to our entire family.';
+      var cleanMsgMl = String(params.messageMl || '').trim();
+      ctx.textAlign = 'center';
       ctx.fillStyle = palette.textPrimary;
-      ctx.font = '500 30px "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif';
-      var msgLines = wrapCanvasLines(ctx, cleanMsg, boxW - 84, 7);
-      var lh = 46, startMsgY = boxY + Math.max(66, (boxH - msgLines.length * lh) / 2 + 30);
+      ctx.font = '500 27px "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif';
+      var msgLines = wrapCanvasLines(ctx, cleanMsg, boxW - 84, cleanMsgMl ? 4 : 7);
+      var lh = 40, startMsgY = boxY + 66;
       msgLines.forEach(function (line, i) { ctx.fillText(line, w / 2, startMsgY + i * lh); });
+      if (cleanMsgMl) {
+        var mlStartY = startMsgY + msgLines.length * lh + 26;
+        ctx.fillStyle = palette.accent;
+        ctx.font = '500 27px "Noto Sans Malayalam", "Manjari", sans-serif';
+        var mlLines = wrapCanvasLines(ctx, cleanMsgMl, boxW - 84, 4);
+        mlLines.forEach(function (line, i) { ctx.fillText(line, w / 2, mlStartY + i * 40); });
+      }
 
       var footerY = 1140, cleanSender = String(senderName || '').trim();
       if (cleanSender) {
@@ -1365,11 +1375,13 @@
       ctx.fillText('ഒരു വേരിൽ നിന്ന് പടർന്ന സ്നേഹത്തിന്റെ അനേകം ശാഖകൾ', w / 2, 1265);
       ctx.globalAlpha = 1;
 
-      var slug = (mainTitle + '-' + (ev.member || 'family')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+      var slug = (mainTitle + '-' + (params.cardMember || ev.member || 'family')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
       var fileName = (slug || 'family-greeting') + '-card.png';
       // Include actual member portrait(s) in family-event greeting cards.
       var portraits = Array.isArray(ev.folks) ? ev.folks.filter(function (p) { return p && p.photo; }).slice(0, 2) : [];
       var eventPhotoUrl = (kind === 'celebration' || kind === 'custom') ? (ev.imageUrl || (window.FTEventArtwork && window.FTEventArtwork.imageFor(ev)) || '') : '';
+      var cardPhotoUrl = String(params.photoDataUrl || '');
+      var cardPhotoJob = cardPhotoUrl ? new Promise(function(done){var im=new Image();im.onload=function(){done(im);};im.onerror=function(){done(null);};im.src=cardPhotoUrl;}) : Promise.resolve(null);
       var photoJobs = portraits.map(function (p) {
         return new Promise(function (done) {
           var im = new Image();
@@ -1380,9 +1392,10 @@
         });
       });
       var eventPhotoJob = eventPhotoUrl ? new Promise(function(done){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){done(im);};im.onerror=function(){done(null);};im.src=eventPhotoUrl;}) : Promise.resolve(null);
-      Promise.all([Promise.all(photoJobs),eventPhotoJob]).then(function (parts) {
-        var loaded=parts[0], eventPhoto=parts[1];
+      Promise.all([Promise.all(photoJobs),eventPhotoJob,cardPhotoJob]).then(function (parts) {
+        var loaded=parts[0], eventPhoto=parts[1], cardPhoto=parts[2];
         var pics = loaded.filter(Boolean);
+        if(cardPhoto){eventPhoto=cardPhoto;}
         if(eventPhoto){ctx.save();ctx.beginPath();ctx.arc(w/2,medY,82,0,Math.PI*2);ctx.clip();var hs=Math.max(164/eventPhoto.width,164/eventPhoto.height),hw=eventPhoto.width*hs,hh=eventPhoto.height*hs;ctx.drawImage(eventPhoto,w/2-hw/2,medY-hh/2,hw,hh);ctx.restore();ctx.save();ctx.strokeStyle=palette.accent;ctx.lineWidth=8;ctx.beginPath();ctx.arc(w/2,medY,87,0,Math.PI*2);ctx.stroke();ctx.restore();}
         function drawPortrait(im, x, y, radius) {
           ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip();
