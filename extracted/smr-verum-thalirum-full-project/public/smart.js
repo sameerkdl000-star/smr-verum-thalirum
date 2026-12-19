@@ -714,7 +714,7 @@
       field.dataset.titleCaseBound = '1';
       field.addEventListener('input', () => {
         const start = field.selectionStart, end = field.selectionEnd, before = field.value;
-        const after = String(before).replace(/\\p{L}[\\p{L}\\p{M}]*/gu, word => {
+        const after = String(before).replace(/\p{L}[\p{L}\p{M}]*/gu, word => {
           const chars = Array.from(word);
           return chars.length ? chars[0].toLocaleUpperCase() + chars.slice(1).join('').toLocaleLowerCase() : word;
         });
