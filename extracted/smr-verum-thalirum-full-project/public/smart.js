@@ -850,7 +850,7 @@
       const addrFields = Object.assign({}, parts, { address: addrText });
       const phoneValue = (id) => {
         const value = $(id).value.trim();
-        return /^\\+\\d{1,4}\\s*$/.test(value) ? '' : value;
+        return /^\+\d{1,4}\s*$/.test(value) ? '' : value;
       };
       const contact = Object.assign({
         mobile: phoneValue('smMobile'),
