@@ -848,10 +848,14 @@
       const composed = window.FTAddresses ? window.FTAddresses.composeFullAddress(parts) : '';
       const addrText = ($('smAddr') && $('smAddr').value.trim()) || composed;
       const addrFields = Object.assign({}, parts, { address: addrText });
+      const phoneValue = (id) => {
+        const value = $(id).value.trim();
+        return /^\\+\\d{1,4}\\s*$/.test(value) ? '' : value;
+      };
       const contact = Object.assign({
-        mobile: $('smMobile').value.trim(),
-        mobile2: $('smMobile2').value.trim(),
-        whatsapp: $('smWa').value.trim(),
+        mobile: phoneValue('smMobile'),
+        mobile2: phoneValue('smMobile2'),
+        whatsapp: phoneValue('smWa'),
         email: $('smEmail').value.trim(),
         facebook: $('smFb').value.trim(),
         instagram: $('smIg').value.trim(),
