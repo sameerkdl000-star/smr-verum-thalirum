@@ -282,6 +282,7 @@
     const T = TXT[d.kind] || TXT.birthday;
     const isCel = d.kind === 'celebration';
     const isMemorial = d.kind === 'death' || d.kind === 'memorial';
+    root.classList.toggle('bd-memorial', isMemorial);
 
     if (isCel && d.theme) root.setAttribute('data-theme-cel', d.theme);
     else root.removeAttribute('data-theme-cel');
@@ -424,9 +425,13 @@
       if (!root || root.classList.contains('revealed') || !root.isConnected) return;
       root.classList.add('revealed');
       root.classList.remove('lit');
-      fireworks();
-      confetti(70);
-      setTimeout(() => confetti(40), 1400);
+      if (!isMemorial) {
+        fireworks();
+        confetti(70);
+        setTimeout(() => confetti(40), 1400);
+      } else {
+        root.classList.add('bd-memorial-revealed');
+      }
     };
     const light = () => { if (root) root.classList.add('lit'); };
     timers.push(setTimeout(light, soon ? 99999 : 1500));
@@ -596,7 +601,7 @@
     if (root || !events || !events.length) return;
     list = events.slice(); idx = Math.max(0, i || 0); parts = [];
     root = document.createElement('div'); root.id = 'bdayPage'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-    root.innerHTML = `<div class="bd-bg"></div><div class="bd-stars">${stars()}</div><div class="bd-balloons">${balloons()}</div><canvas class="bd-cv"></canvas>
+    root.innerHTML = `<div class="bd-bg"></div><div class="bd-stars">${stars()}</div><div class="bd-balloons">${balloons()}</div><div class="bd-memorial-petals" aria-hidden="true">${Array.from({length: 14}, (_, i) => `<i style="--x:${(i * 37) % 100}%;--delay:${(i * .73).toFixed(2)}s;--duration:${(12 + (i % 5) * 2)}s;--drift:${((i % 2 ? 1 : -1) * (12 + (i % 4) * 7))}px"></i>`).join('')}</div><canvas class="bd-cv"></canvas>
       <button type="button" class="bd-back"><b>←</b> Back to Family Tree</button><button type="button" class="bd-music" aria-pressed="false"><b>🔇</b><span>Music off</span></button><div class="bd-scroll"></div>`;
     document.body.appendChild(root); document.body.classList.add('bd-open');
     root.querySelector('.bd-back').onclick = () => close();
