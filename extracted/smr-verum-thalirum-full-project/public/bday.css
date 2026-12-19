@@ -97,3 +97,17 @@ body.bd-open{overflow:hidden}
   -webkit-background-clip:text!important;
   background-clip:text!important;
 }
+
+
+/* Respectful memorial animation: no balloons, fireworks or confetti. */
+#bdayPage.bd-memorial .bd-balloons{display:none!important}
+#bdayPage.bd-memorial .bd-stars .bd-st{background:#fff3df;box-shadow:0 0 5px 1px rgba(255,235,205,.38);animation-duration:5s}
+#bdayPage.bd-memorial .bd-bg{background:radial-gradient(110% 70% at 50% 0%,#485047 0%,#202d29 46%,#101b19 100%)}
+#bdayPage.bd-memorial .bd-bg:after{background:radial-gradient(circle,rgba(255,226,176,.17),transparent 64%)}
+.bd-memorial-petals{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;display:none}
+#bdayPage.bd-memorial .bd-memorial-petals{display:block}
+.bd-memorial-petals i{position:absolute;left:var(--x);bottom:-24px;width:7px;height:11px;border-radius:90% 10% 90% 10%;background:linear-gradient(135deg,#fff8e8,#d9c9a7);opacity:0;filter:drop-shadow(0 0 4px rgba(255,239,210,.35));animation:bdMemorialDrift var(--duration) linear var(--delay) infinite}
+@keyframes bdMemorialDrift{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}12%{opacity:.48}80%{opacity:.34}100%{transform:translate3d(var(--drift),-110vh,0) rotate(210deg);opacity:0}}
+#bdayPage.bd-memorial .bd-cakebox{filter:drop-shadow(0 0 20px rgba(255,226,176,.18))}
+#bdayPage.bd-memorial .bd-main .bd-name{text-shadow:0 0 14px rgba(255,226,176,.22)}
+#bdayPage.bd-memorial .bd-ring{background:conic-gradient(from 0deg,#f5ead5,#b9aa8f,#eee0c5,#8e846f,#f5ead5);box-shadow:0 0 18px rgba(230,215,185,.22)}
