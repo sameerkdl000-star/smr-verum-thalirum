@@ -112,13 +112,17 @@ function start(){
  }
  #upcomingEventList .event-feature-card button:hover{background:#246347!important}
  `;document.head.appendChild(style);
+ function filteredEvents(list){
+  return list.filter(e=>category==="all"||cat(e)===category);
+ }
  function update(){
   const list=events(),sel=controls.querySelector("select"),cats=["Family","Festival","Sports","India","Kerala","International","Awareness","Islamic","Other"];
   list.forEach(e=>{const c=cat(e);if(!cats.includes(c))cats.push(c)});
   const prev=category;
   sel.innerHTML='<option value="all">All categories / എല്ലാ വിഭാഗങ്ങളും</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
   category=cats.includes(prev)||prev==="all"?prev:"all";sel.value=category;
-  const cards=[...host.querySelectorAll(".event-feature-card")];
+  const filtered=filteredEvents(list);
+  const cards=[...host.children].filter(card=>card.classList&&card.classList.contains("event-feature-card"));
   cards.forEach((card,i)=>{
    const e=list[i]; if(!e)return;
    const folks=Array.isArray(e.folks)?e.folks.filter(p=>p&&p.photo).slice(0,2):[];
@@ -127,12 +131,12 @@ function start(){
     if(!face){face=document.createElement("div");face.className="ft-event-profile-faces";card.insertBefore(face,card.firstChild);}
     face.innerHTML=folks.map(p=>'<img src="'+esc(p.photo)+'" alt="'+esc(p.name||"Family member")+'" title="'+esc(p.name||"")+'">').join("");
    } else if(face) face.remove();
+   card.hidden=!filtered.includes(e);
   });
-  cards.forEach((card,i)=>{const e=list[i];card.hidden=!!(category!=="all"&&e&&cat(e)!==category)});
   controls.querySelector("#ftEventList").classList.toggle("active",mode==="list");
   controls.querySelector("#ftEventCalendar").classList.toggle("active",mode==="calendar");
   host.hidden=mode==="calendar";panel.hidden=mode!=="calendar";
-  if(mode==="calendar")draw(list.filter(e=>category==="all"||cat(e)===category));
+  if(mode==="calendar")draw(filtered);
  }
  function draw(list){
   const by={};list.forEach(e=>{const k=key(e.date);if(k)(by[k]||(by[k]=[])).push(e)});
@@ -151,7 +155,7 @@ function start(){
   }).join(""):'<p class="hint">ഈ തീയതിയിൽ event ഇല്ല. ● അടയാളമുള്ള തീയതി തിരഞ്ഞെടുക്കുക.</p>';
   html+='</div>';panel.innerHTML=html;
  }
- controls.querySelector("#ftEventCategory").addEventListener("change",e=>{category=e.target.value;update()});
+ controls.querySelector("#ftEventCategory").addEventListener("change",e=>{category=e.target.value;selected="";update()});
  controls.querySelector("#ftEventList").onclick=()=>{mode="list";update()};
  controls.querySelector("#ftEventCalendar").onclick=()=>{mode="calendar";selected="";update()};
  panel.addEventListener("click",e=>{const cb=e.target.closest("[data-celebrate-id]");if(cb){const evs=events();const ix=evs.findIndex(x=>String(x.id||"")===cb.dataset.celebrateId);if(ix>=0&&window.FTCelebrate)window.FTCelebrate.open(evs,ix);return;}if(e.target.closest("[data-prev]")){month=new Date(month.getFullYear(),month.getMonth()-1,1);selected="";update()}else if(e.target.closest("[data-next]")){month=new Date(month.getFullYear(),month.getMonth()+1,1);selected="";update()}else{const b=e.target.closest("[data-date]");if(b){selected=b.dataset.date;update()}}});
