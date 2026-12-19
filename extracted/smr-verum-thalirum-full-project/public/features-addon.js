@@ -19,24 +19,22 @@
      ========================================================================== */
   function composeFullAddress(parts) {
     if (!parts || typeof parts !== 'object') return '';
-    var place = String(parts.place || '').trim();
     var postOffice = String(parts.postOffice || '').trim();
     var houseName = String(parts.houseName || '').trim();
     var street = String(parts.street || '').trim();
     var landmark = String(parts.landmark || '').trim();
-    var city = String(parts.city || '').trim();
+    var city = String(parts.city || parts.place || '').trim();
     var district = String(parts.district || '').trim();
     var state = String(parts.state || '').trim();
     var pincode = String(parts.pincode || '').trim();
     var country = String(parts.country || '').trim();
 
     var segments = [];
-    if (place) segments.push(place);
-    if (postOffice && postOffice.toLowerCase() !== place.toLowerCase()) segments.push(postOffice);
     if (houseName) segments.push(houseName);
     if (street && street.toLowerCase() !== houseName.toLowerCase()) segments.push(street);
     if (landmark) segments.push('Near ' + landmark.replace(/^near\s+/i, ''));
     if (city && !segments.some(function (s) { return s.toLowerCase() === city.toLowerCase(); })) segments.push(city);
+    if (postOffice && postOffice.toLowerCase() !== city.toLowerCase()) segments.push(postOffice);
     if (district && district.toLowerCase() !== city.toLowerCase()) segments.push(district);
     if (state && pincode) segments.push(state + ' - ' + pincode);
     else if (state) segments.push(state);
