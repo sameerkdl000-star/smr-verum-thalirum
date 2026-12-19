@@ -657,6 +657,58 @@
     }
   }
 
+  let postOfficeLookupSequence = 0;
+  async function lookupPostOfficeFromPinOrPlace(place, pincode, mapPostOffice) {
+    const seq = ++postOfficeLookupSequence;
+    const pin = String(pincode || '').replace(/\D/g, '');
+    const query = String(place || '').trim();
+    if (!/^\d{6}$/.test(pin) && query.length < 2) return;
+    const input = $('smPostOffice'), pinInput = $('smPincode');
+    if (!input) return;
+    const canReplace = !input.value.trim() || input.dataset.autoFilled === '1';
+    let list = $('smPostOfficeOptions');
+    if (!list) {
+      list = document.createElement('datalist');
+      list.id = 'smPostOfficeOptions';
+      input.insertAdjacentElement('afterend', list);
+      input.setAttribute('list', list.id);
+    }
+    try {
+      const endpoint = /^\d{6}$/.test(pin)
+        ? 'https://api.postalpincode.in/pincode/' + pin
+        : 'https://api.postalpincode.in/postoffice/' + encodeURIComponent(query);
+      const response = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+      if (!response.ok) throw new Error('PIN lookup HTTP ' + response.status);
+      const payload = await response.json();
+      if (seq !== postOfficeLookupSequence) return;
+      const result = Array.isArray(payload) ? payload[0] : payload;
+      const offices = result && String(result.Status || '').toLowerCase() === 'success' && Array.isArray(result.PostOffice) ? result.PostOffice : [];
+      if (!offices.length) return;
+      const clean = value => String(value || '').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const target = clean(mapPostOffice || query);
+      const exactName = offices.filter(o => clean(o.Name) === target);
+      const exactArea = offices.filter(o => [o.Block, o.Taluk, o.Name].some(v => clean(v) === target));
+      const chosen = exactName.length === 1 ? exactName[0] : exactArea.length === 1 ? exactArea[0] : offices.length === 1 ? offices[0] : null;
+      list.innerHTML = offices.slice(0, 60).map(o => '<option value="' + esc(o.Name || '') + '"></option>').join('');
+      if (canReplace && chosen && chosen.Name) {
+        input.value = chosen.Name;
+        input.dataset.autoFilled = '1';
+      } else if (canReplace && mapPostOffice) {
+        input.value = mapPostOffice;
+        input.dataset.autoFilled = '1';
+      }
+      const pins = [...new Set(offices.map(o => String(o.Pincode || pin || '').trim()).filter(Boolean))];
+      if (pinInput && pins.length === 1 && !pinInput.value.trim()) pinInput.value = pins[0];
+      const districts = [...new Set(offices.map(o => String(o.District || '').trim()).filter(Boolean))];
+      const states = [...new Set(offices.map(o => String(o.State || '').trim()).filter(Boolean))];
+      if (districts.length === 1 && $('smDistrict') && !$('smDistrict').value.trim()) $('smDistrict').value = districts[0];
+      if (states.length === 1 && $('smState') && !$('smState').value.trim()) $('smState').value = states[0];
+      if (window.FTAddresses && $('smAddr')) $('smAddr').value = window.FTAddresses.composeFullAddress(readFormAddressParts());
+    } catch (error) {
+      console.warn('India Post Office lookup unavailable:', error.message);
+    }
+  }
+
   function injectFormFields() {
     const grid = document.querySelector('#memberForm .formgrid'); if (!grid || $('smExtra')) return;
     const notes = $('notes').closest('.field');
@@ -679,7 +731,7 @@
           <div class="field"><label>Street / Road / Locality</label><input id="smStreet" maxlength="140" placeholder="Street, Ward or Locality"></div>
           <div class="field"><label>Landmark</label><input id="smLandmark" maxlength="120" placeholder="Near Temple / Mosque / Junction"></div>
           <div class="field"><label>City / Town / Village</label><input id="smCity" maxlength="140" placeholder="Type place, town or village"></div>
-          <div class="field"><label>Post Office</label><input id="smPostOffice" maxlength="120" placeholder="Post Office (auto-filled; editable)"></div>
+          <div class="field"><label>Post Office</label><input id="smPostOffice" list="smPostOfficeOptions" maxlength="120" placeholder="Post Office (auto-filled; editable)"><datalist id="smPostOfficeOptions"></datalist></div>
           <div class="field"><label>District</label><input id="smDistrict" list="smDistrictOptions" maxlength="100" placeholder="District"><datalist id="smDistrictOptions"><option value="Alappuzha"><option value="Ernakulam"><option value="Idukki"><option value="Kannur"><option value="Kasaragod"><option value="Kollam"><option value="Kottayam"><option value="Kozhikode"><option value="Malappuram"><option value="Palakkad"><option value="Pathanamthitta"><option value="Thiruvananthapuram"><option value="Thrissur"><option value="Wayanad"></datalist></div>
           <div class="field"><label>State</label><input id="smState" list="smStateOptions" maxlength="100" placeholder="State / Province"><datalist id="smStateOptions"><option value="Andhra Pradesh"><option value="Arunachal Pradesh"><option value="Assam"><option value="Bihar"><option value="Chhattisgarh"><option value="Goa"><option value="Gujarat"><option value="Haryana"><option value="Himachal Pradesh"><option value="Jharkhand"><option value="Karnataka"><option value="Kerala"><option value="Madhya Pradesh"><option value="Maharashtra"><option value="Manipur"><option value="Meghalaya"><option value="Mizoram"><option value="Nagaland"><option value="Odisha"><option value="Punjab"><option value="Rajasthan"><option value="Sikkim"><option value="Tamil Nadu"><option value="Telangana"><option value="Tripura"><option value="Uttar Pradesh"><option value="Uttarakhand"><option value="West Bengal"><option value="Andaman and Nicobar Islands"><option value="Chandigarh"><option value="Dadra and Nagar Haveli and Daman and Diu"><option value="Delhi"><option value="Jammu and Kashmir"><option value="Ladakh"><option value="Lakshadweep"><option value="Puducherry"></datalist></div>
           <div class="field"><label>Pincode / ZIP</label><input id="smPincode" maxlength="20" placeholder="682001"></div>
@@ -692,16 +744,29 @@
     grid.insertBefore(html, notes);
 
     if (!$('smCountry').value.trim()) $('smCountry').value = 'India';
+    $('smPostOffice').dataset.autoFilled = '';
+    const postOfficeList = $('smPostOfficeOptions'); if (postOfficeList) postOfficeList.innerHTML = '';
+    if (!$('smPostOffice').dataset.manualLookupBound) {
+      $('smPostOffice').dataset.manualLookupBound = '1';
+      $('smPostOffice').addEventListener('input', () => { $('smPostOffice').dataset.autoFilled = ''; });
+      $('smPincode').addEventListener('change', () => {
+        lookupPostOfficeFromPinOrPlace($('smCity').value, $('smPincode').value, '');
+      });
+    }
     ['smMobile','smMobile2','smWa'].forEach((id) => { const field = $(id); if (field && !field.value.trim()) field.value = '+91 '; });
 
     if (window.FTMap && typeof window.FTMap.attachAddressAutocomplete === 'function') {
       window.FTMap.attachAddressAutocomplete($('smCity'), { onSelect: function (data) {
         if (!data) return;
         $('smCity').value = data.place || data.city || $('smCity').value;
-        if (data.postOffice) $('smPostOffice').value = data.postOffice;
+        if (data.postOffice && (!$('smPostOffice').value.trim() || $('smPostOffice').dataset.autoFilled === '1')) {
+          $('smPostOffice').value = data.postOffice;
+          $('smPostOffice').dataset.autoFilled = '1';
+        }
         applyStructuredToForm(data, true);
         const composed = window.FTAddresses ? window.FTAddresses.composeFullAddress(readFormAddressParts()) : '';
         if ($('smAddr') && composed) $('smAddr').value = composed;
+        lookupPostOfficeFromPinOrPlace(data.place || data.city || $('smCity').value, data.pincode, data.postOffice);
       }});
     }
 
