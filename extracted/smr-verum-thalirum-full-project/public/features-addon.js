@@ -152,6 +152,7 @@
     var district = find('administrative_area_level_2');
     var state = find('administrative_area_level_1');
     var pincode = find('postal_code');
+    var postOffice = find('postal_town');
     var country = find('country');
     var houseName = [premise, num].filter(Boolean).join(', ');
     if (!houseName && displayName) {
@@ -159,8 +160,8 @@
       if (clean && clean.toLowerCase() !== city.toLowerCase() && clean.toLowerCase() !== district.toLowerCase()) houseName = clean;
     }
     var street = [route, sub2, sub1].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
-    var place = displayName || city;
-    var out = { place: place, postOffice: '', houseName: houseName, street: street, landmark: '', city: city, district: district, state: state, pincode: pincode, country: country, address: formattedAddress || '' };
+    var place = find('sublocality_level_1', 'sublocality', 'locality', 'administrative_area_level_3', 'postal_town') || city || displayName;
+    var out = { place: place, postOffice: postOffice, houseName: houseName, street: street, landmark: '', city: city, district: district, state: state, pincode: pincode, country: country, address: formattedAddress || '' };
     out.address = composeFullAddress(out) || formattedAddress || '';
     return out;
   }
@@ -1649,7 +1650,7 @@
 
   async function searchAddressSuggestions(query) {
     var clean = String(query || '').trim();
-    if (clean.length < 3) return [];
+    if (clean.length < 2) return [];
 
     // 1. Try Google Places AutocompleteSuggestion if Google SDK + Places is active
     try {
