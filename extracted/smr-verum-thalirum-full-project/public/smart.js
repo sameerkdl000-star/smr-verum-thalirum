@@ -623,6 +623,8 @@
   // ---------- member form extras (Structured Address + GPS Pin) & profile ----------
   function readFormAddressParts() {
     return {
+      place: ($('smPlace') && $('smPlace').value || '').trim(),
+      postOffice: ($('smPostOffice') && $('smPostOffice').value || '').trim(),
       houseName: ($('smHouseName') && $('smHouseName').value || '').trim(),
       street: ($('smStreet') && $('smStreet').value || '').trim(),
       landmark: ($('smLandmark') && $('smLandmark').value || '').trim(),
@@ -635,6 +637,8 @@
   }
   function applyStructuredToForm(data, overwriteExisting) {
     const map = [
+      ['smPlace', data.place],
+      ['smPostOffice', data.postOffice],
       ['smHouseName', data.houseName],
       ['smStreet', data.street],
       ['smLandmark', data.landmark],
@@ -673,12 +677,14 @@
       <div class="ft-addr-box">
         <div class="ft-addr-head"><h4>🏠 Address · വിലാസം</h4><div class="sm-addr-copy-row" style="display:flex;flex-wrap:wrap;gap:7px;margin:8px 0"><button type="button" class="secondary" data-copy-address="father">Father വിലാസം</button><button type="button" class="secondary" data-copy-address="mother">Mother വിലാസം</button><button type="button" class="secondary" data-copy-address="spouse">Husband / Wife വിലാസം</button></div></div>
        <div class="ft-addr-grid">
+          <div class="field"><label>Place / Location</label><input id="smPlace" maxlength="140" placeholder="Enter place or locality"></div>
+          <div class="field"><label>Post Office</label><input id="smPostOffice" maxlength="120" placeholder="Post Office"></div>
           <div class="field"><label>House / Flat Name</label><input id="smHouseName" maxlength="120" placeholder="House or Flat Name"></div>
           <div class="field"><label>Street / Road / Locality</label><input id="smStreet" maxlength="140" placeholder="Street, Ward or Locality"></div>
           <div class="field"><label>Landmark</label><input id="smLandmark" maxlength="120" placeholder="Near Temple / Mosque / Junction"></div>
           <div class="field"><label>City / Town / Village</label><input id="smCity" maxlength="100" placeholder="City or Town"></div>
-          <div class="field"><label>District</label><input id="smDistrict" maxlength="100" placeholder="District"></div>
-          <div class="field"><label>State</label><input id="smState" maxlength="100" placeholder="State / Province"></div>
+          <div class="field"><label>District</label><input id="smDistrict" list="smDistrictOptions" maxlength="100" placeholder="District"><datalist id="smDistrictOptions"><option value="Alappuzha"><option value="Ernakulam"><option value="Idukki"><option value="Kannur"><option value="Kasaragod"><option value="Kollam"><option value="Kottayam"><option value="Kozhikode"><option value="Malappuram"><option value="Palakkad"><option value="Pathanamthitta"><option value="Thiruvananthapuram"><option value="Thrissur"><option value="Wayanad"></datalist></div>
+          <div class="field"><label>State</label><input id="smState" list="smStateOptions" maxlength="100" placeholder="State / Province"><datalist id="smStateOptions"><option value="Andhra Pradesh"><option value="Arunachal Pradesh"><option value="Assam"><option value="Bihar"><option value="Chhattisgarh"><option value="Goa"><option value="Gujarat"><option value="Haryana"><option value="Himachal Pradesh"><option value="Jharkhand"><option value="Karnataka"><option value="Kerala"><option value="Madhya Pradesh"><option value="Maharashtra"><option value="Manipur"><option value="Meghalaya"><option value="Mizoram"><option value="Nagaland"><option value="Odisha"><option value="Punjab"><option value="Rajasthan"><option value="Sikkim"><option value="Tamil Nadu"><option value="Telangana"><option value="Tripura"><option value="Uttar Pradesh"><option value="Uttarakhand"><option value="West Bengal"><option value="Andaman and Nicobar Islands"><option value="Chandigarh"><option value="Dadra and Nagar Haveli and Daman and Diu"><option value="Delhi"><option value="Jammu and Kashmir"><option value="Ladakh"><option value="Lakshadweep"><option value="Puducherry"></datalist></div>
           <div class="field"><label>Pincode / ZIP</label><input id="smPincode" maxlength="20" placeholder="682001"></div>
           <div class="field"><label>Country</label><input id="smCountry" maxlength="100" placeholder="India"></div>
           <div class="field full"><label>Full Address Preview / Custom Address</label><textarea id="smAddr" maxlength="400" rows="2" placeholder="Auto-filled from fields above or type full address"></textarea></div>
@@ -688,13 +694,41 @@
       <div class="field full"><label class="sm-inl"><input type="checkbox" id="smPriv"> Hide contact details from the family login (admin only)</label><small class="hint">Contacts are stored separately on the server. Leave empty if not known; nothing is guessed.</small></div></div>`;
     grid.insertBefore(html, notes);
 
+    if (!$('smCountry').value.trim()) $('smCountry').value = 'India';
+    ['smMobile','smMobile2','smWa'].forEach((id) => { const field = $(id); if (field && !field.value.trim()) field.value = '+91 '; });
+
+    if (window.FTMap && typeof window.FTMap.attachAddressAutocomplete === 'function') {
+      window.FTMap.attachAddressAutocomplete($('smPlace'), { onSelect: function (data) {
+        if (!data) return;
+        $('smPlace').value = data.place || data.city || $('smPlace').value;
+        applyStructuredToForm(data, true);
+        if (data.postOffice) $('smPostOffice').value = data.postOffice;
+        const composed = window.FTAddresses ? window.FTAddresses.composeFullAddress(readFormAddressParts()) : '';
+        if ($('smAddr') && composed) $('smAddr').value = composed;
+      }});
+    }
+
+    ['smBranch','smPlace','smPostOffice','smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smCountry'].forEach((id) => {
+      const field = $(id);
+      if (!field || field.dataset.titleCaseBound) return;
+      field.dataset.titleCaseBound = '1';
+      field.addEventListener('input', () => {
+        const start = field.selectionStart, end = field.selectionEnd, before = field.value;
+        const after = String(before).replace(/\\p{L}[\\p{L}\\p{M}]*/gu, word => {
+          const chars = Array.from(word);
+          return chars.length ? chars[0].toLocaleUpperCase() + chars.slice(1).join('').toLocaleLowerCase() : word;
+        });
+        if (after !== before) { field.value = after; try { field.setSelectionRange(after.slice(0,start).length, after.slice(0,end).length); } catch (_) {} }
+      });
+    });
+
     const waSame = $('smWaSame'), waIn = $('smWa'), mobIn = $('smMobile');
     const syncWa = () => { if (waSame.checked) waIn.value = mobIn.value; };
     waSame.onchange = () => { if (waSame.checked) { syncWa(); waIn.setAttribute('readonly', ''); } else waIn.removeAttribute('readonly'); };
     mobIn.oninput = syncWa;
 
     // Live compose preview when structured address parts are edited
-    const partIds = ['smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry'];
+    const partIds = ['smPlace', 'smPostOffice', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry'];
     partIds.forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('input', () => {
@@ -726,13 +760,13 @@
             toast(relationLabel + ' address private ആയി സൂക്ഷിച്ചിരിക്കുന്നു.', true);
             return;
           }
-          const hasParts = (x) => !!x && ['houseName','street','landmark','city','district','state','pincode','country','address'].some((k) => String(x[k] || '').trim());
+          const hasParts = (x) => !!x && ['place','postOffice','houseName','street','landmark','city','district','state','pincode','country','address'].some((k) => String(x[k] || '').trim());
           const source = hasParts(contact) ? contact : person;
           if (!hasParts(source)) {
             toast(relationLabel + ' ന്റെ വിലാസം ലഭ്യമല്ല.', true);
             return;
           }
-          ['smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smPincode','smCountry','smAddr'].forEach((id) => { if ($(id)) $(id).value = ''; });
+          ['smPlace','smPostOffice','smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smPincode','smCountry','smAddr'].forEach((id) => { if ($(id)) $(id).value = ''; });
           applyStructuredToForm(source, true);
           if ($('smAddr') && !$('smAddr').value.trim() && source.address) $('smAddr').value = source.address;
           toast(relationLabel + ' വിലാസം ചേർത്തു.');
@@ -775,7 +809,9 @@
   async function fillFormExtras(p) {
     injectFormFields();
     const set = (id, v) => { if ($(id)) $(id).value = v || ''; };
-    ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr'].forEach((i) => set(i, ''));
+    ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smPlace', 'smPostOffice', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr'].forEach((i) => set(i, ''));
+    ['smMobile','smMobile2','smWa'].forEach((id) => { if ($(id)) $(id).value = '+91 '; });
+    if ($('smCountry')) $('smCountry').value = 'India';
     $('smPriv').checked = false; $('smWaSame').checked = false; $('smWa').removeAttribute('readonly');
     if (!p) { refreshAutoBranchName(); return; }
     set('smBlood', p.bloodGroup); set('smBranch', p.branch); set('smEng', p.engagementDate);
