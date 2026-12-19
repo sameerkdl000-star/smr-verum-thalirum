@@ -884,17 +884,26 @@
     const motherId = $('mother') ? String($('mother').value || '') : '';
     const parent = byId.get(fatherId) || byId.get(motherId);
     if (!parent) return '';
-    if (parent.branch && String(parent.branch).trim()) return String(parent.branch).trim();
-    let root = parent, current = parent, seen = new Set();
+
+    // Resolve the branch from the second-generation ancestor, not from a
+    // previously saved branch label or the oldest generation.
+    const ancestry = [];
+    let current = parent;
+    const seen = new Set();
     while (current && !seen.has(String(current.id))) {
       seen.add(String(current.id));
+      ancestry.push(current);
       const nextId = current.father || current.mother || '';
-      const next = byId.get(String(nextId));
-      if (!next) break;
-      root = next; current = next;
+      current = byId.get(String(nextId));
     }
-    const rootName = String(root.name || parent.name || '').trim();
-    return rootName ? rootName + ' Family' : '';
+    const anchor = ancestry.length > 1 ? ancestry[ancestry.length - 2] : ancestry[0];
+    if (!anchor) return '';
+
+    const spouse = anchor.spouse ? byId.get(String(anchor.spouse)) : null;
+    const firstName = String(anchor.name || '').trim();
+    const spouseName = spouse ? String(spouse.name || '').trim() : '';
+    const coupleName = [firstName, spouseName].filter(Boolean).join(' – ');
+    return coupleName ? coupleName + ' Family' : '';
   }
   function refreshAutoBranchName() {
     const field = $('smBranch');
