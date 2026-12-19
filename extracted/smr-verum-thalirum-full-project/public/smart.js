@@ -759,6 +759,7 @@
       window.FTMap.attachAddressAutocomplete($('smCity'), { onSelect: function (data) {
         if (!data) return;
         $('smCity').value = data.place || data.city || $('smCity').value;
+        if ($('smPostOffice').dataset.autoFilled === '1') $('smPostOffice').value = '';
         if (data.postOffice && (!$('smPostOffice').value.trim() || $('smPostOffice').dataset.autoFilled === '1')) {
           $('smPostOffice').value = data.postOffice;
           $('smPostOffice').dataset.autoFilled = '1';
@@ -905,6 +906,8 @@
     injectFormFields();
     const set = (id, v) => { if ($(id)) $(id).value = v || ''; };
     ['smBlood', 'smBranch', 'smEng', 'smGen', 'smMobile', 'smMobile2', 'smWa', 'smEmail', 'smFb', 'smIg', 'smAddrSearch', 'smPostOffice', 'smHouseName', 'smStreet', 'smLandmark', 'smCity', 'smDistrict', 'smState', 'smPincode', 'smCountry', 'smAddr'].forEach((i) => set(i, ''));
+    if ($('smPostOffice')) $('smPostOffice').dataset.autoFilled = '';
+    if ($('smPostOfficeOptions')) $('smPostOfficeOptions').innerHTML = '';
     ['smMobile','smMobile2','smWa'].forEach((id) => { if ($(id)) $(id).value = '+91 '; });
     if ($('smCountry')) $('smCountry').value = 'India';
     $('smPriv').checked = false; $('smWaSame').checked = false; $('smWa').removeAttribute('readonly');
