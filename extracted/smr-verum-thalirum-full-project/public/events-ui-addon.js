@@ -91,6 +91,7 @@ function start(){
  .ft-events-calendar .ft-cal-day.selected{background:#c99d43!important;color:#173d2b!important;outline:2px solid #fff0bd!important;font-weight:800}
 
  /* High-contrast event cards: retain green-and-gold theme */
+ #upcomingEventList .event-feature-card[hidden]{display:none!important;visibility:hidden!important}
  #upcomingEventList .event-feature-card{
    background:linear-gradient(135deg,#fff9e8,#f2e6c8)!important;
    border:1px solid #c99d43!important;
