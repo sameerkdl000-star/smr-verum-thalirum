@@ -19,6 +19,8 @@
      ========================================================================== */
   function composeFullAddress(parts) {
     if (!parts || typeof parts !== 'object') return '';
+    var place = String(parts.place || '').trim();
+    var postOffice = String(parts.postOffice || '').trim();
     var houseName = String(parts.houseName || '').trim();
     var street = String(parts.street || '').trim();
     var landmark = String(parts.landmark || '').trim();
@@ -29,6 +31,8 @@
     var country = String(parts.country || '').trim();
 
     var segments = [];
+    if (place) segments.push(place);
+    if (postOffice && postOffice.toLowerCase() !== place.toLowerCase()) segments.push(postOffice);
     if (houseName) segments.push(houseName);
     if (street && street.toLowerCase() !== houseName.toLowerCase()) segments.push(street);
     if (landmark) segments.push('Near ' + landmark.replace(/^near\s+/i, ''));
@@ -104,6 +108,8 @@
   function extractStructuredFromNominatim(data) {
     var addr = (data && data.address) || {};
     var houseName = addr.house_name || addr.house_number || addr.building || '';
+    var place = addr.suburb || addr.village || addr.town || addr.city || '';
+    var postOffice = addr.post_office || addr.postal_town || '';
     var street = [addr.road, addr.neighbourhood, addr.suburb, addr.village].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
     var city = addr.city || addr.town || addr.village || addr.municipality || addr.county || '';
     var district = addr.state_district || addr.county || '';
@@ -111,6 +117,8 @@
     var pincode = addr.postcode || '';
     var country = addr.country || '';
     var out = {
+      place: place,
+      postOffice: postOffice,
       houseName: houseName,
       street: street,
       landmark: '',
@@ -153,7 +161,8 @@
       if (clean && clean.toLowerCase() !== city.toLowerCase() && clean.toLowerCase() !== district.toLowerCase()) houseName = clean;
     }
     var street = [route, sub2, sub1].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ');
-    var out = { houseName: houseName, street: street, landmark: '', city: city, district: district, state: state, pincode: pincode, country: country, address: formattedAddress || '' };
+    var place = displayName || city;
+    var out = { place: place, postOffice: '', houseName: houseName, street: street, landmark: '', city: city, district: district, state: state, pincode: pincode, country: country, address: formattedAddress || '' };
     out.address = composeFullAddress(out) || formattedAddress || '';
     return out;
   }
