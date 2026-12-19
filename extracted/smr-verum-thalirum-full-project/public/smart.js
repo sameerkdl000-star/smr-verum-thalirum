@@ -641,7 +641,6 @@
       ['smHouseName', data.houseName],
       ['smStreet', data.street],
       ['smLandmark', data.landmark],
-      ['smCity', data.city],
       ['smDistrict', data.district],
       ['smState', data.state],
       ['smPincode', data.pincode],
