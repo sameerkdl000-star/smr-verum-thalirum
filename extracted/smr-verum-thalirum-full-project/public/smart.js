@@ -708,7 +708,7 @@
       }});
     }
 
-    ['smBranch','smPlace','smPostOffice','smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smCountry'].forEach((id) => {
+    ['smBranch','smPlace','smPostOffice','smHouseName','smStreet','smLandmark','smCity','smDistrict','smState','smCountry','smAddr'].forEach((id) => {
       const field = $(id);
       if (!field || field.dataset.titleCaseBound) return;
       field.dataset.titleCaseBound = '1';
