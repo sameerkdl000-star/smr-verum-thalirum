@@ -159,6 +159,7 @@ function start(){
  controls.querySelector("#ftEventList").onclick=()=>{mode="list";update()};
  controls.querySelector("#ftEventCalendar").onclick=()=>{mode="calendar";selected="";update()};
  panel.addEventListener("click",e=>{const cb=e.target.closest("[data-celebrate-id]");if(cb){const evs=events();const ix=evs.findIndex(x=>String(x.id||"")===cb.dataset.celebrateId);if(ix>=0&&window.FTCelebrate)window.FTCelebrate.open(evs,ix);return;}if(e.target.closest("[data-prev]")){month=new Date(month.getFullYear(),month.getMonth()-1,1);selected="";update()}else if(e.target.closest("[data-next]")){month=new Date(month.getFullYear(),month.getMonth()+1,1);selected="";update()}else{const b=e.target.closest("[data-date]");if(b){selected=b.dataset.date;update()}}});
+ window.addEventListener("ft:events-rendered",update);
  const original=window.renderUpcomingEvents;
  window.renderUpcomingEvents=function(){const result=original.apply(this,arguments);update();return result};
  update();return true;
