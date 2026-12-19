@@ -177,7 +177,10 @@
     var rawHouse = [prop.housenumber, prop.name].filter(Boolean).join(', ').trim();
     var houseName = (rawHouse && rawHouse.toLowerCase() !== city.toLowerCase() && rawHouse.toLowerCase() !== district.toLowerCase() && rawHouse.toLowerCase() !== state.toLowerCase()) ? rawHouse : '';
     var street = String(prop.street || prop.locality || '').trim();
+    var place = String(prop.name || prop.locality || city || '').trim();
     var out = {
+      place: place,
+      postOffice: String(prop.post_office || '').trim(),
       houseName: houseName,
       street: street,
       landmark: '',
